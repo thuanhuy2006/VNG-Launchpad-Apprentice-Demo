@@ -68,7 +68,7 @@ unity build --list-profiles                     # tên profile Web
 unity build --profile <profile Web> -o Builds/Web
 ```
 
-Khi Editor đang mở, điều khiển bằng `unity command` (package `com.unity.pipeline`). Sau khi sửa script, kiểm tra console không còn lỗi rồi mới làm tiếp.
+Khi Editor đang mở, điều khiển bằng `unity command` (package `com.unity.pipeline`). Chạy test bằng `unity command test run --mode editor`, biên dịch lại bằng `unity command script recompile`. Sau khi sửa script, kiểm tra console không còn lỗi rồi mới làm tiếp.
 
 ## Quy ước
 

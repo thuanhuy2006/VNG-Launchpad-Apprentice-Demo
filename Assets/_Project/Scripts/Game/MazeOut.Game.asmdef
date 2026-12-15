@@ -1,0 +1,11 @@
+{
+    "name": "MazeOut.Game",
+    "rootNamespace": "MazeOut.Game",
+    "references": [
+        "MazeOut.Core",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "autoReferenced": true
+}
