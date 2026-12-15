@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Game giải đố chạy trên web, **lấy ý tưởng** từ *Maze Out! – Tap Puzzle* (Grand Games), có 5 màn khó dần.
+Game giải đố chạy trên web, **tái hiện** lối chơi của *Maze Out! – Tap Puzzle* (Grand Games), có 5 màn khó dần.
 
 - Luật chơi và phạm vi: `docs/superpowers/specs/2026-12-15-maze-out-design.md`. Đọc trước khi sửa gameplay.
 - Việc cần làm: `docs/superpowers/plans/2026-12-15-maze-out.md`. Làm theo thứ tự task, tick checkbox khi xong.
@@ -13,9 +13,14 @@ Game giải đố chạy trên web, **lấy ý tưởng** từ *Maze Out! – Ta
 4. **Engine nào cũng được,** miễn người chấm chơi được.
 5. **Điểm cộng:** công cụ tự kiểm một màn có giải được không, hoặc tìm số bước tối thiểu để giải.
 
-## Chưa quyết, chờ người dùng
+## Ưu tiên
 
-Cách sinh màn, độ khó từng màn và cơ chế thêm do người dùng quyết định và sẽ báo sau. **Không tự tạo file màn, không tự thêm cơ chế** trước khi có quyết định đó.
+1. Game chơi được: mượt, không lỗi, đúng luật game mẫu.
+2. **Công cụ sinh màn tự động, chỉnh được bằng toán và xác suất. Đây là phần trọng tâm.**
+3. Công cụ kiểm tra màn giải được và số bước tối thiểu.
+
+- Màn 1–4 tăng dần số mũi tên, màn 5 khó hẳn. Màn do công cụ sinh, người dùng chọn bàn cuối cùng.
+- Cơ chế mới: người dùng sẽ báo sau. **Không tự thêm.**
 
 ## Luật chơi cốt lõi
 
@@ -37,13 +42,14 @@ Assets/_Project/
   Scripts/Core/    MazeOut.Core   – luật chơi thuần C#, noEngineReferences
   Scripts/Game/    MazeOut.Game   – view, input, UI, âm thanh
   Tests/EditMode/  MazeOut.Tests
-  Scripts/Editor/  MazeOut.Editor – công cụ kiểm tra màn
+  Scripts/Editor/  MazeOut.Editor – công cụ sinh màn và kiểm tra màn
   Resources/Levels/  mỗi màn một file level_NN.txt
   Scenes/Main.unity
 docs/              spec, kế hoạch, AI_LOG.md
 ```
 
 - Luật chơi chỉ nằm trong `Core`. View hỏi `GameSession` rồi diễn hoạt, không tự quyết định đúng/sai.
+- Sinh màn phải lặp lại được: cùng thông số và cùng seed cho ra cùng một bàn. Không dùng `UnityEngine.Random` hay `System.Random` trong `Core`, dùng `Rng` của dự án.
 - Không viết cứng số màn ở bất cứ đâu. Game đọc mọi file trong `Resources/Levels/` theo thứ tự tên.
 - Mũi tên thoát được xoá khỏi `Board` ngay khi chạm, không đợi animation xong.
 

@@ -1,10 +1,10 @@
-# Thiết kế: game giải đố lấy ý tưởng từ Maze Out! – Tap Puzzle
+# Thiết kế: tái hiện Maze Out! – Tap Puzzle
 
 Trạng thái: **đã duyệt** · 2026-12-15 · cập nhật cùng ngày theo mục 2 của đề bài
 
 ## Mục đích
 
-Bài nộp vòng Builder của VNG Launchpad Apprentice. Người chấm mở một link, chơi hết 5 màn trong vài phút và thấy cơ chế mượt, dễ hiểu: nhìn ra thứ tự, chạm, mũi tên trườn đi. Game gốc chỉ là nguồn ý tưởng; màn chơi, độ khó và cơ chế thêm là của riêng game này.
+Bài nộp vòng Builder của VNG Launchpad Apprentice. Người chấm mở một link, chơi hết 5 màn trong vài phút và thấy cơ chế mượt, dễ hiểu: nhìn ra thứ tự, chạm, mũi tên trườn đi. Luật chơi và nhịp độ khó theo game mẫu; từng bàn do công cụ của dự án sinh ra, không chép bàn của game mẫu.
 
 ## Yêu cầu của đề bài
 
@@ -34,9 +34,9 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 ## Phạm vi
 
-**Làm:** cơ chế chính, đồng hồ, 3 tim, gợi ý 3 lượt mỗi lần chơi, thắng/thua/chơi lại/màn tiếp theo, tạm dừng, chọn màn, lưu màn đã mở, hiệu ứng và âm thanh, hướng dẫn ở màn 1, công cụ kiểm tra màn trong Editor (điểm cộng).
+**Làm:** cơ chế chính, đồng hồ, 3 tim, gợi ý 3 lượt mỗi lần chơi, thắng/thua/chơi lại/màn tiếp theo, tạm dừng, chọn màn, lưu màn đã mở, hiệu ứng và âm thanh, hướng dẫn ở màn 1, **công cụ sinh màn theo độ khó (trọng tâm)**, công cụ kiểm tra màn trong Editor (điểm cộng).
 
-**Chờ người dùng quyết:** cách sinh màn, độ khó từng màn, cơ chế thêm.
+**Người dùng sẽ báo sau:** cơ chế mới.
 
 **Không làm:** coin, shop, quảng cáo, năng lượng, sự kiện, nhân vật, tài khoản, 3 booster còn lại, zoom bàn chơi.
 
@@ -60,7 +60,7 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 ## Màn chơi
 
-**Nội dung 5 màn: chưa quyết.** Người dùng sẽ báo cách sinh màn, độ khó và cơ chế thêm. Ràng buộc từ đề bài: khó dần, màn 1 hiểu ngay, màn 5 phải suy nghĩ thật sự.
+Theo nhịp game mẫu: màn 1–4 nhiều mũi tên dần lên, màn 5 khó hẳn. Công cụ sinh ra các bàn ứng viên, người dùng xem và chọn bàn đưa vào game.
 
 **Cách lưu:** mỗi màn là một file text trong `Resources/Levels/`, đặt tên `level_NN.txt`. Game tự đọc mọi file theo thứ tự tên, nên thêm màn 6 chỉ là thêm `level_06.txt`. Lưới chọn màn, nút Next và màn hình hoàn thành đều lấy số màn từ đây.
 
@@ -73,7 +73,66 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 | Free at start | Số mũi tên thoát được ngay từ đầu; càng ít càng khó tìm nước đi đầu |
 | Layers | Số lượt nếu mỗi lượt gỡ hết mũi tên đang thoát được; càng nhiều thì chuỗi phụ thuộc càng dài |
 
-Hai cột cuối là thước đo độ khó. Test tự động cũng chạy bộ giải này trên mọi file màn.
+| Win rate | Tỉ lệ thắng mô phỏng, xem mục dưới |
+
+Test tự động cũng chạy bộ giải này trên mọi file màn.
+
+## Công cụ sinh màn
+
+Menu `MazeOut > Level Generator` trong Editor. Chọn một công thức, chỉnh thông số, bấm Generate, xem trước các bàn tốt nhất kèm số đo, bấm Save để ghi ra `level_NN.txt`.
+
+### Cách sinh, luôn giải được
+
+Đặt mũi tên theo thứ tự ngược với thứ tự gỡ. Mũi tên mới chỉ được đặt khi đường ra của nó trống và không cắt thân mình. Khi chơi, mũi tên đặt sau cùng gỡ được đầu tiên, rồi lần lượt về trước, nên luôn có lời giải.
+
+Mỗi bước tạo tối đa 60 vị trí ngẫu nhiên rồi bốc một vị trí theo xác suất:
+
+`P(i) = exp(β · bᵢ) / Σ exp(β · bⱼ)`
+
+với `bᵢ` là số mũi tên đã có trên bàn mà vị trí `i` sẽ chặn. β càng lớn, mũi tên càng hay chặn nhau.
+
+| Núm chỉnh | Tác dụng |
+|---|---|
+| Rộng, cao | Kích thước bàn |
+| Số mũi tên, nhỏ nhất và lớn nhất | Độ dài màn |
+| Độ dài trung bình và tối đa | Phân phối hình học: mũi tên ngắn gặp nhiều, dài gặp ít |
+| Xác suất rẽ (0–1) | Thẳng hay ngoằn ngoèo |
+| β, hệ số chặn | Mức phụ thuộc giữa các mũi tên |
+| Lấp đầy tối thiểu | Bàn dày hay thưa |
+| Số lượt mục tiêu | Chiều sâu chuỗi phụ thuộc (Layers) |
+| Tỉ lệ thắng mục tiêu | Độ khó mong muốn |
+| ε, xác suất đoán bừa | Trình độ người chơi mô phỏng, mặc định 0,25 |
+| Seed, số lần thử | Lặp lại kết quả, đổi thời gian lấy chất lượng |
+
+### Đo độ khó bằng xác suất
+
+Người chơi mô phỏng có 3 tim. Mỗi lần chạm, với xác suất ε họ chọn bừa một mũi tên bất kỳ, còn lại chọn đúng một mũi tên thoát được. Chọn trúng mũi tên bị chặn thì mất tim. Chơi thử 300 ván, tỉ lệ ván thắng là **Win rate**: càng thấp càng khó.
+
+Công cụ bỏ các bàn thiếu mũi tên, quá thưa hoặc lệch số lượt mục tiêu quá 1, rồi chọn bàn có sai số nhỏ nhất:
+
+`|win − win mục tiêu| + 0,05 · |lượt − lượt mục tiêu|`
+
+Phải có cả hai vế. Thử nghiệm cho thấy nếu chỉ nhắm tỉ lệ thắng, công cụ chọn bàn rất nhiều mũi tên nhưng hầu hết mở sẵn: dài chứ không phải suy nghĩ.
+
+Win rate là thước đo để so các màn với nhau, **không phải** dự đoán tỉ lệ thắng của người thật. Nó chưa tính đồng hồ và việc mắt người bị rối. Sau khi người thật chơi thử thì chỉnh lại ε và mục tiêu.
+
+### Công thức khởi đầu
+
+Số đo lấy từ bản thử nghiệm, mỗi công thức thử 1.000 bàn. Cột Win là kết quả đo lại bằng 5.000 ván.
+
+| Màn | Lưới | Số mũi tên | Dài TB | Rẽ | β | Lấp đầy | Lượt | Win mục tiêu | Bàn chọn được: mũi tên / lượt / Win |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 5×6 | 4–6 | 5 | 0,30 | 0 | 0,75 | 2 | 0,97 | 6 / 2 / 0,97 |
+| 2 | 6×7 | 6–9 | 5 | 0,35 | 1 | 0,75 | 3 | 0,92 | 9 / 3 / 0,93 |
+| 3 | 7×9 | 9–13 | 5,5 | 0,40 | 2 | 0,75 | 4 | 0,85 | 9 / 4 / 0,87 |
+| 4 | 9×10 | 13–17 | 6 | 0,40 | 3 | 0,75 | 5 | 0,75 | 13 / 5 / 0,76 |
+| 5 | 12×14 | 20–27 | 7 | 0,45 | 6 | 0,75 | 9 | 0,45 | 20 / 8 / 0,42 |
+
+Độ dài tối đa là 20 ô. Giờ mỗi màn 180 giây như game mẫu. Công thức màn 3 cần nâng số mũi tên nhỏ nhất lên 10 để luôn nhiều hơn màn 2.
+
+### Khi có cơ chế mới
+
+Mỗi cơ chế phải khai báo đủ 4 phần: dòng dữ liệu trong file màn, luật trong `Board`, cách bộ giải xử lý, và núm xác suất trong công cụ sinh. Cơ chế nào làm bàn **bớt** trống sau một nước đi sẽ phá vỡ tính "không có ngõ cụt", khi đó bộ giải phải đổi sang tìm kiếm.
 
 ## Hình ảnh và âm thanh
 
