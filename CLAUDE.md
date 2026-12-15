@@ -1,16 +1,28 @@
 # CLAUDE.md
 
-Game tái hiện vòng chơi chính của *Maze Out! – Tap Puzzle* (Grand Games) với 5 màn, chạy trên web.
+Game giải đố chạy trên web, **lấy ý tưởng** từ *Maze Out! – Tap Puzzle* (Grand Games), có 5 màn khó dần.
 
 - Luật chơi và phạm vi: `docs/superpowers/specs/2026-12-15-maze-out-design.md`. Đọc trước khi sửa gameplay.
 - Việc cần làm: `docs/superpowers/plans/2026-12-15-maze-out.md`. Làm theo thứ tự task, tick checkbox khi xong.
+
+## Yêu cầu của đề bài
+
+1. **Cơ chế chính chơi được:** đúng luật của game đã chọn, có thắng, có thua, có nút chơi lại. Không cần đồ họa đẹp, khối màu đơn giản là đủ. Cảm giác điều khiển phải mượt.
+2. **5 màn độ khó tăng dần:** màn 1 người mới chơi hiểu ngay, màn 5 phải suy nghĩ thật sự.
+3. **Dữ liệu màn tách khỏi code:** mỗi màn là một file hoặc một bản ghi dữ liệu. Thêm màn thứ 6 thì không phải sửa code.
+4. **Engine nào cũng được,** miễn người chấm chơi được.
+5. **Điểm cộng:** công cụ tự kiểm một màn có giải được không, hoặc tìm số bước tối thiểu để giải.
+
+## Chưa quyết, chờ người dùng
+
+Cách sinh màn, độ khó từng màn và cơ chế thêm do người dùng quyết định và sẽ báo sau. **Không tự tạo file màn, không tự thêm cơ chế** trước khi có quyết định đó.
 
 ## Luật chơi cốt lõi
 
 - Mũi tên là đường gấp khúc nằm trên các điểm lưới. Chạm vào thì nó trườn theo hướng đầu mũi tên, thân bám theo như con rắn.
 - Đường thẳng từ đầu mũi tên ra mép bàn trống thì mũi tên thoát. Bị chặn thì nó nảy lại và mất 1 tim.
 - Thắng khi bàn trống. Thua khi hết 3 tim hoặc hết giờ.
-- Gỡ mũi tên chỉ làm bàn trống thêm, nên một màn giải được thì **không bao giờ đi vào ngõ cụt**. Solver chỉ cần gỡ tham lam, không cần backtracking.
+- Với luật trên, gỡ mũi tên chỉ làm bàn trống thêm, nên màn giải được thì **không bao giờ đi vào ngõ cụt** và solver chỉ cần gỡ tham lam. Nếu thêm cơ chế mới, phải xét lại điều này.
 
 ## Công nghệ
 
@@ -25,12 +37,14 @@ Assets/_Project/
   Scripts/Core/    MazeOut.Core   – luật chơi thuần C#, noEngineReferences
   Scripts/Game/    MazeOut.Game   – view, input, UI, âm thanh
   Tests/EditMode/  MazeOut.Tests
-  Resources/Levels/level_01.txt … level_05.txt
+  Scripts/Editor/  MazeOut.Editor – công cụ kiểm tra màn
+  Resources/Levels/  mỗi màn một file level_NN.txt
   Scenes/Main.unity
 docs/              spec, kế hoạch, AI_LOG.md
 ```
 
 - Luật chơi chỉ nằm trong `Core`. View hỏi `GameSession` rồi diễn hoạt, không tự quyết định đúng/sai.
+- Không viết cứng số màn ở bất cứ đâu. Game đọc mọi file trong `Resources/Levels/` theo thứ tự tên.
 - Mũi tên thoát được xoá khỏi `Board` ngay khi chạm, không đợi animation xong.
 
 ## Định dạng màn chơi

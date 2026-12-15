@@ -1,14 +1,24 @@
-# Thiết kế: tái hiện Maze Out! – Tap Puzzle
+# Thiết kế: game giải đố lấy ý tưởng từ Maze Out! – Tap Puzzle
 
-Trạng thái: **đã duyệt** · 2026-12-15
+Trạng thái: **đã duyệt** · 2026-12-15 · cập nhật cùng ngày theo mục 2 của đề bài
 
 ## Mục đích
 
-Bài nộp vòng Builder của VNG Launchpad Apprentice. Người chấm mở một link, chơi hết 5 màn trong vài phút và thấy đúng cảm giác của game gốc: nhìn ra thứ tự, chạm, mũi tên trườn đi.
+Bài nộp vòng Builder của VNG Launchpad Apprentice. Người chấm mở một link, chơi hết 5 màn trong vài phút và thấy cơ chế mượt, dễ hiểu: nhìn ra thứ tự, chạm, mũi tên trườn đi. Game gốc chỉ là nguồn ý tưởng; màn chơi, độ khó và cơ chế thêm là của riêng game này.
 
-Đề bài yêu cầu: bản chơi được (link web hoặc APK), repo công khai, nhật ký AI 5–15 dòng, README một trang trả lời 4 câu, video 1 phút (không bắt buộc).
+## Yêu cầu của đề bài
 
-**Còn thiếu từ đề bài:** mục 1, mục 2, nội dung 4 câu của README và hạn nộp không có trong ảnh. Con số 5 màn suy ra từ dòng "Quay màn hình bạn chơi qua 5 màn".
+Mục 2, "Làm gì":
+
+1. **Cơ chế chính chơi được:** đúng luật của game đã chọn, có thắng, có thua, có nút chơi lại. Không cần đồ họa đẹp, khối màu đơn giản là đủ. Cảm giác điều khiển phải mượt.
+2. **5 màn độ khó tăng dần:** màn 1 người mới chơi hiểu ngay, màn 5 phải suy nghĩ thật sự.
+3. **Dữ liệu màn tách khỏi code:** mỗi màn là một file hoặc một bản ghi dữ liệu. Thêm màn thứ 6 thì không phải sửa code.
+4. **Engine nào cũng được,** miễn người chấm chơi được.
+5. **Điểm cộng:** công cụ tự kiểm một màn có giải được không, hoặc tìm số bước tối thiểu để giải.
+
+Mục 3, "Nộp gì": bản chơi được (link web hoặc APK), repo công khai, nhật ký AI 5–15 dòng, README một trang trả lời 4 câu, video 1 phút (không bắt buộc).
+
+**Còn thiếu từ đề bài:** mục 1, nội dung 4 câu của README và hạn nộp.
 
 ## Game gốc hoạt động thế nào
 
@@ -24,13 +34,13 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 ## Phạm vi
 
-**Làm:** 5 màn khó dần, đồng hồ, 3 tim, gợi ý 3 lượt mỗi lần chơi, thắng/thua/chơi lại/màn tiếp theo, tạm dừng, chọn màn, lưu màn đã mở, hiệu ứng và âm thanh, hướng dẫn ở màn 1.
+**Làm:** cơ chế chính, đồng hồ, 3 tim, gợi ý 3 lượt mỗi lần chơi, thắng/thua/chơi lại/màn tiếp theo, tạm dừng, chọn màn, lưu màn đã mở, hiệu ứng và âm thanh, hướng dẫn ở màn 1, công cụ kiểm tra màn trong Editor (điểm cộng).
 
-**Làm thêm nếu còn thời gian:** khối đếm số, công cụ sinh màn trong Editor.
+**Chờ người dùng quyết:** cách sinh màn, độ khó từng màn, cơ chế thêm.
 
 **Không làm:** coin, shop, quảng cáo, năng lượng, sự kiện, nhân vật, tài khoản, 3 booster còn lại, zoom bàn chơi.
 
-**Thất bại nếu:** link không mở được trên điện thoại, có màn không giải được, hoặc chạm đúng mà game nhận sai.
+**Thất bại nếu:** link không mở được trên điện thoại, có màn không giải được, thêm màn phải sửa code, hoặc chạm đúng mà game nhận sai.
 
 ## Luật chi tiết
 
@@ -46,21 +56,24 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 | Bấm gợi ý | Nhấp nháy một mũi tên thoát được, trừ 1 lượt |
 | Tạm dừng, đổi tab, mất focus | Đồng hồ dừng, không nhận chạm |
 
-Đồng hồ chạy ngay khi bàn hiện ra. Thắng màn N mở màn N+1; thắng màn 5 hiện màn hình hoàn thành.
+Đồng hồ chạy ngay khi bàn hiện ra. Thắng màn N mở màn N+1; thắng màn cuối hiện màn hình hoàn thành.
 
-## Năm màn
+## Màn chơi
 
-Đã sinh và kiểm tra trước, nằm ở `docs/levels/`. "Lớp" là số lượt gỡ tối thiểu nếu mỗi lượt gỡ hết những mũi tên đang thoát được; càng nhiều lớp, càng ít mũi tên mở sẵn thì càng khó.
+**Nội dung 5 màn: chưa quyết.** Người dùng sẽ báo cách sinh màn, độ khó và cơ chế thêm. Ràng buộc từ đề bài: khó dần, màn 1 hiểu ngay, màn 5 phải suy nghĩ thật sự.
 
-| Màn | Lưới | Mũi tên | Thoát được lúc đầu | Lớp | Giờ |
-|---|---|---|---|---|---|
-| 1 | 5×6 | 8 | 3 | 4 | 90s |
-| 2 | 7×8 | 11 | 3 | 5 | 120s |
-| 3 | 9×10 | 17 | 3 | 7 | 150s |
-| 4 | 10×12 | 23 | 1 | 8 | 180s |
-| 5 | 12×14 | 27 | 1 | 10 | 180s |
+**Cách lưu:** mỗi màn là một file text trong `Resources/Levels/`, đặt tên `level_NN.txt`. Game tự đọc mọi file theo thứ tự tên, nên thêm màn 6 chỉ là thêm `level_06.txt`. Lưới chọn màn, nút Next và màn hình hoàn thành đều lấy số màn từ đây.
 
-Cách sinh: đặt mũi tên theo thứ tự ngược với thứ tự gỡ. Mỗi mũi tên mới chỉ được đặt khi đường ra của nó đang trống, nên màn luôn giải được. Thử 2.000 bàn, không bàn nào bị kẹt. Số giờ là ước lượng, cần chỉnh sau khi người thật chơi.
+**Công cụ kiểm tra màn (điểm cộng):** menu `MazeOut > Check Levels` trong Editor liệt kê từng màn với:
+
+| Cột | Ý nghĩa |
+|---|---|
+| Solvable | Giải được hay không; nếu không, những mũi tên nào bị kẹt |
+| Min taps | Số lần chạm tối thiểu. Với luật hiện tại luôn bằng số mũi tên, vì mỗi mũi tên phải chạm đúng một lần |
+| Free at start | Số mũi tên thoát được ngay từ đầu; càng ít càng khó tìm nước đi đầu |
+| Layers | Số lượt nếu mỗi lượt gỡ hết mũi tên đang thoát được; càng nhiều thì chuỗi phụ thuộc càng dài |
+
+Hai cột cuối là thước đo độ khó. Test tự động cũng chạy bộ giải này trên mọi file màn.
 
 ## Hình ảnh và âm thanh
 
