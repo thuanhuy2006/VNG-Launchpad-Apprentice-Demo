@@ -10,6 +10,7 @@ namespace MazeOut.Game
     {
         [SerializeField] ArrowView arrowPrefab;
         [SerializeField] Camera viewCamera;
+        [SerializeField] GridDots dots;
         [SerializeField, Min(0f), Tooltip("Empty cells kept around the board.")] float margin = 1.5f;
 
         [Header("Screen shake on a wrong tap")]
@@ -32,6 +33,7 @@ namespace MazeOut.Game
             _arrows.Clear();
 
             _level = level;
+            dots.Build(level.Width, level.Height);
             foreach (var arrow in level.Arrows)
             {
                 var view = Instantiate(arrowPrefab, transform);

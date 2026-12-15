@@ -6,3 +6,4 @@
 | Mũi tên | Claude Code | Viết luật kiểm tra đường ra, prefab Arrow, hiệu ứng thoát và chớp đỏ, kèm test | Không |
 | Màn hình thử nghiệm | Claude Code | Bố trí bàn 10 mũi tên, bộ đếm, nút Restart, kèm test | Không |
 | Hiệu ứng chọn đúng, chọn sai | Claude Code | Thêm lấy đà, đổi màu, tia sáng khi đúng; va đập, lắc, rung màn hình khi sai, kèm test | Không |
+| Lưới chấm | Claude Code | Vẽ chấm mờ ở mỗi điểm lưới để canh hướng mũi tên, kèm test | Không |
