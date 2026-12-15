@@ -29,6 +29,18 @@ namespace MazeOut.Tests
         }
 
         [Test]
+        public void BlockerOf_NamesTheArrowInTheWay()
+        {
+            var board = new Board(LevelParser.Parse(TestLevels.Blocked));
+
+            Assert.AreEqual(1, board.BlockerOf(0));
+            Assert.AreEqual(Board.None, board.BlockerOf(1));
+
+            board.Remove(1);
+            Assert.AreEqual(Board.None, board.BlockerOf(0));
+        }
+
+        [Test]
         public void HeadToHeadArrows_BlockEachOther()
         {
             CollectionAssert.IsEmpty(new Board(LevelParser.Parse(TestLevels.Deadlock)).ExitableArrows());

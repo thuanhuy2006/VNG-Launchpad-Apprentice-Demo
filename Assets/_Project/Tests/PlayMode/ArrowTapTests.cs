@@ -32,10 +32,10 @@ namespace MazeOut.PlayTests
             var arrow = _game.View.Get(1);
 
             Assert.AreEqual(TapResult.Released, _game.TapCell(OnArrow1));
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSeconds(0.2f);
 
             Assert.Greater(arrow.Travel, 0.5f);
-            Assert.AreEqual(arrow.NormalColor, arrow.CurrentColor);
+            Assert.AreEqual(arrow.SuccessColor, arrow.CurrentColor);
 
             yield return new WaitForSeconds(2f);
             Assert.IsNull(_game.View.Get(1));
@@ -56,11 +56,69 @@ namespace MazeOut.PlayTests
             }
 
             Assert.Greater(redness, 0.8f, "never turned red");
-            Assert.Less(farthest, 1.5f, "went through the blocker");
+            Assert.Less(farthest, 2f, "went through the blocker");
             Assert.AreEqual(arrow.NormalColor, arrow.CurrentColor);
             Assert.AreEqual(0f, arrow.Travel);
             Assert.IsFalse(arrow.IsBusy);
             Assert.IsTrue(_game.Board.Contains(0));
+        }
+
+        [UnityTest]
+        public IEnumerator FreeArrow_CelebratesWithABurst_ThatCleansItselfUp()
+        {
+            var success = _game.View.Get(1).SuccessColor;
+
+            _game.TapCell(OnArrow1);
+            yield return new WaitForSeconds(0.15f);
+
+            var burst = Object.FindAnyObjectByType<Burst>();
+            Assert.IsNotNull(burst);
+            Assert.AreEqual(success, burst.Color);
+
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsNull(Object.FindAnyObjectByType<Burst>());
+        }
+
+        [UnityTest]
+        public IEnumerator BlockedArrow_HitsTheBlocker_WhichFlinchesAndSettles()
+        {
+            var arrow = _game.View.Get(0);
+            var blocker = _game.View.Get(1);
+            var cameraAtRest = Camera.main.transform.position;
+            float flinch = 0f;
+            Burst burst = null;
+
+            _game.TapCell(OnArrow0);
+            for (float t = 0; t < 1f; t += Time.deltaTime)
+            {
+                yield return null;
+                flinch = Mathf.Max(flinch, blocker.transform.localPosition.magnitude);
+                if (burst == null) burst = Object.FindAnyObjectByType<Burst>();
+                if (burst != null) Assert.AreEqual(arrow.BlockedColor, burst.Color);
+            }
+
+            Assert.Greater(flinch, 0.03f, "the blocker never moved");
+            Assert.AreEqual(Vector3.zero, blocker.transform.localPosition);
+            Assert.AreEqual(blocker.NormalColor, blocker.CurrentColor);
+            Assert.AreEqual(Vector3.zero, arrow.transform.localPosition);
+            Assert.AreEqual(cameraAtRest, Camera.main.transform.position);
+        }
+
+        [UnityTest]
+        public IEnumerator Blocker_CanLeave_WhileItIsFlinching()
+        {
+            var blocker = _game.View.Get(1);
+            _game.TapCell(OnArrow0);
+            for (float t = 0; t < 1f && blocker.transform.localPosition == Vector3.zero; t += Time.deltaTime) yield return null;
+            Assert.AreNotEqual(Vector3.zero, blocker.transform.localPosition);
+
+            Assert.AreEqual(TapResult.Released, _game.TapCell(OnArrow1));
+            yield return new WaitForSeconds(0.1f);
+            Assert.AreEqual(blocker.SuccessColor, blocker.CurrentColor);
+            Assert.AreEqual(Vector3.zero, blocker.transform.localPosition);
+
+            yield return new WaitForSeconds(2f);
+            Assert.IsNull(_game.View.Get(1));
         }
 
         [UnityTest]

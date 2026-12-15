@@ -5,7 +5,8 @@ namespace MazeOut.Core
     /// <summary>Which arrows are still on the grid and which of them can leave.</summary>
     public sealed class Board
     {
-        const int Empty = -1;
+        public const int None = -1;
+        const int Empty = None;
 
         readonly int[,] _occupant;
         readonly bool[] _present;
@@ -35,11 +36,17 @@ namespace MazeOut.Core
         /// <summary>Empty cells in front of the head, up to the first blocker or the board edge.</summary>
         public int ClearDistance(int id) => Look(id, out _);
 
+        /// <summary>The arrow standing in the way, or <see cref="None"/>.</summary>
+        public int BlockerOf(int id)
+        {
+            Look(id, out int blocker);
+            return blocker;
+        }
+
         public bool CanExit(int id)
         {
             if (!Contains(id)) return false;
-            Look(id, out bool blocked);
-            return !blocked;
+            return BlockerOf(id) == None;
         }
 
         public void Remove(int id)
@@ -58,20 +65,17 @@ namespace MazeOut.Core
             return result;
         }
 
-        int Look(int id, out bool blocked)
+        int Look(int id, out int blocker)
         {
             var arrow = Level.Arrows[id];
             int distance = 0;
             for (var cell = arrow.Head.Step(arrow.Heading); Level.Contains(cell); cell = cell.Step(arrow.Heading))
             {
-                if (_occupant[cell.X, cell.Y] != Empty)
-                {
-                    blocked = true;
-                    return distance;
-                }
+                blocker = _occupant[cell.X, cell.Y];
+                if (blocker != Empty) return distance;
                 distance++;
             }
-            blocked = false;
+            blocker = None;
             return distance;
         }
     }

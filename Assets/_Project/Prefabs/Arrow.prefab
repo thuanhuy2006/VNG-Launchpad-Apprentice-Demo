@@ -172,13 +172,24 @@ MonoBehaviour:
   headLength: 0.5
   headWidth: 0.6
   roundness: 8
+  successColor: {r: 0.07058824, g: 0.72156864, b: 0.5254902, a: 1}
+  windUpDistance: 0.2
+  windUpDuration: 0.07
+  popScale: 1.5
+  successBurst: {fileID: 6310448978819207000, guid: ec25c73f95e0bda45bc9ba683d7df05d, type: 3}
   startSpeed: 12
   maxSpeed: 40
   acceleration: 60
   blockedColor: {r: 0.8980392, g: 0.28235295, b: 0.3019608, a: 1}
-  flashDuration: 0.4
-  flashCount: 2
   bumpIntoBlocker: 1
+  lungeSpeed: 30
+  shakeDistance: 0.14
+  shakeCount: 3
+  shakeDuration: 0.28
+  returnDuration: 0.16
+  blockedBurst: {fileID: 3910232147223265242, guid: 2bc4c7881b4f3634a9bfd1227f56026f, type: 3}
+  flinchDistance: 0.12
+  flinchDuration: 0.3
   body: {fileID: 4769721159731112223}
   head: {fileID: 2217005116063283039}
 --- !u!1 &1849929466082451511
