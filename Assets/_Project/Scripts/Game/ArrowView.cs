@@ -17,15 +17,28 @@ namespace MazeOut.Game
         [SerializeField, Range(0, 12), Tooltip("Roundness of corners and tail.")] int roundness = 8;
 
         [Header("When it can leave")]
+        [SerializeField] Color successColor = new Color32(0x12, 0xB8, 0x86, 0xFF);
+        [SerializeField, Range(0f, 0.5f), Tooltip("Pulls back this many cells before launching.")] float windUpDistance = 0.2f;
+        [SerializeField, Range(0f, 0.3f), Tooltip("Seconds spent pulling back.")] float windUpDuration = 0.07f;
+        [SerializeField, Range(1f, 2.5f), Tooltip("How much it swells at launch.")] float popScale = 1.5f;
+        [SerializeField, Tooltip("Effect at the tapped arrow's head. Optional.")] Burst successBurst;
         [SerializeField, Min(1f), Tooltip("Cells per second at the start.")] float startSpeed = 12f;
         [SerializeField, Min(1f), Tooltip("Top speed, in cells per second.")] float maxSpeed = 40f;
         [SerializeField, Min(0f), Tooltip("Cells per second, gained every second.")] float acceleration = 60f;
 
         [Header("When it is blocked")]
         [SerializeField] Color blockedColor = new Color32(0xE5, 0x48, 0x4D, 0xFF);
-        [SerializeField, Range(0.05f, 2f), Tooltip("Seconds the red flash lasts.")] float flashDuration = 0.4f;
-        [SerializeField, Range(1, 5), Tooltip("Number of red blinks.")] int flashCount = 2;
-        [SerializeField, Tooltip("Slide up to the blocker and back while flashing.")] bool bumpIntoBlocker = true;
+        [SerializeField, Tooltip("Rush into the blocker before shaking.")] bool bumpIntoBlocker = true;
+        [SerializeField, Min(1f), Tooltip("Cells per second while rushing into the blocker.")] float lungeSpeed = 30f;
+        [SerializeField, Range(0f, 0.5f), Tooltip("How far it shakes sideways, in cells.")] float shakeDistance = 0.14f;
+        [SerializeField, Range(1, 8), Tooltip("Number of shakes.")] int shakeCount = 3;
+        [SerializeField, Range(0.05f, 1f), Tooltip("Seconds it stays red and shakes.")] float shakeDuration = 0.28f;
+        [SerializeField, Range(0.02f, 1f), Tooltip("Seconds to slide back.")] float returnDuration = 0.16f;
+        [SerializeField, Tooltip("Effect at the point of impact. Optional.")] Burst blockedBurst;
+
+        [Header("When another arrow hits it")]
+        [SerializeField, Range(0f, 0.5f), Tooltip("How far it is pushed, in cells.")] float flinchDistance = 0.12f;
+        [SerializeField, Range(0.05f, 1f)] float flinchDuration = 0.3f;
 
         [Header("Parts")]
         [SerializeField] LineRenderer body;
@@ -34,18 +47,20 @@ namespace MazeOut.Game
         // Shown while editing the prefab, before any real arrow is assigned.
         static readonly Vector2[] PreviewPath = { new(-1, -1), new(-1, 0), new(1, 0), new(1, 1) };
 
-        // How far into the blocker's cell the head reaches, so the bump is visible even with no gap.
-        const float BumpOverlap = 0.25f;
+        // Seconds after launch until the arrow is back to its normal thickness.
+        const float PopFade = 0.15f;
 
         readonly List<Vector2> _path = new();
         readonly List<Vector2> _visible = new();
         Vector2 _direction = Vector2.up;
         float _length;
+        Coroutine _flinch;
 
         public bool IsBusy { get; private set; }
         public Color CurrentColor { get; private set; }
         public Color NormalColor => normalColor;
         public Color BlockedColor => blockedColor;
+        public Color SuccessColor => successColor;
         /// <summary>How far the arrow has moved from its resting place, in cells.</summary>
         public float Travel { get; private set; }
 
@@ -63,44 +78,126 @@ namespace MazeOut.Game
             if (!IsBusy) StartCoroutine(Exit(distance + _length, onDone));
         }
 
-        /// <summary>Flashes red to show that the way out is blocked.</summary>
-        public void PlayBlocked(float clearDistance, Action onDone = null)
+        /// <summary>Turns red, hits the blocker, shakes and slides back.</summary>
+        public void PlayBlocked(float clearDistance, Action onImpact = null)
         {
-            if (!IsBusy) StartCoroutine(Flash(clearDistance, onDone));
+            if (!IsBusy) StartCoroutine(Refuse(clearDistance, onImpact));
+        }
+
+        /// <summary>Recoils after being hit by another arrow. Does not stop it from being tapped.</summary>
+        public void PlayHit(Vector2 direction)
+        {
+            if (IsBusy) return;
+            StopFlinch();
+            _flinch = StartCoroutine(Flinch(direction));
         }
 
         IEnumerator Exit(float distance, Action onDone)
         {
+            StopFlinch();
             IsBusy = true;
             body.sortingOrder += 10;
             head.sortingOrder += 10;
-            float speed = startSpeed;
-            for (float travel = 0f; travel < distance; travel += speed * Time.deltaTime)
+            CurrentColor = successColor;
+            SpawnBurst(successBurst, _path[^1], successColor, _direction);
+
+            for (float time = 0f; time < windUpDuration; time += Time.deltaTime)
             {
+                float progress = time / windUpDuration;
+                Celebrate(progress, 0f);
+                Draw(-windUpDistance * Mathf.Sin(Mathf.PI * 0.5f * progress));
+                yield return null;
+            }
+
+            float speed = startSpeed;
+            float launched = 0f;
+            for (float travel = -windUpDistance; travel < distance; travel += speed * Time.deltaTime)
+            {
+                Celebrate(1f - launched / PopFade, launched / PopFade);
                 Draw(travel);
                 yield return null;
+                launched += Time.deltaTime;
                 speed = Mathf.Min(maxSpeed, speed + acceleration * Time.deltaTime);
             }
             onDone?.Invoke();
             Destroy(gameObject);
         }
 
-        IEnumerator Flash(float clearDistance, Action onDone)
+        // The head changes colour at once; the tail catches up after launch.
+        void Celebrate(float pop, float tail)
         {
+            SetWidth(Mathf.Lerp(1f, popScale, pop));
+            body.startColor = Color.Lerp(normalColor, successColor, tail);
+            body.endColor = head.startColor = head.endColor = successColor;
+        }
+
+        IEnumerator Refuse(float clearDistance, Action onImpact)
+        {
+            StopFlinch();
             IsBusy = true;
-            float reach = bumpIntoBlocker ? clearDistance + BumpOverlap : 0f;
-            for (float time = 0f; time < flashDuration; time += Time.deltaTime)
+            SetColor(blockedColor);
+
+            // Stop with the tip against the side of the blocker.
+            float reach = bumpIntoBlocker ? clearDistance + 1f - (headLength + bodyWidth) * 0.5f : 0f;
+            for (float travel = 0f; travel < reach; travel += lungeSpeed * Time.deltaTime)
             {
-                float progress = time / flashDuration;
-                float blink = Mathf.Sin(Mathf.PI * flashCount * progress);
-                SetColor(Color.Lerp(normalColor, blockedColor, blink * blink));
-                Draw(reach * Mathf.Sin(Mathf.PI * progress));
+                Draw(travel);
+                yield return null;
+            }
+            Draw(reach);
+            SpawnBurst(blockedBurst, _path[^1] + _direction * (reach + headLength * 0.5f), blockedColor, -_direction);
+            onImpact?.Invoke();
+
+            // Shake the head: no.
+            var sideways = new Vector2(-_direction.y, _direction.x);
+            for (float time = 0f; time < shakeDuration; time += Time.deltaTime)
+            {
+                float progress = time / shakeDuration;
+                transform.localPosition = sideways * (shakeDistance * (1f - progress) * Mathf.Sin(2f * Mathf.PI * shakeCount * progress));
+                yield return null;
+            }
+            transform.localPosition = Vector3.zero;
+
+            for (float time = 0f; time < returnDuration; time += Time.deltaTime)
+            {
+                float progress = Mathf.SmoothStep(0f, 1f, time / returnDuration);
+                SetColor(Color.Lerp(blockedColor, normalColor, progress));
+                Draw(reach * (1f - progress));
                 yield return null;
             }
             SetColor(normalColor);
             Draw(0f);
             IsBusy = false;
-            onDone?.Invoke();
+        }
+
+        IEnumerator Flinch(Vector2 direction)
+        {
+            for (float time = 0f; time < flinchDuration; time += Time.deltaTime)
+            {
+                float left = 1f - time / flinchDuration;
+                transform.localPosition = direction * (flinchDistance * left * Mathf.Cos(3f * Mathf.PI * (1f - left)));
+                SetColor(Color.Lerp(normalColor, blockedColor, left * 0.6f));
+                yield return null;
+            }
+            StopFlinch();
+        }
+
+        void StopFlinch()
+        {
+            if (_flinch == null) return;
+            StopCoroutine(_flinch);
+            _flinch = null;
+            transform.localPosition = Vector3.zero;
+            SetColor(normalColor);
+        }
+
+        // Lives next to the arrow, not under it, so it outlasts an arrow that leaves.
+        void SpawnBurst(Burst prefab, Vector2 position, Color color, Vector2 direction)
+        {
+            if (prefab == null) return;
+            var burst = Instantiate(prefab, transform.parent);
+            burst.transform.localPosition = position;
+            burst.Play(color, direction);
         }
 
         void SetPath(IReadOnlyList<Vector2> points)
@@ -118,12 +215,16 @@ namespace MazeOut.Game
         void ApplyStyle()
         {
             body.useWorldSpace = head.useWorldSpace = false;
-            body.widthMultiplier = head.widthMultiplier = 1f;
-            body.startWidth = body.endWidth = bodyWidth;
+            SetWidth(1f);
             body.numCornerVertices = body.numCapVertices = roundness;
-            head.startWidth = headWidth;
-            head.endWidth = 0f;
             head.numCornerVertices = head.numCapVertices = 0;
+        }
+
+        void SetWidth(float scale)
+        {
+            body.startWidth = body.endWidth = bodyWidth * scale;
+            head.startWidth = headWidth * scale;
+            head.endWidth = 0f;
         }
 
         void SetColor(Color color)

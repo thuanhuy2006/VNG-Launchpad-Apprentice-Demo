@@ -66,7 +66,9 @@ namespace MazeOut.Game
 
             if (!Board.CanExit(id))
             {
-                view.PlayBlocked(Board.ClearDistance(id));
+                int blocker = Board.BlockerOf(id);
+                var heading = Board.Level.Arrows[id].Heading;
+                view.PlayBlocked(Board.ClearDistance(id), () => boardView.PlayImpact(blocker, heading));
                 return TapResult.Blocked;
             }
 

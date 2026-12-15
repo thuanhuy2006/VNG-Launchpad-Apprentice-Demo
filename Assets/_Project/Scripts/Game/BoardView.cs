@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using MazeOut.Core;
 using UnityEngine;
@@ -11,9 +12,15 @@ namespace MazeOut.Game
         [SerializeField] Camera viewCamera;
         [SerializeField, Min(0f), Tooltip("Empty cells kept around the board.")] float margin = 1.5f;
 
+        [Header("Screen shake on a wrong tap")]
+        [SerializeField, Range(0f, 0.5f), Tooltip("In cells. 0 turns it off.")] float shakeDistance = 0.07f;
+        [SerializeField, Range(0.05f, 1f)] float shakeDuration = 0.18f;
+
         readonly Dictionary<int, ArrowView> _arrows = new();
         Level _level;
         float _aspect;
+        Coroutine _shake;
+        Vector3 _cameraRest;
 
         /// <summary>Null once the arrow has left the screen.</summary>
         public ArrowView Get(int id) => _arrows.TryGetValue(id, out var view) && view != null ? view : null;
@@ -32,6 +39,37 @@ namespace MazeOut.Game
                 _arrows.Add(arrow.Id, view);
             }
             FitCamera();
+        }
+
+        /// <summary>Shows one arrow running into another: the blocker recoils and the screen shakes.</summary>
+        public void PlayImpact(int blockerId, Direction heading)
+        {
+            Vector2 push = heading switch
+            {
+                Direction.Up => Vector2.up,
+                Direction.Down => Vector2.down,
+                Direction.Left => Vector2.left,
+                _ => Vector2.right
+            };
+            var blocker = Get(blockerId);
+            if (blocker != null) blocker.PlayHit(push);
+
+            if (_shake == null) _cameraRest = viewCamera.transform.position;
+            else StopCoroutine(_shake);
+            _shake = StartCoroutine(Shake(push));
+        }
+
+        IEnumerator Shake(Vector2 push)
+        {
+            for (float time = 0f; time < shakeDuration; time += Time.deltaTime)
+            {
+                float progress = time / shakeDuration;
+                Vector3 offset = push * (shakeDistance * (1f - progress) * Mathf.Sin(4f * Mathf.PI * progress));
+                viewCamera.transform.position = _cameraRest - offset;
+                yield return null;
+            }
+            viewCamera.transform.position = _cameraRest;
+            _shake = null;
         }
 
         public Vector2 ScreenToCell(Vector2 screen) =>

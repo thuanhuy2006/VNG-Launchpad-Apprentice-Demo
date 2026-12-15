@@ -46,7 +46,8 @@ Assets/_Project/
   Scripts/Editor/  MazeOut.Editor – công cụ sinh màn và kiểm tra màn
   Resources/Levels/  mỗi màn một file level_NN.txt
   Scenes/Main.unity
-  Prefabs/Arrow.prefab   màu, độ dày, đầu mũi tên, tốc độ, kiểu chớp đỏ chỉnh tại đây
+  Prefabs/Arrow.prefab   màu, độ dày, đầu mũi tên, tốc độ, hiệu ứng đúng/sai chỉnh tại đây
+  Prefabs/SuccessBurst, BlockedBurst.prefab   tia và vòng sáng khi chọn đúng, chọn sai
 docs/              spec, kế hoạch, AI_LOG.md
 ```
 
