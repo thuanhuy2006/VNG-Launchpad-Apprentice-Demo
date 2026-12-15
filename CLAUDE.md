@@ -84,8 +84,24 @@ Khi Editor đang mở, điều khiển bằng `unity command` (package `com.unit
 - Code, tên file, chữ trong game: tiếng Anh. Tài liệu và nhật ký: tiếng Việt.
 - Luôn commit file `.meta` cùng asset. Không commit `Library/`, `Builds/`.
 - Sửa scene/prefab qua Editor, không sửa YAML bằng tay.
-- Commit nhỏ theo từng task. Hỏi trước khi push, deploy hoặc đổi repo.
+- Hỏi trước khi push, deploy hoặc đổi repo.
 - Không chép hình, âm thanh, logo hay bố cục màn của game gốc. Chỉ tái hiện cơ chế; hình và âm thanh tự tạo.
+
+## Nhánh và commit
+
+| Nhánh | Dùng cho |
+|---|---|
+| `main` | Bản ổn định để nộp. Chỉ merge từ `dev` khi người dùng đồng ý |
+| `dev` | Nơi gộp mọi phần, luôn phải chạy được |
+| `feat/ui` | Màn hình, HUD, nút, popup |
+| `feat/algorithm` | `Core`: luật chơi, bộ giải, công cụ sinh màn, đo độ khó |
+| `feat/assets` | Prefab, material, âm thanh, hiệu ứng, hình ảnh |
+
+- **Xong mỗi task thì commit ngay**, không cần hỏi: test xanh, console không lỗi, một commit cho một việc.
+- Trước khi làm: chọn nhánh đúng phần việc rồi `git merge dev` để lấy bản mới nhất. Việc đụng nhiều phần hoặc chỉ sửa tài liệu thì làm thẳng trên `dev`.
+- Xong việc: merge vào `dev` bằng `git merge --no-ff`, rồi chạy lại toàn bộ test trên `dev`.
+- `Main.unity` và file prefab rất khó gộp khi xung đột. Mỗi lúc chỉ một nhánh được sửa chúng, và merge vào `dev` trước khi nhánh khác đụng tới.
+- Lưu scene và thoát Play mode trước khi đổi nhánh.
 
 ## Nhật ký dùng AI (bắt buộc nộp)
 
