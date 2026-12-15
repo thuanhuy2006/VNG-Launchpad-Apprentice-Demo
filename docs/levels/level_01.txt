@@ -1,0 +1,10 @@
+size 5 6
+time 90
+arrow 3 5 RD
+arrow 1 5 LD
+arrow 0 0 RRU
+arrow 3 4 DRDL
+arrow 2 2 U
+arrow 0 3 RURU
+arrow 0 2 RDL
+arrow 3 0 URD

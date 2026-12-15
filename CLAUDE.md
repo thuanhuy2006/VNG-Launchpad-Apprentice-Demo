@@ -1,0 +1,75 @@
+# CLAUDE.md
+
+Game tái hiện vòng chơi chính của *Maze Out! – Tap Puzzle* (Grand Games) với 5 màn, chạy trên web.
+
+- Luật chơi và phạm vi: `docs/superpowers/specs/2026-12-15-maze-out-design.md`. Đọc trước khi sửa gameplay.
+- Việc cần làm: `docs/superpowers/plans/2026-12-15-maze-out.md`. Làm theo thứ tự task, tick checkbox khi xong.
+
+## Luật chơi cốt lõi
+
+- Mũi tên là đường gấp khúc nằm trên các điểm lưới. Chạm vào thì nó trườn theo hướng đầu mũi tên, thân bám theo như con rắn.
+- Đường thẳng từ đầu mũi tên ra mép bàn trống thì mũi tên thoát. Bị chặn thì nó nảy lại và mất 1 tim.
+- Thắng khi bàn trống. Thua khi hết 3 tim hoặc hết giờ.
+- Gỡ mũi tên chỉ làm bàn trống thêm, nên một màn giải được thì **không bao giờ đi vào ngõ cụt**. Solver chỉ cần gỡ tham lam, không cần backtracking.
+
+## Công nghệ
+
+- Unity **6000.7.0f1**, URP 2D, C#, uGUI + TextMeshPro, Input System, Unity Test Framework.
+- Đích build: **Web**, màn hình dọc 1080×1920, đưa lên itch.io.
+- Không dùng physics, không thêm package hay asset ngoài khi chưa hỏi.
+
+## Cấu trúc
+
+```
+Assets/_Project/
+  Scripts/Core/    MazeOut.Core   – luật chơi thuần C#, noEngineReferences
+  Scripts/Game/    MazeOut.Game   – view, input, UI, âm thanh
+  Tests/EditMode/  MazeOut.Tests
+  Resources/Levels/level_01.txt … level_05.txt
+  Scenes/Main.unity
+docs/              spec, kế hoạch, AI_LOG.md
+```
+
+- Luật chơi chỉ nằm trong `Core`. View hỏi `GameSession` rồi diễn hoạt, không tự quyết định đúng/sai.
+- Mũi tên thoát được xoá khỏi `Board` ngay khi chạm, không đợi animation xong.
+
+## Định dạng màn chơi
+
+```
+size 5 6            # rộng, cao; gốc (0,0) ở góc dưới trái
+time 90             # giây
+arrow 0 0 RRU       # ô đuôi, rồi các bước U/D/L/R tới đầu; bước cuối là hướng bay
+```
+
+Mọi file màn phải qua `LevelAssetsTests`: không chồng ô, không tự chặn mình, giải được hết. Không sửa tay file màn mà không chạy lại test này.
+
+## Lệnh
+
+Đóng Unity Editor trước khi chạy test hoặc build bằng dòng lệnh, vì project bị khoá khi Editor đang mở.
+
+```bash
+unity test --mode EditMode                      # toàn bộ test
+unity test --mode EditMode --filter BoardTests  # một nhóm
+unity build --list-profiles                     # tên profile Web
+unity build --profile <profile Web> -o Builds/Web
+```
+
+Khi Editor đang mở, điều khiển bằng `unity command` (package `com.unity.pipeline`). Sau khi sửa script, kiểm tra console không còn lỗi rồi mới làm tiếp.
+
+## Quy ước
+
+- Viết test trước cho mọi thứ trong `Core`.
+- Code, tên file, chữ trong game: tiếng Anh. Tài liệu và nhật ký: tiếng Việt.
+- Luôn commit file `.meta` cùng asset. Không commit `Library/`, `Builds/`.
+- Sửa scene/prefab qua Editor, không sửa YAML bằng tay.
+- Commit nhỏ theo từng task. Hỏi trước khi push, deploy hoặc đổi repo.
+- Không chép hình, âm thanh, logo hay bố cục màn của game gốc. Chỉ tái hiện cơ chế; hình và âm thanh tự tạo.
+
+## Nhật ký dùng AI (bắt buộc nộp)
+
+Xong mỗi task, thêm tối đa một dòng vào `docs/AI_LOG.md` theo mẫu đề bài:
+
+`| Việc | Công cụ | AI làm gì | Bạn phải sửa gì |`
+
+- Cột cuối chỉ ghi lỗi và chỉnh sửa **có thật**. Không có thì ghi "Không". Không bịa, và hỏi người dùng nếu họ tự sửa.
+- Cả file giữ trong 5–15 dòng, gộp dòng khi cần.

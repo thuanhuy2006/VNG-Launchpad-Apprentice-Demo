@@ -1,0 +1,13 @@
+size 7 8
+time 120
+arrow 4 5 UULD
+arrow 0 5 DDDDDRU
+arrow 5 5 UURD
+arrow 3 2 DDLU
+arrow 3 5 LDDDLU
+arrow 4 1 UULURRD
+arrow 6 5 DD
+arrow 2 6 UL
+arrow 6 2 LDR
+arrow 4 0 RR
+arrow 1 4 UULU
