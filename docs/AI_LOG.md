@@ -3,3 +3,4 @@
 | Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
 |---|---|---|---|
 | Khởi tạo dự án | Claude Code | Viết CLAUDE.md, bản thiết kế và kế hoạch; dựng project Unity | Sửa file CLAUDE.md |
+| Mũi tên | Claude Code | Viết luật kiểm tra đường ra, prefab Arrow, hiệu ứng thoát và chớp đỏ, kèm test | Không |

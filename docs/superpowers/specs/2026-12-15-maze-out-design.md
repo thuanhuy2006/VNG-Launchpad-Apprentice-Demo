@@ -136,7 +136,7 @@ Mỗi cơ chế phải khai báo đủ 4 phần: dòng dữ liệu trong file m�
 
 ## Hình ảnh và âm thanh
 
-Nền xanh nhạt `#EEF4FF`, điểm lưới `#CBD5E8`, mũi tên xanh `#1F6FEB` bo góc, bị chặn `#E5484D`, gợi ý `#F5A524`. Vệt cầu vồng khi thoát. HUD bo tròn. Hình tự vẽ bằng mesh/sprite đơn giản, âm thanh tổng hợp bằng code, nên không vướng bản quyền.
+Nền trắng, điểm lưới `#CBD5E8`, mũi tên xanh `#1F6FEB` bo góc, bị chặn `#E5484D`, gợi ý `#F5A524`. Vệt cầu vồng khi thoát. HUD bo tròn. Hình tự vẽ bằng mesh/sprite đơn giản, âm thanh tổng hợp bằng code, nên không vướng bản quyền.
 
 ```
 ┌──────────────────────┐

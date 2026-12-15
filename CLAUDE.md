@@ -42,9 +42,11 @@ Assets/_Project/
   Scripts/Core/    MazeOut.Core   – luật chơi thuần C#, noEngineReferences
   Scripts/Game/    MazeOut.Game   – view, input, UI, âm thanh
   Tests/EditMode/  MazeOut.Tests
+  Tests/PlayMode/  MazeOut.PlayTests – chạy bằng `unity command test run --mode playmode --async-tests true`
   Scripts/Editor/  MazeOut.Editor – công cụ sinh màn và kiểm tra màn
   Resources/Levels/  mỗi màn một file level_NN.txt
   Scenes/Main.unity
+  Prefabs/Arrow.prefab   màu, độ dày, đầu mũi tên, tốc độ, kiểu chớp đỏ chỉnh tại đây
 docs/              spec, kế hoạch, AI_LOG.md
 ```
 
