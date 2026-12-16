@@ -155,15 +155,17 @@ Win rate là thước đo để so các màn với nhau, **không phải** dự 
 
 ### Năm màn đầu tiên
 
-Bản nháp do công cụ sinh trước khi có bước tinh chỉnh; người dùng chọn bàn cuối cùng. Difficulty và Complexity đã quy đổi sang thang mới, bàn giữ nguyên. Win đo bằng 1.000 ván.
+Do công cụ sinh, đều dùng seed 1; người dùng chọn bàn cuối cùng. Win đo bằng 1.000 ván.
 
 | Màn | Lưới | Mũi tên | Difficulty | Complexity | Diagonals | Lượt | Mở sẵn | Win |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 5×6 | 5 | 40 | 67 | 0 | 2 | 4 | 99% |
-| 2 | 7×9 | 10 | 23 | 47 | 15 | 2 | 6 | 93% |
-| 3 | 9×12 | 16 | 34 | 42 | 25 | 4 | 9 | 73% |
-| 4 | 11×15 | 24 | 31 | 59 | 30 | 5 | 14 | 44% |
-| 5 | 14×19 | 40 | 38 | 65 | 30 | 10 | 17 | 2% |
+| 1 | 5×6 | 5 | 10 | 20 | 0 | 1 | 5 | 100% |
+| 2 | 7×9 | 10 | 25 | 35 | 15 | 2 | 5 | 93% |
+| 3 | 9×12 | 16 | 40 | 45 | 25 | 5 | 4 | 54% |
+| 4 | 11×15 | 24 | 60 | 50 | 30 | 12 | 3 | 11% |
+| 5 | 14×19 | 40 | 100 | 60 | 30 | 40 | 1 | 0% |
+
+Màn 1 mở sẵn cả 5 mũi tên để người mới chỉ cần học cách chạm. Màn 5 mỗi lúc chỉ một mũi tên thoát được.
 
 Camera tự thu nhỏ để thấy cả bàn và chừa chỗ cho nút chơi lại. Trên điện thoại rộng 360px, một ô của màn 5 còn khoảng 22px; bàn 20×28 còn 16px, 30×40 còn 11px, khó chạm nếu không có zoom.
 

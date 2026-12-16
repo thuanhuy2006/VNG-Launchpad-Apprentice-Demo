@@ -3,126 +3,127 @@
     "height": 15,
     "timeSeconds": 180,
     "mechanics": [],
+    "shape": [],
     "arrows": [
         {
-            "x": 0,
-            "y": 3,
-            "moves": "DDD"
+            "x": 10,
+            "y": 8,
+            "moves": "ZLZDDLUUULUEURU"
         },
         {
-            "x": 5,
-            "y": 10,
-            "moves": "DDRRRRDC"
-        },
-        {
-            "x": 9,
-            "y": 0,
-            "moves": "URD"
-        },
-        {
-            "x": 7,
-            "y": 6,
-            "moves": "RDLDDZZZLLL"
-        },
-        {
-            "x": 0,
+            "x": 8,
             "y": 9,
-            "moves": "UUUUU"
-        },
-        {
-            "x": 4,
-            "y": 6,
-            "moves": "RRDLDRDZZ"
+            "moves": "LD"
         },
         {
             "x": 9,
-            "y": 5,
-            "moves": "DRUQQLLLLLL"
+            "y": 13,
+            "moves": "L"
         },
         {
             "x": 2,
-            "y": 14,
-            "moves": "RRDCRU"
+            "y": 9,
+            "moves": "RR"
+        },
+        {
+            "x": 9,
+            "y": 9,
+            "moves": "URDZLZQ"
         },
         {
             "x": 4,
-            "y": 11,
-            "moves": "DDDLUU"
+            "y": 4,
+            "moves": "DDLUL"
         },
         {
-            "x": 5,
-            "y": 13,
-            "moves": "URRR"
+            "x": 0,
+            "y": 14,
+            "moves": "RRRCDLLL"
+        },
+        {
+            "x": 9,
+            "y": 3,
+            "moves": "URUUU"
+        },
+        {
+            "x": 8,
+            "y": 10,
+            "moves": "UULULL"
+        },
+        {
+            "x": 2,
+            "y": 2,
+            "moves": "QULDDD"
+        },
+        {
+            "x": 8,
+            "y": 6,
+            "moves": "D"
+        },
+        {
+            "x": 2,
+            "y": 8,
+            "moves": "RREUEULDLL"
+        },
+        {
+            "x": 7,
+            "y": 0,
+            "moves": "LLLL"
+        },
+        {
+            "x": 1,
+            "y": 2,
+            "moves": "DDL"
+        },
+        {
+            "x": 9,
+            "y": 6,
+            "moves": "DZDDRRU"
+        },
+        {
+            "x": 4,
+            "y": 10,
+            "moves": "L"
+        },
+        {
+            "x": 8,
+            "y": 0,
+            "moves": "RULLLURUL"
         },
         {
             "x": 10,
             "y": 11,
-            "moves": "LLUURU"
+            "moves": "LURUULLLLLL"
         },
         {
-            "x": 7,
-            "y": 11,
-            "moves": "DLDRRURR"
-        },
-        {
-            "x": 9,
-            "y": 12,
-            "moves": "RUU"
-        },
-        {
-            "x": 0,
-            "y": 8,
-            "moves": "RUURDDZL"
-        },
-        {
-            "x": 3,
-            "y": 4,
-            "moves": "QLUL"
+            "x": 4,
+            "y": 7,
+            "moves": "LL"
         },
         {
             "x": 1,
             "y": 11,
-            "moves": "RRURCREU"
+            "moves": "RDLZDDDD"
         },
         {
-            "x": 8,
-            "y": 4,
-            "moves": "DDRURD"
-        },
-        {
-            "x": 2,
-            "y": 6,
-            "moves": "RDRDDLQ"
-        },
-        {
-            "x": 3,
-            "y": 1,
-            "moves": "LLUUQ"
+            "x": 1,
+            "y": 9,
+            "moves": "DDDDCR"
         },
         {
             "x": 3,
             "y": 13,
-            "moves": "LDLUU"
-        },
-        {
-            "x": 5,
-            "y": 3,
-            "moves": "ZLLUQQ"
+            "moves": "LLLDDD"
         },
         {
             "x": 10,
-            "y": 7,
-            "moves": "UUL"
+            "y": 1,
+            "moves": "D"
         },
         {
-            "x": 6,
-            "y": 0,
-            "moves": "RURD"
-        },
-        {
-            "x": 7,
-            "y": 2,
-            "moves": "ZZ"
+            "x": 4,
+            "y": 5,
+            "moves": "LLURRRDDDDDLLLD"
         }
     ],
     "recipe": {
@@ -130,10 +131,13 @@
         "height": 15,
         "timeSeconds": 180,
         "arrows": 24,
-        "difficulty": 31,
-        "complexity": 59,
+        "difficulty": 60,
+        "complexity": 50,
         "diagonals": 30,
         "mechanics": [],
-        "seed": 149
+        "seed": 1,
+        "shape": [],
+        "drawn": [],
+        "growDrawn": false
     }
 }

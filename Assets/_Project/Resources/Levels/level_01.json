@@ -3,31 +3,32 @@
     "height": 6,
     "timeSeconds": 180,
     "mechanics": [],
+    "shape": [],
     "arrows": [
         {
-            "x": 0,
-            "y": 1,
-            "moves": "RRULLU"
-        },
-        {
-            "x": 2,
-            "y": 4,
-            "moves": "ULL"
+            "x": 3,
+            "y": 2,
+            "moves": "ULDDD"
         },
         {
             "x": 3,
             "y": 1,
-            "moves": "RULULLUL"
+            "moves": "D"
         },
         {
             "x": 4,
             "y": 3,
-            "moves": "ULUR"
+            "moves": "DDD"
+        },
+        {
+            "x": 1,
+            "y": 0,
+            "moves": "L"
         },
         {
             "x": 4,
-            "y": 0,
-            "moves": "LLLL"
+            "y": 5,
+            "moves": "LLLLDDDDRUUURRR"
         }
     ],
     "recipe": {
@@ -35,10 +36,13 @@
         "height": 6,
         "timeSeconds": 180,
         "arrows": 5,
-        "difficulty": 40,
-        "complexity": 67,
+        "difficulty": 10,
+        "complexity": 20,
         "diagonals": 0,
         "mechanics": [],
-        "seed": 1
+        "seed": 1,
+        "shape": [],
+        "drawn": [],
+        "growDrawn": false
     }
 }

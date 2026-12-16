@@ -3,206 +3,207 @@
     "height": 19,
     "timeSeconds": 180,
     "mechanics": [],
+    "shape": [],
     "arrows": [
         {
-            "x": 9,
-            "y": 10,
-            "moves": "ULUUURRRR"
+            "x": 2,
+            "y": 18,
+            "moves": "LLD"
         },
         {
-            "x": 13,
-            "y": 9,
-            "moves": "DLL"
+            "x": 3,
+            "y": 18,
+            "moves": "Z"
+        },
+        {
+            "x": 7,
+            "y": 18,
+            "moves": "LLL"
+        },
+        {
+            "x": 8,
+            "y": 18,
+            "moves": "DDDDZLLUU"
+        },
+        {
+            "x": 4,
+            "y": 17,
+            "moves": "RRRDL"
+        },
+        {
+            "x": 4,
+            "y": 15,
+            "moves": "LDD"
+        },
+        {
+            "x": 3,
+            "y": 3,
+            "moves": "UL"
         },
         {
             "x": 13,
             "y": 5,
-            "moves": "ULLLLUULDLU"
+            "moves": "LDRDDDD"
         },
         {
-            "x": 13,
-            "y": 4,
-            "moves": "QLLLLLUR"
+            "x": 0,
+            "y": 14,
+            "moves": "DD"
         },
         {
             "x": 6,
             "y": 4,
-            "moves": "LUULUUQE"
-        },
-        {
-            "x": 2,
-            "y": 4,
-            "moves": "DDRRUUUQUUL"
-        },
-        {
-            "x": 2,
-            "y": 5,
-            "moves": "LDDZ"
+            "moves": "LDDZQ"
         },
         {
             "x": 10,
-            "y": 3,
-            "moves": "LLULQUUUE"
+            "y": 10,
+            "moves": "LUQU"
         },
         {
-            "x": 0,
-            "y": 3,
-            "moves": "UUUUEEEE"
+            "x": 13,
+            "y": 7,
+            "moves": "DLZLUURUUUQQ"
+        },
+        {
+            "x": 9,
+            "y": 13,
+            "moves": "CCRRDL"
+        },
+        {
+            "x": 12,
+            "y": 8,
+            "moves": "URD"
         },
         {
             "x": 5,
             "y": 12,
-            "moves": "QUQLQ"
+            "moves": "QU"
         },
         {
-            "x": 4,
-            "y": 9,
-            "moves": "RUUEQU"
-        },
-        {
-            "x": 2,
-            "y": 16,
-            "moves": "UURRR"
-        },
-        {
-            "x": 6,
-            "y": 10,
-            "moves": "URUUUUUUURDRU"
-        },
-        {
-            "x": 13,
-            "y": 16,
-            "moves": "ULQ"
-        },
-        {
-            "x": 4,
-            "y": 17,
-            "moves": "RDRUU"
-        },
-        {
-            "x": 10,
-            "y": 9,
-            "moves": "DDRRR"
-        },
-        {
-            "x": 10,
-            "y": 12,
-            "moves": "RULLDCDZLULZZD"
-        },
-        {
-            "x": 7,
-            "y": 3,
-            "moves": "DRRDLLQULD"
-        },
-        {
-            "x": 6,
-            "y": 1,
-            "moves": "LLDRRRRRRR"
-        },
-        {
-            "x": 6,
-            "y": 13,
-            "moves": "UULLULU"
-        },
-        {
-            "x": 3,
-            "y": 14,
-            "moves": "DLUQQURUL"
-        },
-        {
-            "x": 12,
-            "y": 1,
-            "moves": "C"
-        },
-        {
-            "x": 11,
-            "y": 11,
-            "moves": "DDRE"
-        },
-        {
-            "x": 9,
-            "y": 16,
-            "moves": "LDRRR"
-        },
-        {
-            "x": 3,
-            "y": 0,
-            "moves": "ULD"
-        },
-        {
-            "x": 12,
-            "y": 10,
-            "moves": "URULURU"
-        },
-        {
-            "x": 11,
+            "x": 1,
             "y": 4,
-            "moves": "RDRD"
+            "moves": "EU"
         },
         {
-            "x": 10,
-            "y": 18,
-            "moves": "DDR"
+            "x": 8,
+            "y": 0,
+            "moves": "RRULLQERRR"
+        },
+        {
+            "x": 0,
+            "y": 3,
+            "moves": "DDDR"
+        },
+        {
+            "x": 1,
+            "y": 1,
+            "moves": "CRRR"
         },
         {
             "x": 11,
-            "y": 17,
-            "moves": "CDR"
+            "y": 6,
+            "moves": "E"
         },
         {
-            "x": 10,
-            "y": 1,
-            "moves": "URDC"
+            "x": 5,
+            "y": 9,
+            "moves": "UUERCDDRRDLLDR"
         },
         {
-            "x": 3,
-            "y": 11,
-            "moves": "L"
-        },
-        {
-            "x": 1,
-            "y": 2,
-            "moves": "ZD"
-        },
-        {
-            "x": 1,
-            "y": 1,
+            "x": 0,
+            "y": 16,
             "moves": "D"
         },
         {
-            "x": 9,
-            "y": 4,
-            "moves": "RCCC"
+            "x": 6,
+            "y": 6,
+            "moves": "DCRRUULDLUU"
         },
         {
-            "x": 12,
+            "x": 3,
+            "y": 1,
+            "moves": "LUU"
+        },
+        {
+            "x": 9,
+            "y": 14,
+            "moves": "RDCRUURDD"
+        },
+        {
+            "x": 8,
+            "y": 2,
+            "moves": "RRRDDR"
+        },
+        {
+            "x": 4,
+            "y": 2,
+            "moves": "UUQUUE"
+        },
+        {
+            "x": 10,
+            "y": 4,
+            "moves": "RCDD"
+        },
+        {
+            "x": 13,
             "y": 18,
+            "moves": "LLD"
+        },
+        {
+            "x": 1,
+            "y": 11,
+            "moves": "DDDRRULU"
+        },
+        {
+            "x": 1,
+            "y": 7,
             "moves": "R"
         },
         {
             "x": 4,
-            "y": 12,
-            "moves": "LLQL"
-        },
-        {
-            "x": 1,
-            "y": 14,
-            "moves": "LU"
-        },
-        {
-            "x": 1,
             "y": 10,
-            "moves": "LURUL"
+            "moves": "UULQQUUU"
         },
         {
-            "x": 3,
-            "y": 3,
-            "moves": "UUQULD"
+            "x": 4,
+            "y": 5,
+            "moves": "RULURREUUULDDDLQQQQZD"
+        },
+        {
+            "x": 12,
+            "y": 17,
+            "moves": "DDRUU"
+        },
+        {
+            "x": 0,
+            "y": 9,
+            "moves": "DDDRDLDCD"
+        },
+        {
+            "x": 10,
+            "y": 16,
+            "moves": "DLUUURDCDDD"
+        },
+        {
+            "x": 7,
+            "y": 15,
+            "moves": "DLUQLL"
+        },
+        {
+            "x": 1,
+            "y": 13,
+            "moves": "CC"
+        },
+        {
+            "x": 6,
+            "y": 1,
+            "moves": "RDLQEUR"
         },
         {
             "x": 2,
-            "y": 10,
-            "moves": "ZLD"
+            "y": 14,
+            "moves": "UUE"
         }
     ],
     "recipe": {
@@ -210,10 +211,13 @@
         "height": 19,
         "timeSeconds": 180,
         "arrows": 40,
-        "difficulty": 38,
-        "complexity": 65,
+        "difficulty": 100,
+        "complexity": 60,
         "diagonals": 30,
         "mechanics": [],
-        "seed": 19
+        "seed": 1,
+        "shape": [],
+        "drawn": [],
+        "growDrawn": false
     }
 }
