@@ -1,95 +1,140 @@
 {
-    "width": 8,
-    "height": 10,
+    "width": 11,
+    "height": 15,
     "timeSeconds": 180,
     "mechanics": [],
     "arrows": [
         {
             "x": 4,
-            "y": 4,
-            "moves": "RRR"
+            "y": 13,
+            "moves": "ER"
         },
         {
-            "x": 7,
-            "y": 9,
-            "moves": "LL"
-        },
-        {
-            "x": 2,
-            "y": 7,
-            "moves": "LLUU"
-        },
-        {
-            "x": 4,
-            "y": 2,
-            "moves": "RR"
+            "x": 10,
+            "y": 14,
+            "moves": "DZLQU"
         },
         {
             "x": 3,
-            "y": 9,
-            "moves": "D"
-        },
-        {
-            "x": 6,
-            "y": 8,
-            "moves": "RDLLLLQQ"
-        },
-        {
-            "x": 2,
-            "y": 1,
-            "moves": "R"
-        },
-        {
-            "x": 4,
             "y": 1,
             "moves": "DLL"
         },
         {
-            "x": 4,
-            "y": 6,
-            "moves": "ZZZDDDL"
+            "x": 2,
+            "y": 5,
+            "moves": "UUUQQ"
         },
         {
-            "x": 6,
-            "y": 0,
-            "moves": "UR"
+            "x": 7,
+            "y": 7,
+            "moves": "RR"
         },
         {
             "x": 5,
             "y": 3,
-            "moves": "RC"
+            "moves": "L"
         },
         {
-            "x": 4,
-            "y": 8,
+            "x": 9,
+            "y": 4,
+            "moves": "R"
+        },
+        {
+            "x": 2,
+            "y": 12,
+            "moves": "EULLL"
+        },
+        {
+            "x": 7,
+            "y": 11,
+            "moves": "DCCC"
+        },
+        {
+            "x": 7,
+            "y": 1,
+            "moves": "CR"
+        },
+        {
+            "x": 8,
+            "y": 4,
+            "moves": "QLZLZZ"
+        },
+        {
+            "x": 1,
+            "y": 4,
+            "moves": "DDDRERRR"
+        },
+        {
+            "x": 0,
+            "y": 4,
+            "moves": "DDDD"
+        },
+        {
+            "x": 6,
+            "y": 4,
+            "moves": "DCRR"
+        },
+        {
+            "x": 10,
+            "y": 2,
+            "moves": "DD"
+        },
+        {
+            "x": 8,
+            "y": 13,
             "moves": "U"
         },
         {
-            "x": 3,
+            "x": 4,
             "y": 6,
-            "moves": "Z"
+            "moves": "CERR"
+        },
+        {
+            "x": 2,
+            "y": 11,
+            "moves": "Q"
+        },
+        {
+            "x": 9,
+            "y": 5,
+            "moves": "E"
+        },
+        {
+            "x": 9,
+            "y": 13,
+            "moves": "U"
+        },
+        {
+            "x": 1,
+            "y": 5,
+            "moves": "QUEQ"
+        },
+        {
+            "x": 9,
+            "y": 11,
+            "moves": "E"
+        },
+        {
+            "x": 7,
+            "y": 3,
+            "moves": "RRR"
         },
         {
             "x": 3,
-            "y": 4,
-            "moves": "EER"
-        },
-        {
-            "x": 5,
-            "y": 1,
-            "moves": "D"
+            "y": 9,
+            "moves": "UUURRRRCCE"
         }
     ],
     "recipe": {
-        "width": 8,
-        "height": 10,
+        "width": 11,
+        "height": 15,
         "timeSeconds": 180,
-        "arrows": 15,
-        "difficulty": 55,
+        "arrows": 24,
+        "difficulty": 25,
         "complexity": 50,
         "diagonals": 30,
         "fill": 70,
         "mechanics": [],
-        "seed": 90
+        "seed": 351
     }
 }

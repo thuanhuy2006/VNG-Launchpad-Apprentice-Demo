@@ -57,13 +57,13 @@ namespace MazeOut.Editor
         void DrawRecipe()
         {
             Title("Recipe");
-            Slider(ref recipe.arrows, 1, 60, "Arrows", "How many arrows the level has.");
+            Slider(ref recipe.arrows, 1, recipe.MaxArrows, "Arrows", "How many arrows the level has. The limit grows with the board and with Fill.");
             Slider(ref recipe.difficulty, 0, 100, "Difficulty", "How much arrows block each other. Higher means longer chains and fewer free arrows.");
             Slider(ref recipe.complexity, 0, 100, "Complexity", "How twisted the arrows are. 0 is almost straight.");
             Slider(ref recipe.diagonals, 0, 100, "Diagonals", "Share of diagonal moves. 0 turns them off.");
             Slider(ref recipe.fill, 10, 100, "Fill", "Share of the board covered by arrows. With more fill the arrows get longer.");
-            Slider(ref recipe.width, 3, 20, "Width", "Columns.");
-            Slider(ref recipe.height, 3, 20, "Height", "Rows.");
+            Slider(ref recipe.width, LevelRecipe.MinSize, LevelRecipe.MaxWidth, "Width", "Columns.");
+            Slider(ref recipe.height, LevelRecipe.MinSize, LevelRecipe.MaxHeight, "Height", "Rows.");
             Slider(ref recipe.timeSeconds, 10, 600, "Time (seconds)", "Time limit written to the level.");
             DrawMechanics();
 

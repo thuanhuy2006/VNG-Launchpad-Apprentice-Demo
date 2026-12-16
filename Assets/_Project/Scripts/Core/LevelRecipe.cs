@@ -6,6 +6,10 @@ namespace MazeOut.Core
     [Serializable]
     public sealed class LevelRecipe
     {
+        public const int MinSize = 3;
+        public const int MaxWidth = 30;
+        public const int MaxHeight = 40;
+
         public int width = 7;
         public int height = 9;
         public int timeSeconds = 180;
@@ -32,13 +36,19 @@ namespace MazeOut.Core
         {
             get
             {
-                double blockedShare = 0.15 + 0.6 * difficulty / 100.0;
+                // Ways out are longer on big boards, so even the easiest ones have many blocked arrows.
+                double easiest = 0.5 * arrows / (arrows + 15.0);
+                double blockedShare = easiest + (0.75 - easiest) * difficulty / 100.0;
                 double mistakes = DifficultyMeter.DefaultGuessChance * arrows * blockedShare;
                 return Math.Exp(-mistakes) * (1.0 + mistakes + mistakes * mistakes / 2.0);
             }
         }
-        /// <summary>Rounds needed when every free arrow leaves at once.</summary>
-        public int TargetLayers => 1 + (int)Math.Round(arrows * (0.15 + 0.25 * difficulty / 100.0));
+        /// <summary>Rounds needed when every free arrow leaves at once. Grows slower than the number of arrows.</summary>
+        public int TargetLayers =>
+            1 + (int)Math.Round(arrows * (0.1 + 0.17 * difficulty / 100.0) * (1.0 + 10.0 / (arrows + 10.0)));
+
+        /// <summary>How many arrows fit. The shortest arrow covers two cells.</summary>
+        public int MaxArrows => Math.Max(1, width * height * fill / 200);
 
         public LevelRecipe Clone()
         {
@@ -49,15 +59,14 @@ namespace MazeOut.Core
 
         public void Validate()
         {
-            Check(nameof(width), width, 3, 20);
-            Check(nameof(height), height, 3, 20);
+            Check(nameof(width), width, MinSize, MaxWidth);
+            Check(nameof(height), height, MinSize, MaxHeight);
             Check(nameof(timeSeconds), timeSeconds, 1, 3600);
             Check(nameof(difficulty), difficulty, 0, 100);
             Check(nameof(complexity), complexity, 0, 100);
             Check(nameof(diagonals), diagonals, 0, 100);
             Check(nameof(fill), fill, 10, 100);
-            // The shortest arrow covers two cells.
-            Check(nameof(arrows), arrows, 1, width * height * fill / 200);
+            Check(nameof(arrows), arrows, 1, MaxArrows);
             foreach (string mechanic in mechanics) LevelFactory.CheckMechanic(mechanic);
         }
 

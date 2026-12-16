@@ -26,15 +26,15 @@ namespace MazeOut.Core
     }
 
     /// <summary>
-    /// Builds boards backwards: each new arrow must have a clear way out past the arrows already
-    /// placed, so taking them away in the opposite order always solves the board.
+    /// Adds arrows one by one and never lets them block each other in a circle, so some arrow can
+    /// always leave. New arrows get a clear way out while there is room for that. Once the board is
+    /// too crowded, they may start out blocked.
     /// </summary>
     public static class LevelGenerator
     {
         const int PlaysPerBoard = 300;
         const int Options = 60;
         const int TriesPerArrow = 240;
-        const int LongestArrow = 20;
         // Crowded boards can run out of room for the last arrows.
         const int Restarts = 8;
 
@@ -118,25 +118,29 @@ namespace MazeOut.Core
         // Draws many possible arrows, then picks one with chance ∝ exp(β · arrows it would block).
         static Path ChoosePath(Draft draft, LevelRecipe recipe, double meanCells, Rng rng)
         {
-            var paths = new List<Path>();
-            var weights = new List<double>();
-            double total = 0.0;
-            for (int i = 0; i < TriesPerArrow && paths.Count < Options; i++)
+            var clear = new List<Path>();
+            var blocked = new List<Path>();
+            for (int i = 0; i < TriesPerArrow && clear.Count < Options; i++)
             {
                 var path = RandomPath(draft, recipe, meanCells, rng);
-                if (path == null || !draft.HasClearExit(path)) continue;
-                double weight = Math.Exp(recipe.BlockBias * draft.CountBlocked(path));
-                paths.Add(path);
-                weights.Add(weight);
-                total += weight;
+                if (path == null || !draft.FindLinks(path)) continue;
+                (path.Blockers.Count == 0 ? clear : blocked).Add(path);
             }
-            if (paths.Count == 0) return null;
+            if (clear.Count > 0) return Pick(clear, recipe.BlockBias, rng);
 
+            blocked.RemoveAll(draft.MakesCircle);
+            return blocked.Count > 0 ? Pick(blocked, recipe.BlockBias, rng) : null;
+        }
+
+        static Path Pick(List<Path> paths, double bias, Rng rng)
+        {
+            double total = 0.0;
+            foreach (var path in paths) total += Math.Exp(bias * path.Blocks.Count);
             double pick = rng.NextDouble() * total;
-            for (int i = 0; i < paths.Count; i++)
+            foreach (var path in paths)
             {
-                pick -= weights[i];
-                if (pick < 0.0) return paths[i];
+                pick -= Math.Exp(bias * path.Blocks.Count);
+                if (pick < 0.0) return path;
             }
             return paths[paths.Count - 1];
         }
@@ -145,7 +149,7 @@ namespace MazeOut.Core
         {
             if (draft.FreeCells.Count == 0) return null;
             var path = new Path(draft.FreeCells[rng.Next(draft.FreeCells.Count)]);
-            int steps = RandomSteps(meanCells - 1.0, rng);
+            int steps = RandomSteps(meanCells - 1.0, Math.Max(20, recipe.width + recipe.height), rng);
             var heading = RandomDirection(recipe, rng);
             while (path.Moves.Count < steps)
             {
@@ -161,11 +165,11 @@ namespace MazeOut.Core
         }
 
         // Geometric distribution: short arrows are common, long ones are rare.
-        static int RandomSteps(double mean, Rng rng)
+        static int RandomSteps(double mean, int longest, Rng rng)
         {
             if (mean <= 1.0) return 1;
             int steps = 1 + (int)(Math.Log(1.0 - rng.NextDouble()) / Math.Log(1.0 - 1.0 / mean));
-            return Math.Min(steps, LongestArrow - 1);
+            return Math.Min(steps, longest - 1);
         }
 
         static bool TryTurn(Draft draft, Path path, LevelRecipe recipe, Rng rng, ref Direction heading)
@@ -193,6 +197,10 @@ namespace MazeOut.Core
             public readonly List<Cell> Cells = new();
             public readonly List<Cell> Squares = new();
             public readonly List<Direction> Moves = new();
+            /// <summary>Placed arrows standing in this arrow's way.</summary>
+            public readonly HashSet<int> Blockers = new();
+            /// <summary>Placed arrows whose way this arrow stands in.</summary>
+            public readonly HashSet<int> Blocks = new();
             public Cell Head => Cells[Cells.Count - 1];
             public Direction Heading => Moves[Moves.Count - 1];
 
@@ -218,9 +226,10 @@ namespace MazeOut.Core
         sealed class Draft
         {
             readonly int _width, _height;
-            readonly bool[,] _cells, _squares;
+            // Arrow id, or None.
+            readonly int[,] _cells, _squares;
             readonly List<int>[,] _exitsOverCell, _exitsOverSquare;
-            int _arrows;
+            readonly List<HashSet<int>> _blockers = new();
 
             public List<Cell> FreeCells { get; } = new();
             public int CellsTaken => _width * _height - FreeCells.Count;
@@ -229,58 +238,74 @@ namespace MazeOut.Core
             {
                 _width = width;
                 _height = height;
-                _cells = new bool[width, height];
-                _squares = new bool[width, height];
+                _cells = new int[width, height];
+                _squares = new int[width, height];
                 _exitsOverCell = new List<int>[width, height];
                 _exitsOverSquare = new List<int>[width, height];
                 for (int x = 0; x < width; x++)
                     for (int y = 0; y < height; y++)
+                    {
+                        _cells[x, y] = _squares[x, y] = Board.None;
                         FreeCells.Add(new Cell(x, y));
+                    }
             }
-
-            public bool IsFree(Cell cell) => !_cells[cell.X, cell.Y];
 
             public bool CanStep(Path path, Direction direction)
             {
                 var next = path.Head.Step(direction);
-                if (!Inside(next) || !IsFree(next) || path.Cells.Contains(next)) return false;
+                if (!Inside(next) || _cells[next.X, next.Y] != Board.None || path.Cells.Contains(next)) return false;
                 if (!direction.IsDiagonal()) return true;
                 var square = Cell.SquareBetween(path.Head, next);
-                return !_squares[square.X, square.Y] && !path.Squares.Contains(square);
+                return _squares[square.X, square.Y] == Board.None && !path.Squares.Contains(square);
             }
 
-            public bool HasClearExit(Path path)
+            /// <summary>Fills in who the path blocks and who blocks it. False when it blocks itself.</summary>
+            public bool FindLinks(Path path)
             {
                 Cell from = path.Head;
                 for (var cell = from.Step(path.Heading); Inside(cell); from = cell, cell = cell.Step(path.Heading))
                 {
-                    if (!IsFree(cell) || path.Cells.Contains(cell)) return false;
+                    if (path.Cells.Contains(cell)) return false;
+                    if (_cells[cell.X, cell.Y] != Board.None) path.Blockers.Add(_cells[cell.X, cell.Y]);
                     if (!path.Heading.IsDiagonal()) continue;
                     var square = Cell.SquareBetween(from, cell);
-                    if (_squares[square.X, square.Y] || path.Squares.Contains(square)) return false;
+                    if (path.Squares.Contains(square)) return false;
+                    if (_squares[square.X, square.Y] != Board.None) path.Blockers.Add(_squares[square.X, square.Y]);
                 }
+
+                foreach (var cell in path.Cells)
+                    if (_exitsOverCell[cell.X, cell.Y] is { } arrows) path.Blocks.UnionWith(arrows);
+                foreach (var square in path.Squares)
+                    if (_exitsOverSquare[square.X, square.Y] is { } arrows) path.Blocks.UnionWith(arrows);
                 return true;
             }
 
-            public int CountBlocked(Path path)
+            /// <summary>True when an arrow the path waits for is itself waiting for the path.</summary>
+            public bool MakesCircle(Path path)
             {
-                var blocked = new HashSet<int>();
-                foreach (var cell in path.Cells)
-                    if (_exitsOverCell[cell.X, cell.Y] is { } arrows) blocked.UnionWith(arrows);
-                foreach (var square in path.Squares)
-                    if (_exitsOverSquare[square.X, square.Y] is { } arrows) blocked.UnionWith(arrows);
-                return blocked.Count;
+                var seen = new HashSet<int>(path.Blockers);
+                var open = new Stack<int>(path.Blockers);
+                while (open.Count > 0)
+                {
+                    int id = open.Pop();
+                    if (path.Blocks.Contains(id)) return true;
+                    foreach (int blocker in _blockers[id])
+                        if (seen.Add(blocker)) open.Push(blocker);
+                }
+                return false;
             }
 
             public void Place(Path path)
             {
-                int id = _arrows++;
+                int id = _blockers.Count;
+                _blockers.Add(path.Blockers);
+                foreach (int blocked in path.Blocks) _blockers[blocked].Add(id);
                 foreach (var cell in path.Cells)
                 {
-                    _cells[cell.X, cell.Y] = true;
+                    _cells[cell.X, cell.Y] = id;
                     FreeCells.Remove(cell);
                 }
-                foreach (var square in path.Squares) _squares[square.X, square.Y] = true;
+                foreach (var square in path.Squares) _squares[square.X, square.Y] = id;
 
                 Cell from = path.Head;
                 for (var cell = from.Step(path.Heading); Inside(cell); from = cell, cell = cell.Step(path.Heading))
