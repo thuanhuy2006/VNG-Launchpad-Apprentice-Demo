@@ -14,7 +14,7 @@ namespace MazeOut.Game
     public sealed class GameController : MonoBehaviour
     {
         [SerializeField] BoardView boardView;
-        [SerializeField, Min(1), Tooltip("Which file in Resources/Levels to play, counted in name order.")]
+        [SerializeField, Min(1), Tooltip("Which file in Resources/Levels to start with, counted in name order.")]
         int levelNumber = 1;
 
         [SerializeField, Range(0.3f, 5f), Tooltip("Seconds allowed between two arrows to keep a combo going.")]
@@ -36,13 +36,19 @@ namespace MazeOut.Game
         public Board Board { get; private set; }
         public BoardView View => boardView;
         public Combo Combo { get; private set; }
+        /// <summary>The level file being played, counted from 1, or 0 for a board that is not a level file.</summary>
+        public int LevelNumber { get; private set; }
+        public bool HasNextLevel => LevelNumber > 0 && LevelNumber < LevelCatalog.Count;
         public float ComboWindow => comboWindow;
 
         void Awake() => Combo = new Combo(comboWindow);
 
         void Start()
         {
-            if (Board == null) Load(LevelPreview.Take() ?? LevelCatalog.Load(levelNumber));
+            if (Board != null) return;
+            var preview = LevelPreview.Take();
+            if (preview != null) Load(preview);
+            else PlayLevel(levelNumber);
         }
 
         void Update()
@@ -62,7 +68,26 @@ namespace MazeOut.Game
             if (!focused) LetGo();
         }
 
+        public void PlayLevel(int number)
+        {
+            var level = LevelCatalog.Load(number);
+            LevelNumber = number;
+            Open(level);
+        }
+
+        public void PlayNextLevel()
+        {
+            if (HasNextLevel) PlayLevel(LevelNumber + 1);
+        }
+
+        /// <summary>Plays a board that is not one of the level files.</summary>
         public void Load(Level level)
+        {
+            LevelNumber = 0;
+            Open(level);
+        }
+
+        void Open(Level level)
         {
             _held = ArrowPicker.None;
             Combo.Break();
@@ -71,7 +96,7 @@ namespace MazeOut.Game
             BoardChanged?.Invoke();
         }
 
-        public void Restart() => Load(Board.Level);
+        public void Restart() => Open(Board.Level);
 
         public void Press(Vector2 position)
         {
