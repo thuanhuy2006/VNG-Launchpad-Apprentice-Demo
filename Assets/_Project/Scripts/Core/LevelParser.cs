@@ -13,6 +13,7 @@ namespace MazeOut.Core
             int width = 0, height = 0, time = 0;
             var arrows = new List<Arrow>();
             var taken = new HashSet<Cell>();
+            var crossed = new HashSet<Cell>();
 
             var lines = text.Split('\n');
             for (int i = 0; i < lines.Length; i++)
@@ -35,7 +36,7 @@ namespace MazeOut.Core
                     case "arrow":
                         if (width == 0) throw Error(lineNumber, "'size' must come before the first arrow");
                         Expect(words, 4, lineNumber);
-                        arrows.Add(ParseArrow(arrows.Count, words, width, height, taken, lineNumber));
+                        arrows.Add(ParseArrow(arrows.Count, words, width, height, taken, crossed, lineNumber));
                         break;
                     default:
                         throw Error(lineNumber, $"unknown entry '{words[0]}'");
@@ -47,7 +48,8 @@ namespace MazeOut.Core
             return new Level(width, height, time, arrows);
         }
 
-        static Arrow ParseArrow(int id, string[] words, int width, int height, HashSet<Cell> taken, int line)
+        static Arrow ParseArrow(int id, string[] words, int width, int height, HashSet<Cell> taken,
+            HashSet<Cell> crossed, int line)
         {
             bool Inside(Cell c) => c.X >= 0 && c.Y >= 0 && c.X < width && c.Y < height;
 
@@ -60,17 +62,26 @@ namespace MazeOut.Core
             var cell = new Cell(Number(words[1], line), Number(words[2], line));
             var heading = Direction.Up;
             var cells = new List<Cell> { cell };
+            var ownSquares = new HashSet<Cell>();
             Claim(cell);
             foreach (char move in words[3])
             {
                 heading = ToDirection(move, line);
-                cell = cell.Step(heading);
-                Claim(cell);
+                var next = cell.Step(heading);
+                Claim(next);
+                if (heading.IsDiagonal())
+                {
+                    var square = Cell.SquareBetween(cell, next);
+                    if (!crossed.Add(square)) throw Error(line, $"diagonal from {cell} to {next} crosses an arrow");
+                    ownSquares.Add(square);
+                }
+                cell = next;
                 cells.Add(cell);
             }
 
-            for (var ahead = cell.Step(heading); Inside(ahead); ahead = ahead.Step(heading))
-                if (cells.Contains(ahead)) throw Error(line, "arrow points at its own body");
+            for (Cell from = cell, ahead = cell.Step(heading); Inside(ahead); from = ahead, ahead = ahead.Step(heading))
+                if (cells.Contains(ahead) || heading.IsDiagonal() && ownSquares.Contains(Cell.SquareBetween(from, ahead)))
+                    throw Error(line, "arrow points at its own body");
 
             return new Arrow(id, cells, heading);
         }
@@ -81,7 +92,11 @@ namespace MazeOut.Core
             'D' => Direction.Down,
             'L' => Direction.Left,
             'R' => Direction.Right,
-            _ => throw Error(line, $"unknown move '{move}', expected U, D, L or R")
+            'Q' => Direction.UpLeft,
+            'E' => Direction.UpRight,
+            'Z' => Direction.DownLeft,
+            'C' => Direction.DownRight,
+            _ => throw Error(line, $"unknown move '{move}', expected U, D, L, R or a diagonal Q, E, Z, C")
         };
 
         static void Expect(string[] words, int count, int line)

@@ -79,9 +79,9 @@ namespace MazeOut.Game
         }
 
         /// <summary>Turns red, hits the blocker, shakes and slides back.</summary>
-        public void PlayBlocked(float clearDistance, Action onImpact = null)
+        public void PlayBlocked(float distanceToBlocker, Action onImpact = null)
         {
-            if (!IsBusy) StartCoroutine(Refuse(clearDistance, onImpact));
+            if (!IsBusy) StartCoroutine(Refuse(distanceToBlocker, onImpact));
         }
 
         /// <summary>Recoils after being hit by another arrow. Does not stop it from being tapped.</summary>
@@ -131,14 +131,14 @@ namespace MazeOut.Game
             body.endColor = head.startColor = head.endColor = successColor;
         }
 
-        IEnumerator Refuse(float clearDistance, Action onImpact)
+        IEnumerator Refuse(float distanceToBlocker, Action onImpact)
         {
             StopFlinch();
             IsBusy = true;
             SetColor(blockedColor);
 
             // Stop with the tip against the side of the blocker.
-            float reach = bumpIntoBlocker ? clearDistance + 1f - (headLength + bodyWidth) * 0.5f : 0f;
+            float reach = bumpIntoBlocker ? Mathf.Max(0f, distanceToBlocker - (headLength + bodyWidth) * 0.5f) : 0f;
             for (float travel = 0f; travel < reach; travel += lungeSpeed * Time.deltaTime)
             {
                 Draw(travel);

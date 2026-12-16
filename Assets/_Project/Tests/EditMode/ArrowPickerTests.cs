@@ -22,5 +22,14 @@ namespace MazeOut.Tests
             board.Remove(1);
             Assert.AreEqual(-1, ArrowPicker.Pick(board, 2f, 0f));
         }
+
+        [TestCase(1.5f, 1.5f, 0)]
+        [TestCase(1.3f, 0.8f, 0)]
+        [TestCase(2f, 0f, -1)]
+        public void Pick_MeasuresToTheDiagonalLine(float x, float y, int expected)
+        {
+            var board = new Board(LevelParser.Parse("size 3 3\ntime 10\narrow 0 0 EE"));
+            Assert.AreEqual(expected, ArrowPicker.Pick(board, x, y));
+        }
     }
 }

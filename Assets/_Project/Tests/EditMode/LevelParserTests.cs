@@ -37,5 +37,27 @@ namespace MazeOut.Tests
             var error = Assert.Throws<FormatException>(() => LevelParser.Parse(text));
             StringAssert.Contains(expectedInMessage, error.Message);
         }
+
+        [TestCase("Q", 0, 2, Direction.UpLeft)]
+        [TestCase("E", 2, 2, Direction.UpRight)]
+        [TestCase("Z", 0, 0, Direction.DownLeft)]
+        [TestCase("C", 2, 0, Direction.DownRight)]
+        [TestCase("RQ", 1, 2, Direction.UpLeft)]
+        public void DiagonalMoves(string moves, int headX, int headY, Direction heading)
+        {
+            var arrow = LevelParser.Parse($"size 3 3\ntime 10\narrow 1 1 {moves}").Arrows[0];
+            Assert.AreEqual(new Cell(headX, headY), arrow.Head);
+            Assert.AreEqual(heading, arrow.Heading);
+        }
+
+        [TestCase("arrow 0 0 E\narrow 1 0 Q", 4, TestName = "Diagonal_CannotCrossAnotherArrow")]
+        [TestCase("arrow 0 0 EDQ", 3, TestName = "Diagonal_CannotCrossItself")]
+        [TestCase("arrow 0 1 ERDDQ", 3, TestName = "Diagonal_CannotPointAcrossItself")]
+        public void DiagonalErrors(string arrows, int line)
+        {
+            var error = Assert.Throws<FormatException>(() => LevelParser.Parse("size 3 3\ntime 10\n" + arrows));
+            StringAssert.Contains($"line {line}", error.Message);
+            StringAssert.DoesNotContain("unknown move", error.Message);
+        }
     }
 }

@@ -2,7 +2,29 @@ using System;
 
 namespace MazeOut.Core
 {
-    public enum Direction { Up, Down, Left, Right }
+    public enum Direction { Up, Down, Left, Right, UpLeft, UpRight, DownLeft, DownRight }
+
+    public static class DirectionExtensions
+    {
+        public static int StepX(this Direction direction) => direction switch
+        {
+            Direction.Left or Direction.UpLeft or Direction.DownLeft => -1,
+            Direction.Right or Direction.UpRight or Direction.DownRight => 1,
+            _ => 0
+        };
+
+        public static int StepY(this Direction direction) => direction switch
+        {
+            Direction.Down or Direction.DownLeft or Direction.DownRight => -1,
+            Direction.Up or Direction.UpLeft or Direction.UpRight => 1,
+            _ => 0
+        };
+
+        public static bool IsDiagonal(this Direction direction) => direction.StepX() != 0 && direction.StepY() != 0;
+
+        /// <summary>Distance between two neighbouring cells along this direction.</summary>
+        public static float StepLength(this Direction direction) => direction.IsDiagonal() ? 1.41421356f : 1f;
+    }
 
     /// <summary>A grid point. (0,0) is the bottom-left corner of the board.</summary>
     public readonly struct Cell : IEquatable<Cell>
@@ -16,13 +38,13 @@ namespace MazeOut.Core
             Y = y;
         }
 
-        public Cell Step(Direction direction) => direction switch
-        {
-            Direction.Up => new Cell(X, Y + 1),
-            Direction.Down => new Cell(X, Y - 1),
-            Direction.Left => new Cell(X - 1, Y),
-            _ => new Cell(X + 1, Y)
-        };
+        public Cell Step(Direction direction) => new(X + direction.StepX(), Y + direction.StepY());
+
+        /// <summary>
+        /// Bottom-left corner of the grid square between two diagonal neighbours. Two diagonals
+        /// can cross inside a square without sharing a cell, so squares are tracked as well.
+        /// </summary>
+        public static Cell SquareBetween(Cell a, Cell b) => new(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y));
 
         public bool Equals(Cell other) => X == other.X && Y == other.Y;
         public override bool Equals(object obj) => obj is Cell other && Equals(other);

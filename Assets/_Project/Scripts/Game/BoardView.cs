@@ -46,13 +46,7 @@ namespace MazeOut.Game
         /// <summary>Shows one arrow running into another: the blocker recoils and the screen shakes.</summary>
         public void PlayImpact(int blockerId, Direction heading)
         {
-            Vector2 push = heading switch
-            {
-                Direction.Up => Vector2.up,
-                Direction.Down => Vector2.down,
-                Direction.Left => Vector2.left,
-                _ => Vector2.right
-            };
+            var push = ToVector(heading);
             var blocker = Get(blockerId);
             if (blocker != null) blocker.PlayHit(push);
 
@@ -85,15 +79,18 @@ namespace MazeOut.Game
         {
             Vector2 min = ScreenToCell(Vector2.zero);
             Vector2 max = ScreenToCell(new Vector2(viewCamera.pixelWidth, viewCamera.pixelHeight));
-            float distance = arrow.Heading switch
-            {
-                Direction.Up => max.y - arrow.Head.Y,
-                Direction.Down => arrow.Head.Y - min.y,
-                Direction.Left => arrow.Head.X - min.x,
-                _ => max.x - arrow.Head.X
-            };
+            var way = ToVector(arrow.Heading);
+            float distance = Mathf.Min(
+                DistanceToEdge(arrow.Head.X, way.x, min.x, max.x),
+                DistanceToEdge(arrow.Head.Y, way.y, min.y, max.y));
             return distance + 1f;
         }
+
+        static float DistanceToEdge(float from, float speed, float min, float max) =>
+            speed == 0f ? float.PositiveInfinity : ((speed > 0f ? max : min) - from) / speed;
+
+        static Vector2 ToVector(Direction direction) =>
+            new Vector2(direction.StepX(), direction.StepY()).normalized;
 
         void LateUpdate()
         {

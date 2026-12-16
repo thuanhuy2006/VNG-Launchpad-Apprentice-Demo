@@ -36,7 +36,7 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 **Làm:** cơ chế chính, đồng hồ, 3 tim, gợi ý 3 lượt mỗi lần chơi, thắng/thua/chơi lại/màn tiếp theo, tạm dừng, chọn màn, lưu màn đã mở, hiệu ứng và âm thanh, hướng dẫn ở màn 1, **công cụ sinh màn theo độ khó (trọng tâm)**, công cụ kiểm tra màn trong Editor (điểm cộng).
 
-**Người dùng sẽ báo sau:** cơ chế mới.
+**Cơ chế thêm theo yêu cầu người dùng:** mũi tên đi chéo (2026-12-16). Cơ chế khác: người dùng sẽ báo sau.
 
 **Không làm:** coin, shop, quảng cáo, năng lượng, sự kiện, nhân vật, tài khoản, 3 booster còn lại, zoom bàn chơi.
 
@@ -48,6 +48,8 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 |---|---|
 | Chạm mũi tên có đường thẳng phía trước trống tới mép | Thoát. Ô được giải phóng ngay, chạm mũi tên kế tiếp được liền |
 | Chạm mũi tên bị chặn | Chuyển đỏ, lao tới đập vào vật cản, lắc rồi lùi về. Trừ 1 tim |
+| Đường ra chéo đi qua điểm có mũi tên, hoặc cắt ngang thân chéo của mũi tên khác | Bị chặn |
+| Đường ra chéo lách qua khe giữa hai điểm kề nhau | Không bị chặn |
 | Chạm mũi tên đang diễn hoạt | Bỏ qua |
 | Chạm cách mọi mũi tên quá 0,6 ô | Bỏ qua, không trừ tim |
 | Chạm giữa hai mũi tên, chênh khoảng cách dưới 0,1 ô | Bỏ qua, không trừ tim (cải tiến so với game gốc) |
@@ -97,6 +99,7 @@ với `bᵢ` là số mũi tên đã có trên bàn mà vị trí `i` sẽ chặ
 | Số mũi tên, nhỏ nhất và lớn nhất | Độ dài màn |
 | Độ dài trung bình và tối đa | Phân phối hình học: mũi tên ngắn gặp nhiều, dài gặp ít |
 | Xác suất rẽ (0–1) | Thẳng hay ngoằn ngoèo |
+| Xác suất đi chéo (0–1) | Bàn vuông vức hay nhiều đường chéo |
 | β, hệ số chặn | Mức phụ thuộc giữa các mũi tên |
 | Lấp đầy tối thiểu | Bàn dày hay thưa |
 | Số lượt mục tiêu | Chiều sâu chuỗi phụ thuộc (Layers) |
@@ -133,6 +136,13 @@ Số đo lấy từ bản thử nghiệm, mỗi công thức thử 1.000 bàn. C
 ### Khi có cơ chế mới
 
 Mỗi cơ chế phải khai báo đủ 4 phần: dòng dữ liệu trong file màn, luật trong `Board`, cách bộ giải xử lý, và núm xác suất trong công cụ sinh. Cơ chế nào làm bàn **bớt** trống sau một nước đi sẽ phá vỡ tính "không có ngõ cụt", khi đó bộ giải phải đổi sang tìm kiếm.
+
+### Mũi tên đi chéo
+
+- **Dữ liệu:** thêm 4 bước `Q` ↖, `E` ↗, `Z` ↙, `C` ↘, trộn được với `U D L R` trong cùng một mũi tên.
+- **Luật:** hai đoạn chéo có thể cắt nhau giữa 4 điểm mà không chung điểm nào, nên `Board` ghi thêm ô vuông nào đang có đoạn chéo. File màn không được để hai thân cắt nhau.
+- **Bộ giải:** gỡ mũi tên vẫn chỉ làm bàn trống thêm, nên vẫn không có ngõ cụt và vẫn gỡ tham lam được.
+- **Công cụ sinh:** núm "Xác suất đi chéo" ở bảng trên. Các công thức khởi đầu đo khi chưa có đường chéo, phải đo lại.
 
 ## Hình ảnh và âm thanh
 

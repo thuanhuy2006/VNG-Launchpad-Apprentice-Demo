@@ -20,12 +20,13 @@ Game giải đố chạy trên web, **tái hiện** lối chơi của *Maze Out!
 3. Công cụ kiểm tra màn giải được và số bước tối thiểu.
 
 - Màn 1–4 tăng dần số mũi tên, màn 5 khó hẳn. Màn do công cụ sinh, người dùng chọn bàn cuối cùng.
-- Cơ chế mới: người dùng sẽ báo sau. **Không tự thêm.**
+- Cơ chế đã thêm theo yêu cầu: mũi tên đi chéo. Cơ chế khác người dùng sẽ báo sau. **Không tự thêm.**
 
 ## Luật chơi cốt lõi
 
 - Mũi tên là đường gấp khúc nằm trên các điểm lưới. Chạm vào thì nó trườn theo hướng đầu mũi tên, thân bám theo như con rắn.
 - Đường thẳng từ đầu mũi tên ra mép bàn trống thì mũi tên thoát. Bị chặn thì nó nảy lại và mất 1 tim.
+- Có mũi tên đi chéo. Đường ra chéo bị chặn khi đi qua điểm có mũi tên **hoặc cắt ngang một thân chéo**; lách qua khe giữa hai điểm thì không bị chặn.
 - Thắng khi bàn trống. Thua khi hết 3 tim hoặc hết giờ.
 - Với luật trên, gỡ mũi tên chỉ làm bàn trống thêm, nên màn giải được thì **không bao giờ đi vào ngõ cụt** và solver chỉ cần gỡ tham lam. Nếu thêm cơ chế mới, phải xét lại điều này.
 
@@ -62,10 +63,11 @@ docs/              spec, kế hoạch, AI_LOG.md
 ```
 size 5 6            # rộng, cao; gốc (0,0) ở góc dưới trái
 time 90             # giây
-arrow 0 0 RRU       # ô đuôi, rồi các bước U/D/L/R tới đầu; bước cuối là hướng bay
+arrow 0 0 RRU       # ô đuôi, rồi các bước tới đầu; bước cuối là hướng bay
+                    # U D L R = lên xuống trái phải; chéo: Q ↖  E ↗  Z ↙  C ↘
 ```
 
-Mọi file màn phải qua `LevelAssetsTests`: không chồng ô, không tự chặn mình, giải được hết. Không sửa tay file màn mà không chạy lại test này.
+Mọi file màn phải qua `LevelAssetsTests`: không chồng ô, không cắt chéo nhau, không tự chặn mình, giải được hết. Không sửa tay file màn mà không chạy lại test này.
 
 ## Lệnh
 

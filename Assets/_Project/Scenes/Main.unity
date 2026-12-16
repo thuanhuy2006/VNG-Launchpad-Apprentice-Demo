@@ -1088,25 +1088,25 @@ MonoBehaviour:
 
     time 180
 
-    arrow 4 7 RU
+    arrow 6 2 UUUUUU
 
-    arrow 1 0 L
+    arrow 5 3 QQQ
 
-    arrow 0 3 D
+    arrow 1 7 Q
 
-    arrow 0 6 UU
+    arrow 4 1 RR
 
-    arrow 2 7 RU
+    arrow 3 6 CC
 
-    arrow 0 5 DRDDD
+    arrow 2 4 LQ
 
-    arrow 5 5 LLDRRRUUUU
+    arrow 0 2 ECCE
 
-    arrow 4 2 RDLLUULUUL
+    arrow 5 2 QQQQQ
 
-    arrow 2 8 LDDRRRR
+    arrow 5 8 LLLL
 
-    arrow 4 3 RRDDDLLLLUU
+    arrow 4 0 LLQL
 
 '
 --- !u!4 &636261156

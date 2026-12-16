@@ -33,10 +33,12 @@ namespace MazeOut.Core
             float best = float.MaxValue;
             for (int i = 1; i < arrow.Cells.Count; i++)
             {
-                // Consecutive cells are one apart on one axis, so the nearest point is a simple clamp.
                 Cell a = arrow.Cells[i - 1], b = arrow.Cells[i];
-                float dx = x - Math.Clamp(x, Math.Min(a.X, b.X), Math.Max(a.X, b.X));
-                float dy = y - Math.Clamp(y, Math.Min(a.Y, b.Y), Math.Max(a.Y, b.Y));
+                float alongX = b.X - a.X, alongY = b.Y - a.Y;
+                float t = ((x - a.X) * alongX + (y - a.Y) * alongY) / (alongX * alongX + alongY * alongY);
+                t = Math.Clamp(t, 0f, 1f);
+                float dx = x - (a.X + alongX * t);
+                float dy = y - (a.Y + alongY * t);
                 best = Math.Min(best, (float)Math.Sqrt(dx * dx + dy * dy));
             }
             return best;
