@@ -1,75 +1,100 @@
 {
-    "width": 7,
-    "height": 9,
+    "width": 9,
+    "height": 12,
     "timeSeconds": 180,
     "mechanics": [],
     "arrows": [
         {
-            "x": 6,
-            "y": 5,
+            "x": 0,
+            "y": 0,
             "moves": "UUU"
         },
         {
-            "x": 2,
-            "y": 5,
-            "moves": "L"
-        },
-        {
-            "x": 3,
-            "y": 1,
-            "moves": "DLLL"
-        },
-        {
             "x": 0,
-            "y": 7,
-            "moves": "DDDR"
+            "y": 11,
+            "moves": "RRRRRRRR"
         },
         {
             "x": 1,
-            "y": 2,
-            "moves": "CEEER"
-        },
-        {
-            "x": 2,
-            "y": 3,
-            "moves": "RU"
-        },
-        {
-            "x": 0,
-            "y": 3,
-            "moves": "REEEEQLLLL"
+            "y": 9,
+            "moves": "URCCCRR"
         },
         {
             "x": 1,
-            "y": 1,
-            "moves": "Q"
+            "y": 6,
+            "moves": "LDDRRRR"
         },
         {
             "x": 6,
+            "y": 5,
+            "moves": "DCCDD"
+        },
+        {
+            "x": 8,
+            "y": 5,
+            "moves": "LDR"
+        },
+        {
+            "x": 1,
+            "y": 7,
+            "moves": "UL"
+        },
+        {
+            "x": 2,
+            "y": 0,
+            "moves": "UUULDD"
+        },
+        {
+            "x": 7,
+            "y": 6,
+            "moves": "E"
+        },
+        {
+            "x": 4,
+            "y": 6,
+            "moves": "RDD"
+        },
+        {
+            "x": 6,
+            "y": 2,
+            "moves": "LD"
+        },
+        {
+            "x": 4,
+            "y": 3,
+            "moves": "LDRD"
+        },
+        {
+            "x": 7,
             "y": 1,
             "moves": "D"
         },
         {
-            "x": 5,
-            "y": 2,
-            "moves": "D"
+            "x": 3,
+            "y": 10,
+            "moves": "RDCRRE"
         },
         {
-            "x": 4,
+            "x": 7,
+            "y": 10,
+            "moves": "R"
+        },
+        {
+            "x": 7,
             "y": 2,
-            "moves": "D"
+            "moves": "Z"
         }
     ],
     "recipe": {
-        "width": 7,
-        "height": 9,
+        "width": 9,
+        "height": 12,
         "timeSeconds": 180,
-        "arrows": 11,
-        "difficulty": 35,
+        "arrows": 16,
+        "difficulty": 25,
         "complexity": 45,
         "diagonals": 25,
         "fill": 70,
         "mechanics": [],
-        "seed": 272
+        "seed": 271
     }
 }

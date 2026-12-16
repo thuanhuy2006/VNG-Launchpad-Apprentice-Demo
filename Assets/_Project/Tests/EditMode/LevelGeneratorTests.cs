@@ -38,6 +38,20 @@ namespace MazeOut.Tests
             Assert.Greater(made, 22, "too many attempts failed");
         }
 
+        [TestCase(14, 20, 40)]
+        [TestCase(30, 40, 150)]
+        public void LargeBoards_AreSolvable_AndWellFilled(int width, int height, int arrows)
+        {
+            var levels = Boards(Recipe(width, height, arrows, 50, 50, 25, 70), 5).Select(LevelFactory.Create).ToList();
+            Assert.AreEqual(5, levels.Count, "some boards failed");
+            foreach (var level in levels)
+            {
+                Assert.AreEqual(arrows, level.Arrows.Count);
+                Assert.IsTrue(LevelSolver.Solve(level).Solvable);
+                Assert.Greater(LevelStats.Fill(level), 0.55);
+            }
+        }
+
         [Test]
         public void SameRecipe_SameBoard_OtherSeed_OtherBoard()
         {
@@ -106,6 +120,7 @@ namespace MazeOut.Tests
         [TestCase(5, 6, 5, 0)]
         [TestCase(7, 9, 11, 35)]
         [TestCase(10, 12, 22, 85)]
+        [TestCase(14, 19, 40, 50)]
         public void Search_ComesCloseToItsTargets(int width, int height, int arrows, int difficulty)
         {
             var recipe = Recipe(width, height, arrows, difficulty, 50, 20, 70);

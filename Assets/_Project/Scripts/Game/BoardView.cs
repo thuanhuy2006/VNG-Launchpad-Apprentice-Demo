@@ -12,6 +12,8 @@ namespace MazeOut.Game
         [SerializeField] Camera viewCamera;
         [SerializeField] GridDots dots;
         [SerializeField, Min(0f), Tooltip("Empty cells kept around the board.")] float margin = 1.5f;
+        [SerializeField, Range(0f, 0.4f), Tooltip("Share of the screen height kept free above the board.")] float topSpace = 0.08f;
+        [SerializeField, Range(0f, 0.4f), Tooltip("Share of the screen height kept free below the board, for the restart button.")] float bottomSpace = 0.16f;
 
         [Header("Screen shake on a wrong tap")]
         [SerializeField, Range(0f, 0.5f), Tooltip("In cells. 0 turns it off.")] float shakeDistance = 0.07f;
@@ -103,8 +105,9 @@ namespace MazeOut.Game
             _aspect = viewCamera.aspect;
             float halfWidth = (_level.Width - 1) * 0.5f + margin;
             float halfHeight = (_level.Height - 1) * 0.5f + margin;
-            viewCamera.orthographicSize = Mathf.Max(halfHeight, halfWidth / _aspect);
-            transform.position = new Vector3((1 - _level.Width) * 0.5f, (1 - _level.Height) * 0.5f);
+            float size = Mathf.Max(halfHeight / (1f - topSpace - bottomSpace), halfWidth / _aspect);
+            viewCamera.orthographicSize = size;
+            transform.position = new Vector3((1 - _level.Width) * 0.5f, (1 - _level.Height) * 0.5f + size * (bottomSpace - topSpace));
         }
     }
 }
