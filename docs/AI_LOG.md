@@ -5,7 +5,7 @@
 | Khởi tạo dự án | Claude Code | Viết CLAUDE.md, bản thiết kế và kế hoạch; dựng project Unity | Sửa file CLAUDE.md |
 | Mũi tên | Claude Code | Viết luật kiểm tra đường ra, prefab Arrow, hiệu ứng thoát và chớp đỏ, kèm test | Không |
 | Màn hình thử nghiệm | Claude Code | Bố trí bàn 10 mũi tên, bộ đếm, nút Restart, kèm test | Không |
-| Hiệu ứng chọn đúng, chọn sai | Claude Code | Thêm lấy đà, đổi màu, tia sáng khi đúng; va đập, lắc, rung màn hình khi sai, kèm test | Không |
+| Hiệu ứng chọn đúng, chọn sai, tia ngắm | Claude Code | Thêm lấy đà, đổi màu, tia sáng khi đúng; va đập, lắc, rung màn hình khi sai; ấn giữ thì hiện tia ngắm, thả tay mới đi, kèm test | Không |
 | Lưới chấm, nút chơi lại | Claude Code | Vẽ chấm mờ ở mỗi điểm lưới; bỏ dòng đếm mũi tên, thay chữ Restart bằng biểu tượng xoay vòng, kèm test | Không |
 | Mũi tên đi chéo | Claude Code | Thêm 4 hướng chéo, luật chặn khi hai đường chéo cắt nhau, bàn thử mới, kèm test | Không |
 | Công cụ sinh màn | Claude Code | Chuyển màn sang JSON, viết bộ giải, đo độ khó bằng mô phỏng, cửa sổ sinh màn, 5 màn nháp, kèm test | Không |

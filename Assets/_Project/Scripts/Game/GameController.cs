@@ -7,14 +7,22 @@ using UnityEngine.InputSystem;
 
 namespace MazeOut.Game
 {
-    /// <summary>Turns taps into moves: asks the rules, then plays the matching animation.</summary>
+    /// <summary>
+    /// Turns taps into moves: asks the rules, then plays the matching animation. Holding an arrow
+    /// shows its way out, lifting the finger sends it, and sliding off it first cancels.
+    /// </summary>
     public sealed class GameController : MonoBehaviour
     {
         [SerializeField] BoardView boardView;
         [SerializeField, Min(1), Tooltip("Which file in Resources/Levels to play, counted in name order.")]
         int levelNumber = 1;
 
+        // In cells. Larger than the reach of a tap, so that a shaky finger does not cancel.
+        const float HoldReach = 1f;
+
         readonly List<RaycastResult> _uiHits = new();
+        // The arrow being held, also while the finger is off it.
+        int _held = ArrowPicker.None;
 
         /// <summary>Raised when a board is loaded and whenever an arrow leaves it.</summary>
         public event Action BoardChanged;
@@ -30,12 +38,22 @@ namespace MazeOut.Game
         void Update()
         {
             var pointer = Pointer.current;
-            if (pointer != null && pointer.press.wasPressedThisFrame)
-                TapScreen(pointer.position.ReadValue());
+            if (pointer == null) return;
+            var position = pointer.position.ReadValue();
+            if (pointer.press.wasPressedThisFrame) Press(position);
+            else if (pointer.press.isPressed) Drag(position);
+            if (pointer.press.wasReleasedThisFrame) Release();
+        }
+
+        // Otherwise the arrow would leave when the player comes back.
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) LetGo();
         }
 
         public void Load(Level level)
         {
+            _held = ArrowPicker.None;
             Board = new Board(level);
             boardView.Build(level);
             BoardChanged?.Invoke();
@@ -43,8 +61,50 @@ namespace MazeOut.Game
 
         public void Restart() => Load(Board.Level);
 
-        public TapResult TapScreen(Vector2 position) =>
-            IsOverUi(position) ? TapResult.Ignored : TapCell(boardView.ScreenToCell(position));
+        public void Press(Vector2 position)
+        {
+            LetGo();
+            if (IsOverUi(position)) return;
+            var cell = boardView.ScreenToCell(position);
+            int id = ArrowPicker.Pick(Board, cell.x, cell.y);
+            if (id == ArrowPicker.None || boardView.Get(id).IsBusy) return;
+            _held = id;
+            Aim(id);
+        }
+
+        public void Drag(Vector2 position)
+        {
+            if (_held == ArrowPicker.None) return;
+            var cell = boardView.ScreenToCell(position);
+            bool near = ArrowPicker.DistanceTo(Board.Level.Arrows[_held], cell.x, cell.y) <= HoldReach;
+            if (near == boardView.Get(_held).IsAiming) return;
+            if (near) Aim(_held);
+            else boardView.Get(_held).HideAim();
+        }
+
+        /// <summary>Sends the held arrow, unless the finger slid off it.</summary>
+        public TapResult Release()
+        {
+            int id = _held;
+            bool aiming = id != ArrowPicker.None && boardView.Get(id).IsAiming;
+            LetGo();
+            return aiming ? Tap(id) : TapResult.Ignored;
+        }
+
+        void Aim(int id) => boardView.Get(id).ShowAim(boardView.DistanceOffScreen(Board.Level.Arrows[id]));
+
+        void LetGo()
+        {
+            if (_held != ArrowPicker.None) boardView.Get(_held).HideAim();
+            _held = ArrowPicker.None;
+        }
+
+        /// <summary>A short tap: press and let go at once.</summary>
+        public TapResult TapScreen(Vector2 position)
+        {
+            Press(position);
+            return Release();
+        }
 
         bool IsOverUi(Vector2 position)
         {
@@ -57,8 +117,11 @@ namespace MazeOut.Game
         public TapResult TapCell(Vector2 cell)
         {
             int id = ArrowPicker.Pick(Board, cell.x, cell.y);
-            if (id == ArrowPicker.None) return TapResult.Ignored;
+            return id == ArrowPicker.None ? TapResult.Ignored : Tap(id);
+        }
 
+        TapResult Tap(int id)
+        {
             var view = boardView.Get(id);
             if (view.IsBusy) return TapResult.Ignored;
 

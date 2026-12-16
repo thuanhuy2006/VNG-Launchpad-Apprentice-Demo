@@ -46,7 +46,7 @@ namespace MazeOut.PlayTests
         [UnityTest]
         public IEnumerator FreeDiagonalArrow_FliesAlongItsLine_AndDisappears()
         {
-            var head = _game.View.Get(1).transform.GetChild(0).GetComponent<LineRenderer>();
+            var head = _game.View.Get(1).transform.Find("Head").GetComponent<LineRenderer>();
 
             Assert.AreEqual(TapResult.Released, _game.TapCell(new Vector2(1.5f, 1.5f)));
             yield return new WaitForSeconds(0.2f);

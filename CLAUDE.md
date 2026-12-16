@@ -25,6 +25,7 @@ Game giải đố chạy trên web, **tái hiện** lối chơi của *Maze Out!
 ## Luật chơi cốt lõi
 
 - Mũi tên là đường gấp khúc nằm trên các điểm lưới. Chạm vào thì nó trườn theo hướng đầu mũi tên, thân bám theo như con rắn.
+- Ấn giữ thì hiện tia ngắm, **thả tay** mũi tên mới đi; trượt ngón ra xa rồi thả là huỷ. Tia không báo đúng hay sai.
 - Đường thẳng từ đầu mũi tên ra mép bàn trống thì mũi tên thoát. Bị chặn thì nó nảy lại và mất 1 tim.
 - Có mũi tên đi chéo. Đường ra chéo bị chặn khi đi qua điểm có mũi tên **hoặc cắt ngang một thân chéo**; lách qua khe giữa hai điểm thì không bị chặn.
 - Thắng khi bàn trống. Thua khi hết 3 tim hoặc hết giờ.
@@ -48,7 +49,7 @@ Assets/_Project/
   Scripts/Editor/  MazeOut.Editor – công cụ sinh màn và kiểm tra màn
   Resources/Levels/  mỗi màn một file level_NN.json
   Scenes/Main.unity
-  Prefabs/Arrow.prefab   màu, độ dày, đầu mũi tên, tốc độ, hiệu ứng đúng/sai chỉnh tại đây
+  Prefabs/Arrow.prefab   màu, độ dày, đầu mũi tên, tia ngắm, tốc độ, hiệu ứng đúng/sai chỉnh tại đây
   Prefabs/SuccessBurst, BlockedBurst.prefab   tia và vòng sáng khi chọn đúng, chọn sai
   Sprites/         biểu tượng và hình nền nút, tự vẽ, màu trắng để đổi màu trong Image
 docs/              spec, kế hoạch, AI_LOG.md

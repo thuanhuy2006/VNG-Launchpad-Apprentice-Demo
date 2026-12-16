@@ -28,7 +28,8 @@ namespace MazeOut.Core
             return best > maxDistance || second - best < ambiguity ? None : nearest;
         }
 
-        static float DistanceTo(Arrow arrow, float x, float y)
+        /// <summary>Distance from a point to the closest part of the arrow, in cells.</summary>
+        public static float DistanceTo(Arrow arrow, float x, float y)
         {
             float best = float.MaxValue;
             for (int i = 1; i < arrow.Cells.Count; i++)

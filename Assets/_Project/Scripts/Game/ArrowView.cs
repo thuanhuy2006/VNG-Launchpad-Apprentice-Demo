@@ -16,6 +16,10 @@ namespace MazeOut.Game
         [SerializeField, Range(0.1f, 1f), Tooltip("Arrow head width, in cells.")] float headWidth = 0.6f;
         [SerializeField, Range(0, 12), Tooltip("Roundness of corners and tail.")] int roundness = 8;
 
+        [Header("While it is held")]
+        [SerializeField, Tooltip("Ray that shows the way out.")] Color aimColor = new Color32(0xB4, 0xD3, 0xFB, 0xFF);
+        [SerializeField, Range(0.05f, 1f), Tooltip("Ray thickness, in cells.")] float aimWidth = 0.2f;
+
         [Header("When it can leave")]
         [SerializeField] Color successColor = new Color32(0x12, 0xB8, 0x86, 0xFF);
         [SerializeField, Range(0f, 0.5f), Tooltip("Pulls back this many cells before launching.")] float windUpDistance = 0.2f;
@@ -43,6 +47,7 @@ namespace MazeOut.Game
         [Header("Parts")]
         [SerializeField] LineRenderer body;
         [SerializeField] LineRenderer head;
+        [SerializeField] LineRenderer aim;
 
         // Shown while editing the prefab, before any real arrow is assigned.
         static readonly Vector2[] PreviewPath = { new(-1, -1), new(-1, 0), new(1, 0), new(1, 1) };
@@ -57,6 +62,7 @@ namespace MazeOut.Game
         Coroutine _flinch;
 
         public bool IsBusy { get; private set; }
+        public bool IsAiming => aim.enabled;
         public Color CurrentColor { get; private set; }
         public Color NormalColor => normalColor;
         public Color BlockedColor => blockedColor;
@@ -71,6 +77,16 @@ namespace MazeOut.Game
             for (int i = 0; i < points.Length; i++) points[i] = new Vector2(arrow.Cells[i].X, arrow.Cells[i].Y);
             SetPath(points);
         }
+
+        /// <summary>Shows a straight ray from the head, this many cells long.</summary>
+        public void ShowAim(float distance)
+        {
+            aim.SetPosition(0, _path[^1]);
+            aim.SetPosition(1, _path[^1] + _direction * distance);
+            aim.enabled = true;
+        }
+
+        public void HideAim() => aim.enabled = false;
 
         /// <summary>Slides forward until the tail has also covered the distance, then removes itself.</summary>
         public void PlayExit(float distance, Action onDone = null)
@@ -214,10 +230,13 @@ namespace MazeOut.Game
 
         void ApplyStyle()
         {
-            body.useWorldSpace = head.useWorldSpace = false;
+            body.useWorldSpace = head.useWorldSpace = aim.useWorldSpace = false;
             SetWidth(1f);
             body.numCornerVertices = body.numCapVertices = roundness;
             head.numCornerVertices = head.numCapVertices = 0;
+            aim.positionCount = 2;
+            aim.startWidth = aim.endWidth = aimWidth;
+            aim.startColor = aim.endColor = aimColor;
         }
 
         void SetWidth(float scale)
@@ -256,7 +275,7 @@ namespace MazeOut.Game
 #if UNITY_EDITOR
         void OnValidate()
         {
-            if (body == null || head == null) return;
+            if (body == null || head == null || aim == null) return;
             if (_path.Count == 0) SetPath(PreviewPath);
             else
             {

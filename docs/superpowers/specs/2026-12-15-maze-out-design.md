@@ -46,6 +46,9 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 | Tình huống | Kết quả |
 |---|---|
+| Ấn giữ một mũi tên | Hiện tia xanh nhạt thẳng từ đầu mũi tên ra ngoài màn hình, kể cả khi bị chặn. Mũi tên chưa đi |
+| Thả tay | Mũi tên đang ngắm đi, theo các dòng dưới |
+| Trượt ngón ra xa hơn 1 ô rồi thả | Huỷ, không trừ tim. Trượt lại gần thì ngắm tiếp |
 | Chạm mũi tên có đường thẳng phía trước trống tới mép | Thoát. Ô được giải phóng ngay, chạm mũi tên kế tiếp được liền |
 | Chạm mũi tên bị chặn | Chuyển đỏ, lao tới đập vào vật cản, lắc rồi lùi về. Trừ 1 tim |
 | Đường ra chéo đi qua điểm có mũi tên, hoặc cắt ngang thân chéo của mũi tên khác | Bị chặn |
