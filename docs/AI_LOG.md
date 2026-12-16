@@ -7,3 +7,4 @@
 | Màn hình thử nghiệm | Claude Code | Bố trí bàn 10 mũi tên, bộ đếm, nút Restart, kèm test | Không |
 | Hiệu ứng chọn đúng, chọn sai | Claude Code | Thêm lấy đà, đổi màu, tia sáng khi đúng; va đập, lắc, rung màn hình khi sai, kèm test | Không |
 | Lưới chấm | Claude Code | Vẽ chấm mờ ở mỗi điểm lưới để canh hướng mũi tên, kèm test | Không |
+| Nút chơi lại | Claude Code | Bỏ dòng đếm mũi tên, vẽ biểu tượng xoay vòng thay chữ Restart | Không |

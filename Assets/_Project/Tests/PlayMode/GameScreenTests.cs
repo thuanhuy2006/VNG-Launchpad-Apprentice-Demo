@@ -2,9 +2,11 @@ using System.Collections;
 using MazeOut.Core;
 using MazeOut.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace MazeOut.PlayTests
 {
@@ -26,7 +28,6 @@ namespace MazeOut.PlayTests
         public IEnumerator TestBoard_HasTenArrows_AndCanBeCleared()
         {
             Assert.AreEqual(10, _game.Board.Remaining);
-            Assert.AreEqual("Arrows left: 10", _screen.ArrowsLeftText);
             Assert.IsFalse(_screen.IsClearedShown);
 
             while (_game.Board.Remaining > 0)
@@ -38,7 +39,6 @@ namespace MazeOut.PlayTests
                 yield return null;
             }
 
-            Assert.AreEqual("Arrows left: 0", _screen.ArrowsLeftText);
             Assert.IsTrue(_screen.IsClearedShown);
         }
 
@@ -47,14 +47,23 @@ namespace MazeOut.PlayTests
         {
             _game.TapCell(CellOf(_game.Board.ExitableArrows()[0]));
             yield return null;
-            Assert.AreEqual("Arrows left: 9", _screen.ArrowsLeftText);
+            Assert.AreEqual(9, _game.Board.Remaining);
 
             _screen.RestartButton.onClick.Invoke();
             yield return null;
 
             Assert.AreEqual(10, _game.Board.Remaining);
-            Assert.AreEqual("Arrows left: 10", _screen.ArrowsLeftText);
             Assert.AreEqual(10, Object.FindObjectsByType<ArrowView>().Length);
+        }
+
+        [UnityTest]
+        public IEnumerator Screen_ShowsARestartIcon_AndNoTextWhilePlaying()
+        {
+            var icon = _screen.RestartButton.transform.Find("Icon");
+            Assert.IsNotNull(icon, "no icon on the restart button");
+            Assert.IsNotNull(icon.GetComponent<Image>().sprite);
+            Assert.IsEmpty(_screen.GetComponentsInChildren<TMP_Text>());
+            yield return null;
         }
 
         [UnityTest]
