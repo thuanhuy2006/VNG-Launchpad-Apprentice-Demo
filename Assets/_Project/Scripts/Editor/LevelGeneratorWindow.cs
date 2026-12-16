@@ -16,7 +16,7 @@ namespace MazeOut.Editor
         const float PreviewHeight = 260f;
 
         [SerializeField] LevelRecipe recipe = new();
-        [SerializeField] int attempts = 300;
+        [SerializeField] int attempts = 30;
         [SerializeField] int saveNumber;
         // The preset that follows the board size, or -1 once the shape is made by hand.
         [SerializeField] int preset = -1;
@@ -157,8 +157,8 @@ namespace MazeOut.Editor
         {
             Title("Recipe");
             Slider(ref recipe.arrows, recipe.MinArrows, recipe.MaxArrows, "Arrows", "How many arrows the level has, including the ones you drew. They always cover the whole shape, so fewer arrows are longer. The limits follow the number of cells.");
-            Slider(ref recipe.difficulty, 0, 100, "Difficulty", "How much arrows block each other. Higher means longer chains and fewer free arrows.");
-            Slider(ref recipe.complexity, 0, 100, "Complexity", "How twisted the arrows are. 0 is almost straight.");
+            Slider(ref recipe.difficulty, 0, 100, "Difficulty", "How much arrows block each other. 0: as many free arrows as possible. 100: only one arrow can leave at a time, so there is just one right order.");
+            Slider(ref recipe.complexity, 0, 100, "Complexity", "How twisted the arrows are. 0 is as straight as a full board allows, 100 turns at almost every cell.");
             Slider(ref recipe.diagonals, 0, 100, "Diagonals", "How often arrows run diagonally. 0 turns it off. The real share is lower, because a full board needs straight moves too.");
             Slider(ref recipe.timeSeconds, 10, 600, "Time (seconds)", "Time limit written to the level.");
             DrawMechanics();
@@ -169,8 +169,10 @@ namespace MazeOut.Editor
                 recipe.seed = EditorGUILayout.IntField(new GUIContent("Seed", "The same recipe and seed always give the same boards."), recipe.seed);
                 if (GUILayout.Button("New seed", GUILayout.Width(90))) recipe.seed = UnityEngine.Random.Range(1, 1000000);
             }
-            Slider(ref attempts, 10, 2000, "Boards to try", "More boards take longer but match the recipe better.");
-            EditorGUILayout.LabelField("Target", $"about {recipe.TargetLayers} rounds, {recipe.TargetWinRate:P0} win rate");
+            Slider(ref attempts, 5, 200, "Boards to try", "Stops earlier, as soon as three boards match the target.");
+            EditorGUILayout.LabelField("Target", recipe.TargetRounds == recipe.arrows
+                ? $"{recipe.arrows} rounds: only one arrow can leave at a time"
+                : $"{recipe.TargetRounds} rounds for {recipe.arrows} arrows, about {recipe.arrows / (float)recipe.TargetRounds:0.#} leave in each");
 
             if (GUILayout.Button("Generate", GUILayout.Height(30))) Generate();
             if (_message != "") EditorGUILayout.HelpBox(_message, MessageType.Warning);
@@ -228,7 +230,7 @@ namespace MazeOut.Editor
                     using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                     {
                         LevelPreviewDrawer.Draw(GUILayoutUtility.GetRect(100, PreviewHeight, GUILayout.ExpandWidth(true)), candidate.Level, candidate.Data.recipe.drawn.Length);
-                        EditorGUILayout.LabelField($"Rounds {candidate.Report.LayerSizes.Count}   Free at start {candidate.Report.FreeAtStart}");
+                        EditorGUILayout.LabelField($"Rounds {candidate.Report.LayerSizes.Count} of {candidate.Level.Arrows.Count}   Free at start {candidate.Report.FreeAtStart}");
                         EditorGUILayout.LabelField($"Win rate {candidate.WinRate:P0}");
                         using (new EditorGUILayout.HorizontalScope())
                         {

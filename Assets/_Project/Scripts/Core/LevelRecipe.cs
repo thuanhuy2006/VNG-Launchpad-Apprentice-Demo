@@ -16,7 +16,7 @@ namespace MazeOut.Core
         public int height = 9;
         public int timeSeconds = 180;
         public int arrows = 10;
-        /// <summary>0 to 100. How much arrows block each other.</summary>
+        /// <summary>0 to 100. How much arrows block each other. At 100 only one arrow can ever leave.</summary>
         public int difficulty = 30;
         /// <summary>0 to 100. How twisted the arrows are.</summary>
         public int complexity = 40;
@@ -35,30 +35,15 @@ namespace MazeOut.Core
         bool DrawnCanGrow => growDrawn && drawn.Length > 0;
 
         public double TurnChance => 0.1 + 0.5 * complexity / 100.0;
-        /// <summary>The β of the softmax that picks where the next arrow goes.</summary>
-        public double BlockBias => 8.0 * difficulty / 100.0;
-        /// <summary>The γ of the same softmax. Every cell gets covered, so a long way out means many blockers.</summary>
-        public double ExitBias => 8.0 * (2.0 * difficulty / 100.0 - 1.0);
-        /// <summary>The same idea, per cell, for arrows that turn their head while filling the last holes.</summary>
-        public double GrowthBias => 1.9 * difficulty / 100.0 - 1.5;
+
         /// <summary>
-        /// Chance that the simulated player makes at most two mistakes. Mistakes are treated as a
-        /// Poisson variable whose mean grows with the number of arrows and the share that is blocked.
+        /// Rounds needed when every free arrow leaves at once. At difficulty 0 as few as the board allows,
+        /// at 100 as many as there are arrows, so that only one arrow can ever leave.
         /// </summary>
-        public double TargetWinRate
-        {
-            get
-            {
-                // Ways out are longer on big boards, so even the easiest ones have many blocked arrows.
-                double easiest = 0.4 * arrows / (arrows + 15.0);
-                double blockedShare = easiest + (0.75 - easiest) * difficulty / 100.0;
-                double mistakes = DifficultyMeter.DefaultGuessChance * arrows * blockedShare;
-                return Math.Exp(-mistakes) * (1.0 + mistakes + mistakes * mistakes / 2.0);
-            }
-        }
-        /// <summary>Rounds needed when every free arrow leaves at once. Grows slower than the number of arrows.</summary>
-        public int TargetLayers =>
-            1 + (int)Math.Round(arrows * (0.05 + 0.27 * difficulty * difficulty / 10000.0) * (1.0 + 10.0 / (arrows + 10.0)));
+        public int TargetRounds => 1 + (int)Math.Round((arrows - 1) * Math.Pow(difficulty / 100.0, 1.5));
+
+        /// <summary>Share of the cells inside arrows where the arrow turns. Full boards can go from about 0.2 to 0.9.</summary>
+        public double TargetTurnShare => 0.25 + 0.6 * complexity / 100.0;
 
         /// <summary>With fewer arrows than this, they get too long to cover every cell.</summary>
         public int MinArrows
@@ -85,13 +70,7 @@ namespace MazeOut.Core
         public BoardShape CellsLeft()
         {
             var taken = new HashSet<Cell>();
-            foreach (var arrow in drawn)
-            {
-                var cell = new Cell(arrow.x, arrow.y);
-                taken.Add(cell);
-                foreach (char move in arrow.moves)
-                    if (DirectionExtensions.TryParse(move, out var direction)) taken.Add(cell = cell.Step(direction));
-            }
+            foreach (var arrow in drawn) taken.UnionWith(arrow.Cells());
             var board = Board;
             return BoardShape.Where(width, height, cell => board.Contains(cell) && !taken.Contains(cell));
         }
