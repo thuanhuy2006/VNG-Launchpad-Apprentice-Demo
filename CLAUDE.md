@@ -28,6 +28,7 @@ Game giải đố chạy trên web, **tái hiện** lối chơi của *Maze Out!
 - Ấn giữ thì hiện tia ngắm, **thả tay** mũi tên mới đi; trượt ngón ra xa rồi thả là huỷ. Tia không báo đúng hay sai.
 - Đường thẳng từ đầu mũi tên ra mép bàn trống thì mũi tên thoát. Bị chặn thì nó nảy lại và mất 1 tim.
 - Có mũi tên đi chéo. Đường ra chéo bị chặn khi đi qua điểm có mũi tên **hoặc cắt ngang một thân chéo**; lách qua khe giữa hai điểm thì không bị chặn.
+- Gỡ đúng liên tiếp, mỗi lần cách nhau dưới 2 giây, thì tính chuỗi (combo). Chỉ là hiệu ứng, không ảnh hưởng thắng thua.
 - Thắng khi bàn trống. Thua khi hết 3 tim hoặc hết giờ.
 - Với luật trên, gỡ mũi tên chỉ làm bàn trống thêm, nên màn giải được thì **không bao giờ đi vào ngõ cụt** và solver chỉ cần gỡ tham lam. Nếu thêm cơ chế mới, phải xét lại điều này.
 

@@ -26,6 +26,8 @@ namespace MazeOut.Game
         [SerializeField, Range(0f, 0.3f), Tooltip("Seconds spent pulling back.")] float windUpDuration = 0.07f;
         [SerializeField, Range(1f, 2.5f), Tooltip("How much it swells at launch.")] float popScale = 1.5f;
         [SerializeField, Tooltip("Effect at the tapped arrow's head. Optional.")] Burst successBurst;
+        [SerializeField, Range(0f, 0.5f), Tooltip("How much the effect grows with every arrow of a combo.")] float comboGrowth = 0.12f;
+        [SerializeField, Range(1f, 4f), Tooltip("Largest effect a combo can reach.")] float maxComboGrowth = 2.2f;
         [SerializeField, Min(1f), Tooltip("Cells per second at the start.")] float startSpeed = 12f;
         [SerializeField, Min(1f), Tooltip("Top speed, in cells per second.")] float maxSpeed = 40f;
         [SerializeField, Min(0f), Tooltip("Cells per second, gained every second.")] float acceleration = 60f;
@@ -89,9 +91,10 @@ namespace MazeOut.Game
         public void HideAim() => aim.enabled = false;
 
         /// <summary>Slides forward until the tail has also covered the distance, then removes itself.</summary>
-        public void PlayExit(float distance, Action onDone = null)
+        /// <param name="combo">How many arrows have left in a row, this one included.</param>
+        public void PlayExit(float distance, int combo = 1)
         {
-            if (!IsBusy) StartCoroutine(Exit(distance + _length, onDone));
+            if (!IsBusy) StartCoroutine(Exit(distance + _length, combo));
         }
 
         /// <summary>Turns red, hits the blocker, shakes and slides back.</summary>
@@ -108,14 +111,14 @@ namespace MazeOut.Game
             _flinch = StartCoroutine(Flinch(direction));
         }
 
-        IEnumerator Exit(float distance, Action onDone)
+        IEnumerator Exit(float distance, int combo)
         {
             StopFlinch();
             IsBusy = true;
             body.sortingOrder += 10;
             head.sortingOrder += 10;
             CurrentColor = successColor;
-            SpawnBurst(successBurst, _path[^1], successColor, _direction);
+            SpawnBurst(successBurst, _path[^1], successColor, _direction, Mathf.Min(maxComboGrowth, 1f + comboGrowth * (combo - 1)));
 
             for (float time = 0f; time < windUpDuration; time += Time.deltaTime)
             {
@@ -135,7 +138,6 @@ namespace MazeOut.Game
                 launched += Time.deltaTime;
                 speed = Mathf.Min(maxSpeed, speed + acceleration * Time.deltaTime);
             }
-            onDone?.Invoke();
             Destroy(gameObject);
         }
 
@@ -208,12 +210,12 @@ namespace MazeOut.Game
         }
 
         // Lives next to the arrow, not under it, so it outlasts an arrow that leaves.
-        void SpawnBurst(Burst prefab, Vector2 position, Color color, Vector2 direction)
+        void SpawnBurst(Burst prefab, Vector2 position, Color color, Vector2 direction, float strength = 1f)
         {
             if (prefab == null) return;
             var burst = Instantiate(prefab, transform.parent);
             burst.transform.localPosition = position;
-            burst.Play(color, direction);
+            burst.Play(color, direction, strength);
         }
 
         void SetPath(IReadOnlyList<Vector2> points)

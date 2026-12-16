@@ -63,6 +63,14 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 Đồng hồ chạy ngay khi bàn hiện ra. Thắng màn N mở màn N+1; thắng màn cuối hiện màn hình hoàn thành.
 
+### Chuỗi (combo)
+
+Thêm theo yêu cầu người dùng, chỉ để tăng cảm giác, không đổi luật thắng thua.
+
+- Mỗi mũi tên thoát cách mũi tên trước dưới 2 giây thì chuỗi tăng 1 (`Combo Window` trong `GameController`).
+- Từ chuỗi 2 hiện số `x2`, `x3`… ở đầu màn hình, kèm thanh thời gian rút dần. Cứ 3 mũi tên đổi màu một lần, tia sáng ở mũi tên cũng to dần.
+- Chạm sai, hết thời gian hoặc chơi lại thì mất chuỗi. Chạm vào chỗ trống không mất.
+
 ## Màn chơi
 
 Theo nhịp game mẫu: màn 1–4 nhiều mũi tên dần lên, màn 5 khó hẳn. Công cụ sinh ra các bàn ứng viên, người dùng xem và chọn bàn đưa vào game.

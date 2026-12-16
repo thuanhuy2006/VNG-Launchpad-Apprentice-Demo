@@ -17,6 +17,9 @@ namespace MazeOut.Game
         [SerializeField, Min(1), Tooltip("Which file in Resources/Levels to play, counted in name order.")]
         int levelNumber = 1;
 
+        [SerializeField, Range(0.3f, 5f), Tooltip("Seconds allowed between two arrows to keep a combo going.")]
+        float comboWindow = 2f;
+
         // In cells. Larger than the reach of a tap, so that a shaky finger does not cancel.
         const float HoldReach = 1f;
 
@@ -29,6 +32,10 @@ namespace MazeOut.Game
 
         public Board Board { get; private set; }
         public BoardView View => boardView;
+        public Combo Combo { get; private set; }
+        public float ComboWindow => comboWindow;
+
+        void Awake() => Combo = new Combo(comboWindow);
 
         void Start()
         {
@@ -37,6 +44,7 @@ namespace MazeOut.Game
 
         void Update()
         {
+            Combo.Tick(Time.deltaTime);
             var pointer = Pointer.current;
             if (pointer == null) return;
             var position = pointer.position.ReadValue();
@@ -54,6 +62,7 @@ namespace MazeOut.Game
         public void Load(Level level)
         {
             _held = ArrowPicker.None;
+            Combo.Break();
             Board = new Board(level);
             boardView.Build(level);
             BoardChanged?.Invoke();
@@ -127,6 +136,7 @@ namespace MazeOut.Game
 
             if (!Board.CanExit(id))
             {
+                Combo.Break();
                 int blocker = Board.BlockerOf(id);
                 var heading = Board.Level.Arrows[id].Heading;
                 view.PlayBlocked(Board.DistanceToBlocker(id), () => boardView.PlayImpact(blocker, heading));
@@ -135,7 +145,8 @@ namespace MazeOut.Game
 
             // Free the cells right away so the next arrow can be tapped without waiting.
             Board.Remove(id);
-            view.PlayExit(boardView.DistanceOffScreen(Board.Level.Arrows[id]));
+            Combo.Hit();
+            view.PlayExit(boardView.DistanceOffScreen(Board.Level.Arrows[id]), Combo.Count);
             BoardChanged?.Invoke();
             return TapResult.Released;
         }

@@ -27,10 +27,13 @@ namespace MazeOut.Game
         LineRenderer _ring;
 
         public Color Color { get; private set; }
+        /// <summary>1 is the size set in the prefab.</summary>
+        public float Strength { get; private set; } = 1f;
 
-        public void Play(Color color, Vector2 direction)
+        public void Play(Color color, Vector2 direction, float strength = 1f)
         {
             Color = color;
+            Strength = strength;
             _sparks = new LineRenderer[sparkCount];
             for (int i = 0; i < sparkCount; i++) _sparks[i] = CreateLine("Spark", 2, 4);
             if (ringRadius > 0f)
@@ -61,10 +64,10 @@ namespace MazeOut.Game
                 float angle = sparkCount == 1 ? 0f : spread * ((float)i / gaps - 0.5f);
                 Vector2 ray = Quaternion.Euler(0f, 0f, angle) * direction;
                 // Every other spark is shorter, which looks less mechanical.
-                float reach = sparkReach * (i % 2 == 0 ? 1f : 0.65f);
+                float reach = Strength * sparkReach * (i % 2 == 0 ? 1f : 0.65f);
                 float tip = reach * outward;
                 Paint(_sparks[i], sparkWidth * left, 1f);
-                _sparks[i].SetPosition(0, ray * Mathf.Max(0f, tip - sparkLength * left));
+                _sparks[i].SetPosition(0, ray * Mathf.Max(0f, tip - Strength * sparkLength * left));
                 _sparks[i].SetPosition(1, ray * tip);
             }
 
@@ -73,13 +76,13 @@ namespace MazeOut.Game
             for (int i = 0; i < RingPoints; i++)
             {
                 float angle = 2f * Mathf.PI * i / RingPoints;
-                _ring.SetPosition(i, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (ringRadius * outward));
+                _ring.SetPosition(i, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (Strength * ringRadius * outward));
             }
         }
 
         void Paint(LineRenderer line, float width, float alpha)
         {
-            line.widthMultiplier = width;
+            line.widthMultiplier = width * Strength;
             line.startColor = line.endColor = new Color(Color.r, Color.g, Color.b, Color.a * alpha);
         }
 
