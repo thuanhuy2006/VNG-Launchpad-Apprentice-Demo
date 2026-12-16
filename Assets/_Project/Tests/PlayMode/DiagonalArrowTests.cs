@@ -1,6 +1,7 @@
 using System.Collections;
 using MazeOut.Core;
 using MazeOut.Game;
+using MazeOut.Tests;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -11,7 +12,7 @@ namespace MazeOut.PlayTests
     public class DiagonalArrowTests
     {
         // Arrow 0 points up-right and its way out cuts across the body of arrow 1.
-        const string Crossed = "size 4 4\ntime 10\narrow 0 0 E\narrow 1 2 C\n";
+        const string Crossed = "4x4: 0 0 E, 1 2 C";
 
         GameController _game;
 
@@ -20,7 +21,7 @@ namespace MazeOut.PlayTests
         {
             yield return SceneManager.LoadSceneAsync("Main");
             _game = Object.FindAnyObjectByType<GameController>();
-            _game.Load(Crossed);
+            _game.Load(TestLevels.Parse(Crossed));
             yield return null;
         }
 
@@ -63,7 +64,7 @@ namespace MazeOut.PlayTests
         {
             foreach (var (moves, x, y) in new[] { ("U", 0, 1), ("D", 0, -1), ("L", -1, 0), ("R", 1, 0), ("Q", -1, 1), ("E", 1, 1), ("Z", -1, -1), ("C", 1, -1) })
             {
-                _game.Load($"size 3 3\ntime 10\narrow 1 1 {moves}\n");
+                _game.Load(TestLevels.Parse($"3x3: 1 1 {moves}"));
                 var arrow = _game.Board.Level.Arrows[0];
                 var way = new Vector2(x, y).normalized;
                 var start = new Vector2(arrow.Head.X, arrow.Head.Y);

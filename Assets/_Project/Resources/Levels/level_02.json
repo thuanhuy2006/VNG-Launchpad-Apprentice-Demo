@@ -1,0 +1,60 @@
+{
+    "width": 6,
+    "height": 7,
+    "timeSeconds": 180,
+    "mechanics": [],
+    "arrows": [
+        {
+            "x": 2,
+            "y": 4,
+            "moves": "L"
+        },
+        {
+            "x": 1,
+            "y": 1,
+            "moves": "L"
+        },
+        {
+            "x": 4,
+            "y": 5,
+            "moves": "E"
+        },
+        {
+            "x": 0,
+            "y": 4,
+            "moves": "CCD"
+        },
+        {
+            "x": 0,
+            "y": 0,
+            "moves": "RRRRR"
+        },
+        {
+            "x": 2,
+            "y": 5,
+            "moves": "ULDL"
+        },
+        {
+            "x": 3,
+            "y": 1,
+            "moves": "RULUU"
+        },
+        {
+            "x": 4,
+            "y": 4,
+            "moves": "DR"
+        }
+    ],
+    "recipe": {
+        "width": 6,
+        "height": 7,
+        "timeSeconds": 180,
+        "arrows": 8,
+        "difficulty": 15,
+        "complexity": 35,
+        "diagonals": 15,
+        "fill": 70,
+        "mechanics": [],
+        "seed": 225
+    }
+}

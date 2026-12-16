@@ -11,11 +11,10 @@ namespace MazeOut.Game
     public sealed class GameController : MonoBehaviour
     {
         [SerializeField] BoardView boardView;
-        [SerializeField, TextArea(6, 20), Tooltip("Temporary board for trying out the arrow, until level files exist.")]
-        string testBoard;
+        [SerializeField, Min(1), Tooltip("Which file in Resources/Levels to play, counted in name order.")]
+        int levelNumber = 1;
 
         readonly List<RaycastResult> _uiHits = new();
-        string _levelText;
 
         /// <summary>Raised when a board is loaded and whenever an arrow leaves it.</summary>
         public event Action BoardChanged;
@@ -25,7 +24,7 @@ namespace MazeOut.Game
 
         void Start()
         {
-            if (Board == null) Load(testBoard);
+            if (Board == null) Load(LevelPreview.Take() ?? LevelCatalog.Load(levelNumber));
         }
 
         void Update()
@@ -35,15 +34,14 @@ namespace MazeOut.Game
                 TapScreen(pointer.position.ReadValue());
         }
 
-        public void Load(string levelText)
+        public void Load(Level level)
         {
-            Board = new Board(LevelParser.Parse(levelText));
-            _levelText = levelText;
-            boardView.Build(Board.Level);
+            Board = new Board(level);
+            boardView.Build(level);
             BoardChanged?.Invoke();
         }
 
-        public void Restart() => Load(_levelText);
+        public void Restart() => Load(Board.Level);
 
         public TapResult TapScreen(Vector2 position) =>
             IsOverUi(position) ? TapResult.Ignored : TapCell(boardView.ScreenToCell(position));

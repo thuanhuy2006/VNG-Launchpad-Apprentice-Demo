@@ -25,9 +25,9 @@ namespace MazeOut.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator TestBoard_HasTenArrows_AndCanBeCleared()
+        public IEnumerator FirstLevel_LoadsFromItsFile_AndCanBeCleared()
         {
-            Assert.AreEqual(10, _game.Board.Remaining);
+            Assert.AreEqual(LevelCatalog.Load(1).Arrows.Count, _game.Board.Remaining);
             Assert.IsFalse(_screen.IsClearedShown);
 
             while (_game.Board.Remaining > 0)
@@ -45,15 +45,17 @@ namespace MazeOut.PlayTests
         [UnityTest]
         public IEnumerator RestartButton_BringsBackEveryArrow()
         {
+            int all = _game.Board.Remaining;
             _game.TapCell(CellOf(_game.Board.ExitableArrows()[0]));
             yield return null;
-            Assert.AreEqual(9, _game.Board.Remaining);
+            Assert.AreEqual(all - 1, _game.Board.Remaining);
 
             _screen.RestartButton.onClick.Invoke();
             yield return null;
 
-            Assert.AreEqual(10, _game.Board.Remaining);
-            Assert.AreEqual(10, Object.FindObjectsByType<ArrowView>().Length);
+            Assert.AreEqual(all, _game.Board.Remaining);
+            Assert.AreEqual(all, Object.FindObjectsByType<ArrowView>().Length);
+            Assert.IsNull(Object.FindAnyObjectByType<Burst>(), "effects of the old board are still showing");
         }
 
         [UnityTest]
@@ -69,12 +71,13 @@ namespace MazeOut.PlayTests
         [UnityTest]
         public IEnumerator TapOnButton_DoesNotReachTheArrowBehindIt()
         {
+            int all = _game.Board.Remaining;
             var target = _game.View.CellToScreen(CellOf(_game.Board.ExitableArrows()[0]));
             _screen.RestartButton.transform.position = target;
             yield return null;
 
             Assert.AreEqual(TapResult.Ignored, _game.TapScreen(target));
-            Assert.AreEqual(10, _game.Board.Remaining);
+            Assert.AreEqual(all, _game.Board.Remaining);
         }
 
         Vector2 CellOf(int id)

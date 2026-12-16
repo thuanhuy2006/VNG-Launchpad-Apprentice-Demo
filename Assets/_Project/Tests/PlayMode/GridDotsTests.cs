@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using MazeOut.Game;
+using MazeOut.Tests;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -27,7 +28,7 @@ namespace MazeOut.PlayTests
         {
             AssertOneDotPerCell(_game.Board.Level.Width, _game.Board.Level.Height);
 
-            _game.Load("size 4 3\ntime 10\narrow 0 0 UR\narrow 3 0 UU\n");
+            _game.Load(TestLevels.Parse("4x3: 0 0 UR, 3 0 UU"));
             yield return null;
 
             AssertOneDotPerCell(4, 3);
@@ -47,7 +48,7 @@ namespace MazeOut.PlayTests
         [UnityTest]
         public IEnumerator Dots_AppearOnScreen_InTheirChosenColour()
         {
-            _game.Load("size 4 3\ntime 10\narrow 0 0 UR\narrow 3 0 UU\n");
+            _game.Load(TestLevels.Parse("4x3: 0 0 UR, 3 0 UU"));
             yield return null;
             var camera = Camera.main;
             var target = new RenderTexture(camera.pixelWidth, camera.pixelHeight, 24);

@@ -6,6 +6,18 @@ namespace MazeOut.Core
 
     public static class DirectionExtensions
     {
+        // In the order of the enum. Diagonal letters sit around S on a keyboard the way they point.
+        const string Letters = "UDLRQEZC";
+
+        public static char ToLetter(this Direction direction) => Letters[(int)direction];
+
+        public static bool TryParse(char letter, out Direction direction)
+        {
+            int index = Letters.IndexOf(letter);
+            direction = (Direction)Math.Max(0, index);
+            return index >= 0;
+        }
+
         public static int StepX(this Direction direction) => direction switch
         {
             Direction.Left or Direction.UpLeft or Direction.DownLeft => -1,
