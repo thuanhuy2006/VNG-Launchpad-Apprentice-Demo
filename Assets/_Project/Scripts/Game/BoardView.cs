@@ -36,7 +36,7 @@ namespace MazeOut.Game
             foreach (var burst in GetComponentsInChildren<Burst>()) Destroy(burst.gameObject);
 
             _level = level;
-            dots.Build(level.Width, level.Height);
+            dots.Build(level.Shape);
             foreach (var arrow in level.Arrows)
             {
                 var view = Instantiate(arrowPrefab, transform);

@@ -102,13 +102,33 @@ với `bᵢ` là số mũi tên đã có trên bàn mà vị trí `i` sẽ chặ
 
 | Thông số | Tác dụng | Trong công thức |
 |---|---|---|
-| Arrows | Đúng số mũi tên này | n, trong khoảng số ô/10 đến số ô/3. Ít hơn thì mũi tên quá dài, không lấp kín nổi |
+| Arrows | Đúng số mũi tên này, tính cả mũi tên vẽ tay | n, trong khoảng số ô/10 đến số ô/3 (bàn có hình: xem mục dưới). Ít hơn thì mũi tên quá dài, không lấp kín nổi |
 | Difficulty (0–100) | Mũi tên chặn nhau nhiều hay ít | d = Difficulty/100; β = 8·d; γ = 8·(2d − 1). Khi lấp kín, đầu mũi tên đổi hướng theo exp((1,9d − 1,5) · số ô đường ra dài thêm) |
 | Complexity (0–100) | Thân thẳng hay ngoằn ngoèo | Xác suất rẽ mỗi bước = 0,1 + 0,5·c |
 | Diagonals (0–100) | Tỉ lệ bước đi chéo, 0 là tắt | Xác suất chọn hướng chéo. Tỉ lệ thật thấp hơn, vì bàn kín cần cả bước thẳng |
 | Width, Height, Time | Kích thước bàn (tối đa 30×40), giây | |
 | Mechanics | Chưa có cơ chế nào | Lấy từ `Mechanics.Known` |
 | Seed, Boards to try | Lặp lại kết quả, đổi thời gian lấy chất lượng | Thử các seed liên tiếp |
+
+### Bàn có hình và mũi tên vẽ tay
+
+Game mẫu có những bàn hình tròn, bậc thang. Phần **Board** của cửa sổ cho làm bàn kiểu đó theo hai lớp, công cụ lo phần còn lại:
+
+1. **Hình của bàn.** Chọn hình có sẵn (Circle, Diamond, Heart, Ring, Cross, Stairs), đọc từ ảnh PNG/JPG, hoặc tự tô từng ô (Paint shape). Hình có sẵn là công thức trên toạ độ −1 đến 1 nên co giãn theo cỡ bàn. Với ảnh, ô nào được hình phủ từ một nửa trở lên thì thuộc bàn.
+2. **Mũi tên đặt sẵn.** Kéo chuột từ đuôi tới đầu (Draw arrows). Mặc định chúng được giữ nguyên từng ô. Bật **Extend my arrows** thì công cụ được nối dài phần đuôi, nên chỉ cần vẽ phần đầu.
+
+Luật chơi không đổi: ngoài hình chỉ là khoảng trống, mũi tên bay qua được, và vẫn bị chặn nếu phía bên kia có mũi tên khác. Vì vậy bộ giải và điều kiện "không có vòng" dùng y như cũ. Mũi tên vẽ tay được đặt lên bàn trước tiên, mọi mũi tên sinh sau không được tạo vòng với chúng.
+
+Công cụ từ chối ngay, kèm lý do, khi:
+
+- Mũi tên vẽ tay chồng nhau, tự chặn mình, hoặc chặn nhau thành vòng.
+- Có ô đứng lẻ, vì mũi tên ngắn nhất cũng cần hai ô. Ô đó được tô đỏ.
+
+**Số mũi tên tối thiểu** có thêm điều kiện bàn cờ: tô các ô xen kẽ đen trắng. Bước thẳng luôn đổi màu, nên một mũi tên phủ hai màu lệch nhau tối đa 1 ô. Một mảng liền có `đen − trắng = k` thì cần ít nhất `|k|` mũi tên. Ví dụ hình thoi 7×7 có 25 ô cần ít nhất 7 mũi tên. Có mũi tên chéo thì bỏ điều kiện này. Mỗi mảng rời cũng cần ít nhất một mũi tên riêng.
+
+Đây là điều kiện cần, chưa đủ: vẫn có hình không lấp kín nổi, ví dụ dấu cộng 5 ô. Khi 25 seed đầu đều hỏng, công cụ dừng và tô đỏ những ô còn trống để người dùng sửa.
+
+Đo trên 6 hình × 3 cỡ bàn (9×11 đến 24×30), mỗi mức 10 bàn: lấp kín 100%, trừ bàn 24×30 có chéo với số mũi tên tối đa (Cross 8/10, Stairs 5/10).
 
 ### Đo độ khó bằng xác suất
 

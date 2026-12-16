@@ -13,12 +13,13 @@ namespace MazeOut.Core
             if (data.arrows == null || data.arrows.Length == 0) throw new FormatException("'arrows' is missing or empty");
             foreach (string mechanic in data.mechanics ?? Array.Empty<string>()) CheckMechanic(mechanic);
 
+            var shape = BoardShape.Parse(data.shape, data.width, data.height);
             var arrows = new List<Arrow>();
             var taken = new HashSet<Cell>();
             var crossed = new HashSet<Cell>();
             foreach (var arrow in data.arrows)
-                arrows.Add(CreateArrow(arrows.Count, arrow, data.width, data.height, taken, crossed));
-            return new Level(data.width, data.height, data.timeSeconds, arrows);
+                arrows.Add(CreateArrow(arrows.Count, arrow, shape, taken, crossed));
+            return new Level(data.width, data.height, data.timeSeconds, arrows, shape);
         }
 
         public static void CheckMechanic(string mechanic)
@@ -28,15 +29,15 @@ namespace MazeOut.Core
             throw new FormatException($"unknown mechanic '{mechanic}'");
         }
 
-        static Arrow CreateArrow(int id, ArrowData data, int width, int height, HashSet<Cell> taken, HashSet<Cell> crossed)
+        static Arrow CreateArrow(int id, ArrowData data, BoardShape shape, HashSet<Cell> taken, HashSet<Cell> crossed)
         {
             FormatException Error(string message) => new($"arrow {id + 1} (x {data.x}, y {data.y}): {message}");
 
-            bool Inside(Cell c) => c.X >= 0 && c.Y >= 0 && c.X < width && c.Y < height;
+            bool Inside(Cell c) => c.X >= 0 && c.Y >= 0 && c.X < shape.Width && c.Y < shape.Height;
 
             void Claim(Cell c)
             {
-                if (!Inside(c)) throw Error($"leaves the board at {c}");
+                if (!shape.Contains(c)) throw Error($"leaves the board at {c}");
                 if (!taken.Add(c)) throw Error($"cell {c} is already occupied");
             }
 

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using MazeOut.Core;
 using MazeOut.Game;
 using MazeOut.Tests;
 using NUnit.Framework;
@@ -32,6 +33,19 @@ namespace MazeOut.PlayTests
             yield return null;
 
             AssertOneDotPerCell(4, 3);
+        }
+
+        [UnityTest]
+        public IEnumerator GapsInTheShape_HaveNoDots()
+        {
+            var data = TestLevels.Data("3x2: 0 0 RR");
+            data.shape = new[] { "#..", "###" };
+            _game.Load(LevelFactory.Create(data));
+            yield return null;
+
+            var cells = _dots.GetComponent<MeshFilter>().sharedMesh.vertices
+                .Select(v => new Vector2Int(Mathf.RoundToInt(v.x), Mathf.RoundToInt(v.y))).Distinct();
+            CollectionAssert.AreEquivalent(new[] { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(0, 1) }, cells);
         }
 
         [UnityTest]

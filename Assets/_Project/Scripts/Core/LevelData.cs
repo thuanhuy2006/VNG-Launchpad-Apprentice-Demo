@@ -13,6 +13,8 @@ namespace MazeOut.Core
         public int timeSeconds;
         /// <summary>Extra rules this level uses, from <see cref="Mechanics.Known"/>. Empty means none.</summary>
         public string[] mechanics = Array.Empty<string>();
+        /// <summary>Rows from top to bottom, '#' for a cell and '.' for a gap. Empty means the whole board.</summary>
+        public string[] shape = Array.Empty<string>();
         public ArrowData[] arrows = Array.Empty<ArrowData>();
         /// <summary>How the generator made this level. The game ignores it.</summary>
         public LevelRecipe recipe;
