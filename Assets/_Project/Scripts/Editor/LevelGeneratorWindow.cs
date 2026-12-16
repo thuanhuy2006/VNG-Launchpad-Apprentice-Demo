@@ -57,11 +57,10 @@ namespace MazeOut.Editor
         void DrawRecipe()
         {
             Title("Recipe");
-            Slider(ref recipe.arrows, 1, recipe.MaxArrows, "Arrows", "How many arrows the level has. The limit grows with the board and with Fill.");
+            Slider(ref recipe.arrows, recipe.MinArrows, recipe.MaxArrows, "Arrows", "How many arrows the level has. They always cover the whole board, so fewer arrows are longer. The limits follow the board size.");
             Slider(ref recipe.difficulty, 0, 100, "Difficulty", "How much arrows block each other. Higher means longer chains and fewer free arrows.");
             Slider(ref recipe.complexity, 0, 100, "Complexity", "How twisted the arrows are. 0 is almost straight.");
-            Slider(ref recipe.diagonals, 0, 100, "Diagonals", "Share of diagonal moves. 0 turns them off.");
-            Slider(ref recipe.fill, 10, 100, "Fill", "Share of the board covered by arrows. With more fill the arrows get longer.");
+            Slider(ref recipe.diagonals, 0, 100, "Diagonals", "How often arrows run diagonally. 0 turns it off. The real share is lower, because a full board needs straight moves too.");
             Slider(ref recipe.width, LevelRecipe.MinSize, LevelRecipe.MaxWidth, "Width", "Columns.");
             Slider(ref recipe.height, LevelRecipe.MinSize, LevelRecipe.MaxHeight, "Height", "Rows.");
             Slider(ref recipe.timeSeconds, 10, 600, "Time (seconds)", "Time limit written to the level.");
@@ -104,7 +103,7 @@ namespace MazeOut.Editor
             {
                 _found = LevelGenerator.Search(recipe, attempts, Shown,
                     progress => !EditorUtility.DisplayCancelableProgressBar("Level Generator", "Trying boards...", progress));
-                if (_found.Count == 0) _message = "No board fitted all arrows. Use fewer arrows or a larger board.";
+                if (_found.Count == 0) _message = "No full board found. Try another number of arrows or another board size.";
             }
             catch (Exception error) when (error is ArgumentException or FormatException)
             {
@@ -128,7 +127,7 @@ namespace MazeOut.Editor
                     {
                         LevelPreviewDrawer.Draw(GUILayoutUtility.GetRect(100, PreviewHeight, GUILayout.ExpandWidth(true)), candidate.Level);
                         EditorGUILayout.LabelField($"Rounds {candidate.Report.LayerSizes.Count}   Free at start {candidate.Report.FreeAtStart}");
-                        EditorGUILayout.LabelField($"Win rate {candidate.WinRate:P0}   Fill {candidate.Fill:P0}");
+                        EditorGUILayout.LabelField($"Win rate {candidate.WinRate:P0}");
                         using (new EditorGUILayout.HorizontalScope())
                         {
                             if (GUILayout.Button("Play")) Play(candidate.Data);

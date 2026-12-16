@@ -9,8 +9,8 @@ namespace MazeOut.Tests
 {
     public class LevelGeneratorTests
     {
-        static LevelRecipe Recipe(int width = 7, int height = 9, int arrows = 10, int difficulty = 30, int complexity = 40, int diagonals = 25, int fill = 75) =>
-            new() { width = width, height = height, arrows = arrows, difficulty = difficulty, complexity = complexity, diagonals = diagonals, fill = fill };
+        static LevelRecipe Recipe(int width = 7, int height = 9, int arrows = 10, int difficulty = 30, int complexity = 40, int diagonals = 25) =>
+            new() { width = width, height = height, arrows = arrows, difficulty = difficulty, complexity = complexity, diagonals = diagonals };
 
         static IEnumerable<LevelData> Boards(LevelRecipe recipe, int count)
         {
@@ -23,16 +23,17 @@ namespace MazeOut.Tests
         }
 
         [Test]
-        public void EveryBoard_IsValidSolvable_AndHasTheAskedNumberOfArrows(
+        public void EveryBoard_IsFullSolvable_AndHasTheAskedNumberOfArrows(
             [Values(5, 10, 20)] int arrows, [Values(0, 100)] int difficulty, [Values(0, 50, 100)] int diagonals)
         {
-            int size = arrows == 5 ? 6 : 11;
+            int size = arrows == 5 ? 6 : arrows == 10 ? 8 : 11;
             int made = 0;
             foreach (var data in Boards(Recipe(size, size, arrows, difficulty, 50, diagonals), 25))
             {
                 var level = LevelFactory.Create(data);
                 Assert.AreEqual(arrows, level.Arrows.Count);
                 Assert.IsTrue(LevelSolver.Solve(level).Solvable, $"seed {data.recipe.seed}");
+                AssertFull(level);
                 made++;
             }
             Assert.Greater(made, 22, "too many attempts failed");
@@ -40,17 +41,20 @@ namespace MazeOut.Tests
 
         [TestCase(14, 20, 40)]
         [TestCase(30, 40, 150)]
-        public void LargeBoards_AreSolvable_AndWellFilled(int width, int height, int arrows)
+        public void LargeBoards_AreSolvable_AndFull(int width, int height, int arrows)
         {
-            var levels = Boards(Recipe(width, height, arrows, 50, 50, 25, 70), 5).Select(LevelFactory.Create).ToList();
+            var levels = Boards(Recipe(width, height, arrows, 50, 50, 25), 5).Select(LevelFactory.Create).ToList();
             Assert.AreEqual(5, levels.Count, "some boards failed");
             foreach (var level in levels)
             {
                 Assert.AreEqual(arrows, level.Arrows.Count);
                 Assert.IsTrue(LevelSolver.Solve(level).Solvable);
-                Assert.Greater(LevelStats.Fill(level), 0.55);
+                AssertFull(level);
             }
         }
+
+        static void AssertFull(Level level) =>
+            Assert.AreEqual(level.Width * level.Height, level.Arrows.Sum(arrow => arrow.Cells.Count), "some cells are empty");
 
         [Test]
         public void SameRecipe_SameBoard_OtherSeed_OtherBoard()
@@ -101,8 +105,9 @@ namespace MazeOut.Tests
             }
 
             Assert.AreEqual(0, Share(0));
-            Assert.That(Share(50), Is.InRange(0.25, 0.75));
-            Assert.AreEqual(1, Share(100));
+            // Full boards need straight moves too, so the real share stays below the slider.
+            Assert.Greater(Share(50), 0.1);
+            Assert.Greater(Share(100), Share(50) + 0.05);
         }
 
         [Test]
@@ -123,7 +128,7 @@ namespace MazeOut.Tests
         [TestCase(14, 19, 40, 50)]
         public void Search_ComesCloseToItsTargets(int width, int height, int arrows, int difficulty)
         {
-            var recipe = Recipe(width, height, arrows, difficulty, 50, 20, 70);
+            var recipe = Recipe(width, height, arrows, difficulty, 50, 20);
             var best = LevelGenerator.Search(recipe, 150, 1)[0];
 
             Assert.That(best.Report.LayerSizes.Count, Is.EqualTo(recipe.TargetLayers).Within(1));
@@ -146,6 +151,7 @@ namespace MazeOut.Tests
 
             Rejects("complexity", Recipe(complexity: 101));
             Rejects("arrows", Recipe(width: 4, height: 4, arrows: 30));
+            Rejects("arrows", Recipe(width: 14, height: 19, arrows: 10));
             Rejects("width", Recipe(width: 0));
         }
     }
