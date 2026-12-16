@@ -66,6 +66,20 @@ namespace MazeOut.Tests
         }
 
         [Test]
+        public void FullDifficulty_AlsoWorksOnShapes_AndAroundDrawnArrows()
+        {
+            var recipe = Recipe(13, 15);
+            recipe.difficulty = 100;
+            recipe.shape = ShapePresets.All.First(preset => preset.Name == "Heart").Build(13, 15).ToRows();
+            recipe.drawn = new[] { Arrow(4, 6, "UUUURRRRDDDD"), Arrow(6, 2, "UUUU") };
+            recipe.arrows = 20;
+
+            var best = LevelGenerator.Search(recipe, 10, 1)[0];
+            Assert.AreEqual(20, best.Report.LayerSizes.Count);
+            Assert.AreEqual("UUUURRRRDDDD", best.Data.arrows[0].moves);
+        }
+
+        [Test]
         public void GrowingDrawnArrows_OnlyAddsToTheirTails()
         {
             var recipe = Recipe(8, 8);

@@ -210,8 +210,8 @@
         "height": 19,
         "timeSeconds": 180,
         "arrows": 40,
-        "difficulty": 70,
-        "complexity": 60,
+        "difficulty": 38,
+        "complexity": 65,
         "diagonals": 30,
         "mechanics": [],
         "seed": 19

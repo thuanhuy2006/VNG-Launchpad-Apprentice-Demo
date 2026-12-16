@@ -60,8 +60,8 @@
         "height": 9,
         "timeSeconds": 180,
         "arrows": 10,
-        "difficulty": 40,
-        "complexity": 35,
+        "difficulty": 23,
+        "complexity": 47,
         "diagonals": 15,
         "mechanics": [],
         "seed": 131

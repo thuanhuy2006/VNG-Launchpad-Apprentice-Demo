@@ -87,7 +87,7 @@ namespace MazeOut.Editor
             foreach (var cell in problems) EditorGUI.DrawRect(grid.Square(cell.X, cell.Y, 0.9f), Problem);
 
             foreach (var arrow in _sketch.Recipe.drawn)
-                LevelPreviewDrawer.DrawArrow(grid, BoardSketch.CellsOf(arrow), LevelPreviewDrawer.Drawn);
+                LevelPreviewDrawer.DrawArrow(grid, arrow.Cells(), LevelPreviewDrawer.Drawn);
             LevelPreviewDrawer.DrawArrow(grid, _sketch.Pending, PendingColor);
         }
     }

@@ -10,10 +10,10 @@ namespace MazeOut.Core
         public Level Level { get; }
         public SolveReport Report { get; }
         public double WinRate { get; }
-        /// <summary>Distance from what the recipe asks for. 0 is a perfect match.</summary>
-        public double Error { get; }
+        /// <summary>How many rounds the board is away from the recipe's target.</summary>
+        public int Error { get; }
 
-        public Candidate(LevelData data, Level level, SolveReport report, double winRate, double error)
+        public Candidate(LevelData data, Level level, SolveReport report, double winRate, int error)
         {
             Data = data;
             Level = level;
@@ -27,7 +27,7 @@ namespace MazeOut.Core
     /// Adds arrows one by one and never lets them block each other in a circle, so some arrow can
     /// always leave. New arrows get a clear way out while there is room for that. Once the board is
     /// too crowded, they may start out blocked. At the end, arrows grow until no cell is empty.
-    /// Arrows drawn by hand are on the board from the start.
+    /// Arrows drawn by hand are on the board from the start. <see cref="LevelTuner"/> then sets the difficulty.
     /// </summary>
     public static class LevelGenerator
     {
@@ -49,7 +49,7 @@ namespace MazeOut.Core
             var rng = new Rng(recipe.seed);
             ArrowData[] arrows = null;
             for (int i = 0; i < Restarts && arrows == null; i++)
-                if (TryFill(recipe, rng, out var draft)) arrows = draft.ToData();
+                if (TryFill(recipe, rng, out var draft)) arrows = LevelTuner.Tune(recipe, draft.ToData(), rng);
             if (arrows == null) return null;
 
             return new LevelData
@@ -119,28 +119,26 @@ namespace MazeOut.Core
                 if (growths.Count == 0) continue;
                 // The recipe matters less and less, or the last holes could get stuck between arrows that refuse to move.
                 double strictness = 1.0 / (1.0 + i / (5.0 * cells));
-                draft.TryGrow(Pick(growths, growth => Weight(growth, draft, recipe, meanCells, strictness), rng));
+                draft.TryGrow(Pick(growths, growth => Weight(growth, recipe, meanCells, strictness), rng));
             }
             return draft.FreeCells.Count == 0;
         }
 
-        // Prefers growing short arrows, giving up little, and the wanted difficulty, bends and diagonals.
-        static double Weight(Growth growth, Draft draft, LevelRecipe recipe, double meanCells, double strictness)
+        // Prefers growing short arrows, giving up little, and the wanted bends and diagonals.
+        static double Weight(Growth growth, LevelRecipe recipe, double meanCells, double strictness)
         {
             double weight = growth.GivenUp == 0
                 ? 1.0 / (1.0 + growth.Path.Cells.Count / meanCells)
                 : 0.1 / Math.Pow(growth.GivenUp, 1.0 + strictness);
             weight *= growth.Turns ? recipe.TurnChance : 1.0 - recipe.TurnChance;
-            if (growth.AtHead)
-            {
-                int longer = draft.ExitLength(growth.Hole, growth.Direction) - draft.ExitLength(growth.Path.Head, growth.Path.Heading);
-                weight *= Math.Exp(recipe.GrowthBias * strictness * longer);
-            }
             double diagonals = recipe.diagonals / 100.0;
             return weight * Math.Max(0.02, growth.Direction.IsDiagonal() ? diagonals : 1.0 - diagonals * strictness);
         }
 
-        /// <summary>Tries consecutive seeds, starting at the recipe's, and keeps the closest boards, best first.</summary>
+        /// <summary>
+        /// Tries consecutive seeds, starting at the recipe's, and keeps the closest boards, best first.
+        /// Stops as soon as enough boards have exactly the rounds the recipe asks for.
+        /// </summary>
         /// <param name="progress">Gets 0 to 1. Return false to stop early and keep what was found.</param>
         public static IReadOnlyList<Candidate> Search(LevelRecipe recipe, int attempts, int keep, Func<float, bool> progress = null)
         {
@@ -149,12 +147,13 @@ namespace MazeOut.Core
             for (int i = 0; i < attempts; i++)
             {
                 if (best.Count == 0 && i >= SeedsBeforeGivingUp) break;
+                if (best.Count == keep && best[keep - 1].Error == 0) break;
                 if (progress != null && !progress(i / (float)attempts)) break;
                 current.seed = unchecked(recipe.seed + i);
                 var data = Generate(current);
                 if (data == null) continue;
 
-                double worst = best.Count < keep ? double.PositiveInfinity : best[best.Count - 1].Error;
+                int worst = best.Count < keep ? int.MaxValue : best[best.Count - 1].Error;
                 var candidate = Rate(data, worst);
                 if (candidate == null) continue;
                 int at = best.FindIndex(other => candidate.Error < other.Error);
@@ -165,20 +164,19 @@ namespace MazeOut.Core
         }
 
         // Null when the board cannot beat the given error, which skips the slow part for most boards.
-        static Candidate Rate(LevelData data, double errorToBeat)
+        static Candidate Rate(LevelData data, int errorToBeat)
         {
             var recipe = data.recipe;
             var level = LevelFactory.Create(data);
             var report = LevelSolver.Solve(level);
-            double error = 0.05 * Math.Abs(report.LayerSizes.Count - recipe.TargetLayers);
+            int error = Math.Abs(report.LayerSizes.Count - recipe.TargetRounds);
             if (error >= errorToBeat) return null;
 
             double winRate = DifficultyMeter.WinRate(level, DifficultyMeter.DefaultGuessChance, PlaysPerBoard, 1);
-            error += Math.Abs(winRate - recipe.TargetWinRate);
-            return error < errorToBeat ? new Candidate(data, level, report, winRate, error) : null;
+            return new Candidate(data, level, report, winRate, error);
         }
 
-        // Draws many possible arrows, then picks one with chance ∝ exp(β · arrows it would block + γ · length of its way out).
+        // Draws many possible arrows and picks one of those with a clear way out, or else one that makes no circle.
         static Path ChoosePath(Draft draft, List<Cell> starts, LevelRecipe recipe, double meanCells, Rng rng)
         {
             var clear = new List<Path>();
@@ -189,13 +187,10 @@ namespace MazeOut.Core
                 if (path == null || !draft.FindLinks(path)) continue;
                 (path.Blockers.Count == 0 ? clear : blocked).Add(path);
             }
-            if (clear.Count > 0) return Pick(clear, Weight, rng);
+            if (clear.Count > 0) return clear[rng.Next(clear.Count)];
 
             blocked.RemoveAll(draft.MakesCircle);
-            return blocked.Count > 0 ? Pick(blocked, Weight, rng) : null;
-
-            double Weight(Path path) => Math.Exp(recipe.BlockBias * path.Blocks.Count
-                                                 + recipe.ExitBias * draft.ExitLength(path.Head, path.Heading) / Math.Max(recipe.width, recipe.height));
+            return blocked.Count > 0 ? blocked[rng.Next(blocked.Count)] : null;
         }
 
         static T Pick<T>(List<T> options, Func<T, double> weight, Rng rng)
@@ -363,15 +358,6 @@ namespace MazeOut.Core
                     for (int y = 0; y < height; y++)
                         _cells[x, y] = _squares[x, y] = Board.None;
                 FreeCells.AddRange(shape.Cells());
-            }
-
-            /// <summary>Cells between a head and the edge of the board, without gaps, because nothing can block there.</summary>
-            public int ExitLength(Cell head, Direction heading)
-            {
-                int length = 0;
-                for (var cell = head.Step(heading); Inside(cell); cell = cell.Step(heading))
-                    if (_shape.Contains(cell)) length++;
-                return length;
             }
 
             public ArrowData[] ToData() => _paths.ConvertAll(path => path.ToData()).ToArray();

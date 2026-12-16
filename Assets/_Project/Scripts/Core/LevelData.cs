@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace MazeOut.Core
 {
@@ -28,5 +29,23 @@ namespace MazeOut.Core
         public int y;
         /// <summary>Steps from tail to head: U D L R, or diagonally Q E Z C. The last one is the heading.</summary>
         public string moves;
+
+        /// <summary>Tail first and head last.</summary>
+        public List<Cell> Cells()
+        {
+            var cells = new List<Cell>(moves.Length + 1) { new(x, y) };
+            foreach (char move in moves)
+                if (DirectionExtensions.TryParse(move, out var direction)) cells.Add(cells[cells.Count - 1].Step(direction));
+            return cells;
+        }
+
+        public static ArrowData From(IReadOnlyList<Cell> cells)
+        {
+            var letters = new char[cells.Count - 1];
+            for (int i = 0; i < letters.Length; i++)
+                for (var direction = Direction.Up; direction <= Direction.DownRight; direction++)
+                    if (cells[i].Step(direction).Equals(cells[i + 1])) letters[i] = direction.ToLetter();
+            return new ArrowData { x = cells[0].X, y = cells[0].Y, moves = new string(letters) };
+        }
     }
 }

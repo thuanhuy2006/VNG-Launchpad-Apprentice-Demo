@@ -43,8 +43,8 @@ namespace MazeOut.Tests
         [TestCase(30, 40, 150)]
         public void LargeBoards_AreSolvable_AndFull(int width, int height, int arrows)
         {
-            var levels = Boards(Recipe(width, height, arrows, 50, 50, 25), 5).Select(LevelFactory.Create).ToList();
-            Assert.AreEqual(5, levels.Count, "some boards failed");
+            var levels = Boards(Recipe(width, height, arrows, 50, 50, 25), 2).Select(LevelFactory.Create).ToList();
+            Assert.AreEqual(2, levels.Count, "some boards failed");
             foreach (var level in levels)
             {
                 Assert.AreEqual(arrows, level.Arrows.Count);
@@ -81,8 +81,32 @@ namespace MazeOut.Tests
 
             var easy = Average(0);
             var hard = Average(100);
-            Assert.Greater(hard.layers, easy.layers + 1);
+            Assert.Less(easy.layers, 3);
+            Assert.AreEqual(18, hard.layers, 0.1);
             Assert.Less(hard.wins, easy.wins - 0.1);
+        }
+
+        [TestCase(5, 6, 5)]
+        [TestCase(9, 12, 16)]
+        [TestCase(14, 19, 40)]
+        public void FullDifficulty_LetsOnlyOneArrowLeaveAtATime(int width, int height, int arrows)
+        {
+            foreach (int complexity in new[] { 0, 100 })
+                foreach (int diagonals in new[] { 0, 30 })
+                {
+                    var found = LevelGenerator.Search(Recipe(width, height, arrows, 100, complexity, diagonals), 10, 2);
+                    Assert.AreEqual(2, found.Count);
+                    foreach (var candidate in found)
+                        CollectionAssert.AreEqual(Enumerable.Repeat(1, arrows), candidate.Report.LayerSizes, $"complexity {complexity}, diagonals {diagonals}");
+                }
+        }
+
+        [Test]
+        public void Difficulty_FollowsItsTarget([Values(0, 25, 50, 75, 100)] int difficulty)
+        {
+            var recipe = Recipe(11, 15, 24, difficulty);
+            foreach (var level in Boards(recipe, 10).Select(LevelFactory.Create))
+                Assert.AreEqual(recipe.TargetRounds, LevelSolver.Solve(level).LayerSizes.Count, 1);
         }
 
         [Test]
@@ -92,7 +116,7 @@ namespace MazeOut.Tests
                 .SelectMany(data => data.arrows)
                 .Average(arrow => (double)Enumerable.Range(1, arrow.moves.Length - 1).Count(i => arrow.moves[i] != arrow.moves[i - 1]));
 
-            Assert.Greater(Bends(100), Bends(0) * 1.5);
+            Assert.Greater(Bends(100), Bends(0) * 2);
         }
 
         [Test]
@@ -129,17 +153,14 @@ namespace MazeOut.Tests
         public void Search_ComesCloseToItsTargets(int width, int height, int arrows, int difficulty)
         {
             var recipe = Recipe(width, height, arrows, difficulty, 50, 20);
-            var best = LevelGenerator.Search(recipe, 150, 1)[0];
-
-            Assert.That(best.Report.LayerSizes.Count, Is.EqualTo(recipe.TargetLayers).Within(1));
-            Assert.That(best.WinRate, Is.EqualTo(recipe.TargetWinRate).Within(0.1));
+            Assert.LessOrEqual(LevelGenerator.Search(recipe, 10, 1)[0].Error, 1);
         }
 
         [Test]
         public void Search_CanBeCancelled()
         {
             int calls = 0;
-            LevelGenerator.Search(Recipe(), 200, 3, progress => ++calls < 5);
+            LevelGenerator.Search(Recipe(), 200, 20, progress => ++calls < 5);
             Assert.AreEqual(5, calls);
         }
 

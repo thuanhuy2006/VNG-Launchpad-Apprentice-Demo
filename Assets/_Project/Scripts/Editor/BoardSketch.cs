@@ -22,7 +22,7 @@ namespace MazeOut.Editor
             Recipe.width = shape.Width;
             Recipe.height = shape.Height;
             Recipe.shape = shape.ToRows();
-            Recipe.drawn = Recipe.drawn.Where(arrow => CellsOf(arrow).All(shape.Contains)).ToArray();
+            Recipe.drawn = Recipe.drawn.Where(arrow => arrow.Cells().All(shape.Contains)).ToArray();
         }
 
         public void SetCell(Cell cell, bool present)
@@ -86,16 +86,8 @@ namespace MazeOut.Editor
         public bool RemoveArrowAt(Cell cell)
         {
             int count = Recipe.drawn.Length;
-            Recipe.drawn = Recipe.drawn.Where(arrow => !CellsOf(arrow).Contains(cell)).ToArray();
+            Recipe.drawn = Recipe.drawn.Where(arrow => !arrow.Cells().Contains(cell)).ToArray();
             return Recipe.drawn.Length < count;
-        }
-
-        public static List<Cell> CellsOf(ArrowData arrow)
-        {
-            var cells = new List<Cell> { new(arrow.x, arrow.y) };
-            foreach (char move in arrow.moves)
-                if (DirectionExtensions.TryParse(move, out var direction)) cells.Add(cells[cells.Count - 1].Step(direction));
-            return cells;
         }
 
         bool IsFree(Cell cell) => Recipe.CellsLeft().Contains(cell);
