@@ -29,6 +29,9 @@ namespace MazeOut.Game
 
         /// <summary>Raised when a board is loaded and whenever an arrow leaves it.</summary>
         public event Action BoardChanged;
+        public event Action ArrowReleased;
+        /// <summary>Raised when a blocked arrow reaches the one in its way.</summary>
+        public event Action ArrowBumped;
 
         public Board Board { get; private set; }
         public BoardView View => boardView;
@@ -139,7 +142,11 @@ namespace MazeOut.Game
                 Combo.Break();
                 int blocker = Board.BlockerOf(id);
                 var heading = Board.Level.Arrows[id].Heading;
-                view.PlayBlocked(Board.DistanceToBlocker(id), () => boardView.PlayImpact(blocker, heading));
+                view.PlayBlocked(Board.DistanceToBlocker(id), () =>
+                {
+                    boardView.PlayImpact(blocker, heading);
+                    ArrowBumped?.Invoke();
+                });
                 return TapResult.Blocked;
             }
 
@@ -147,6 +154,7 @@ namespace MazeOut.Game
             Board.Remove(id);
             Combo.Hit();
             view.PlayExit(boardView.DistanceOffScreen(Board.Level.Arrows[id]), Combo.Count);
+            ArrowReleased?.Invoke();
             BoardChanged?.Invoke();
             return TapResult.Released;
         }

@@ -69,6 +69,7 @@ Thêm theo yêu cầu người dùng, chỉ để tăng cảm giác, không đ�
 
 - Mỗi mũi tên thoát cách mũi tên trước dưới 2 giây thì chuỗi tăng 1 (`Combo Window` trong `GameController`).
 - Từ chuỗi 2 hiện số `x2`, `x3`… ở đầu màn hình, kèm thanh thời gian rút dần. Cứ 3 mũi tên đổi màu một lần, tia sáng ở mũi tên cũng to dần.
+- Mỗi mũi tên thoát kêu một nốt, cao dần theo thang ngũ cung tới chuỗi 9 rồi giữ nguyên. Mũi tên bị chặn kêu một tiếng cộp lúc va chạm. Hai file trong `Audio/` được tổng hợp bằng công thức (sóng sin tắt dần), không lấy từ nguồn ngoài.
 - Chạm sai, hết thời gian hoặc chơi lại thì mất chuỗi. Chạm vào chỗ trống không mất.
 
 ## Màn chơi

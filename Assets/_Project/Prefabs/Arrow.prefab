@@ -180,6 +180,8 @@ MonoBehaviour:
   windUpDuration: 0.07
   popScale: 1.5
   successBurst: {fileID: 6310448978819207000, guid: ec25c73f95e0bda45bc9ba683d7df05d, type: 3}
+  comboGrowth: 0.12
+  maxComboGrowth: 2.2
   startSpeed: 12
   maxSpeed: 40
   acceleration: 60
