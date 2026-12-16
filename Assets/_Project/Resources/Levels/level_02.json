@@ -5,54 +5,54 @@
     "mechanics": [],
     "arrows": [
         {
-            "x": 4,
-            "y": 0,
-            "moves": "Q"
-        },
-        {
-            "x": 0,
-            "y": 1,
-            "moves": "UUUEEUUL"
-        },
-        {
-            "x": 0,
-            "y": 7,
-            "moves": "U"
-        },
-        {
-            "x": 6,
-            "y": 8,
-            "moves": "LDDDR"
-        },
-        {
             "x": 2,
-            "y": 4,
-            "moves": "URRDZZZD"
+            "y": 3,
+            "moves": "DLD"
+        },
+        {
+            "x": 0,
+            "y": 6,
+            "moves": "RDLDDDDD"
         },
         {
             "x": 5,
-            "y": 0,
-            "moves": "R"
+            "y": 6,
+            "moves": "DDDDDDLUQZZ"
+        },
+        {
+            "x": 6,
+            "y": 3,
+            "moves": "D"
         },
         {
             "x": 4,
+            "y": 6,
+            "moves": "UULLLL"
+        },
+        {
+            "x": 1,
+            "y": 3,
+            "moves": "URUUULL"
+        },
+        {
+            "x": 6,
+            "y": 4,
+            "moves": "UUULUR"
+        },
+        {
+            "x": 4,
+            "y": 2,
+            "moves": "ULURULUU"
+        },
+        {
+            "x": 6,
             "y": 1,
-            "moves": "UURR"
+            "moves": "D"
         },
         {
             "x": 3,
-            "y": 7,
-            "moves": "E"
-        },
-        {
-            "x": 5,
-            "y": 4,
-            "moves": "R"
-        },
-        {
-            "x": 6,
             "y": 1,
-            "moves": "LUR"
+            "moves": "DL"
         }
     ],
     "recipe": {
@@ -60,11 +60,10 @@
         "height": 9,
         "timeSeconds": 180,
         "arrows": 10,
-        "difficulty": 15,
+        "difficulty": 40,
         "complexity": 35,
         "diagonals": 15,
-        "fill": 70,
         "mechanics": [],
-        "seed": 307
+        "seed": 131
     }
 }

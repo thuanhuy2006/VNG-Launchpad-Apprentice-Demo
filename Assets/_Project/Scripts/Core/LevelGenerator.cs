@@ -9,17 +9,15 @@ namespace MazeOut.Core
         public LevelData Data { get; }
         public Level Level { get; }
         public SolveReport Report { get; }
-        public double Fill { get; }
         public double WinRate { get; }
         /// <summary>Distance from what the recipe asks for. 0 is a perfect match.</summary>
         public double Error { get; }
 
-        public Candidate(LevelData data, Level level, SolveReport report, double fill, double winRate, double error)
+        public Candidate(LevelData data, Level level, SolveReport report, double winRate, double error)
         {
             Data = data;
             Level = level;
             Report = report;
-            Fill = fill;
             WinRate = winRate;
             Error = error;
         }
@@ -28,15 +26,18 @@ namespace MazeOut.Core
     /// <summary>
     /// Adds arrows one by one and never lets them block each other in a circle, so some arrow can
     /// always leave. New arrows get a clear way out while there is room for that. Once the board is
-    /// too crowded, they may start out blocked.
+    /// too crowded, they may start out blocked. At the end, arrows grow until no cell is empty.
     /// </summary>
     public static class LevelGenerator
     {
         const int PlaysPerBoard = 300;
         const int Options = 60;
         const int TriesPerArrow = 240;
-        // Crowded boards can run out of room for the last arrows.
-        const int Restarts = 8;
+        // Crowded boards can run out of room for the last arrows, or keep a hole nothing can grow into.
+        const int Restarts = 25;
+        // The rest is left for the arrows to grow into, so that the last ones still find a place.
+        const double FirstFill = 0.7;
+        const int GrowthsPerCell = 40;
 
         /// <summary>The board for this recipe and seed, or null when not every arrow fitted.</summary>
         public static LevelData Generate(LevelRecipe recipe)
@@ -61,19 +62,51 @@ namespace MazeOut.Core
         static ArrowData[] FillBoard(LevelRecipe recipe, Rng rng)
         {
             var draft = new Draft(recipe.width, recipe.height);
-            double wantedCells = recipe.width * recipe.height * recipe.fill / 100.0;
-            var arrows = new ArrowData[recipe.arrows];
+            double wantedCells = recipe.width * recipe.height * FirstFill;
 
-            for (int i = 0; i < arrows.Length; i++)
+            for (int i = 0; i < recipe.arrows; i++)
             {
                 // Arrows that turned out short are made up for by the next ones.
-                double meanCells = Math.Max(2.0, (wantedCells - draft.CellsTaken) / (arrows.Length - i));
+                double meanCells = Math.Max(2.0, (wantedCells - draft.CellsTaken) / (recipe.arrows - i));
                 var path = ChoosePath(draft, recipe, meanCells, rng);
                 if (path == null) return null;
                 draft.Place(path);
-                arrows[i] = path.ToData();
             }
-            return arrows;
+            return FillHoles(draft, recipe, rng) ? draft.ToData() : null;
+        }
+
+        // Covers the empty cells by growing arrows at either end. Where no end is near, an arrow gives up
+        // an end to take the empty cell. That moves the hole along until another arrow can grow into it.
+        static bool FillHoles(Draft draft, LevelRecipe recipe, Rng rng)
+        {
+            int cells = recipe.width * recipe.height;
+            double meanCells = cells / (double)recipe.arrows;
+            var growths = new List<Growth>();
+            for (int i = 0; i < cells * GrowthsPerCell && draft.FreeCells.Count > 0; i++)
+            {
+                draft.FindGrowths(draft.FreeCells[rng.Next(draft.FreeCells.Count)], recipe.diagonals > 0, growths);
+                if (growths.Count == 0) continue;
+                // The recipe matters less and less, or the last holes could get stuck between arrows that refuse to move.
+                double strictness = 1.0 / (1.0 + i / (5.0 * cells));
+                draft.TryGrow(Pick(growths, growth => Weight(growth, draft, recipe, meanCells, strictness), rng));
+            }
+            return draft.FreeCells.Count == 0;
+        }
+
+        // Prefers growing short arrows, giving up little, and the wanted difficulty, bends and diagonals.
+        static double Weight(Growth growth, Draft draft, LevelRecipe recipe, double meanCells, double strictness)
+        {
+            double weight = growth.GivenUp == 0
+                ? 1.0 / (1.0 + growth.Path.Cells.Count / meanCells)
+                : 0.1 / Math.Pow(growth.GivenUp, 1.0 + strictness);
+            weight *= growth.Turns ? recipe.TurnChance : 1.0 - recipe.TurnChance;
+            if (growth.AtHead)
+            {
+                int longer = draft.ExitLength(growth.Hole, growth.Direction) - draft.ExitLength(growth.Path.Head, growth.Path.Heading);
+                weight *= Math.Exp(recipe.GrowthBias * strictness * longer);
+            }
+            double diagonals = recipe.diagonals / 100.0;
+            return weight * Math.Max(0.02, growth.Direction.IsDiagonal() ? diagonals : 1.0 - diagonals * strictness);
         }
 
         /// <summary>Tries consecutive seeds, starting at the recipe's, and keeps the closest boards, best first.</summary>
@@ -105,17 +138,15 @@ namespace MazeOut.Core
             var recipe = data.recipe;
             var level = LevelFactory.Create(data);
             var report = LevelSolver.Solve(level);
-            double fill = LevelStats.Fill(level);
-            double error = 0.05 * Math.Abs(report.LayerSizes.Count - recipe.TargetLayers)
-                         + 0.5 * Math.Max(0.0, recipe.fill / 100.0 - fill);
+            double error = 0.05 * Math.Abs(report.LayerSizes.Count - recipe.TargetLayers);
             if (error >= errorToBeat) return null;
 
             double winRate = DifficultyMeter.WinRate(level, DifficultyMeter.DefaultGuessChance, PlaysPerBoard, 1);
             error += Math.Abs(winRate - recipe.TargetWinRate);
-            return error < errorToBeat ? new Candidate(data, level, report, fill, winRate, error) : null;
+            return error < errorToBeat ? new Candidate(data, level, report, winRate, error) : null;
         }
 
-        // Draws many possible arrows, then picks one with chance ∝ exp(β · arrows it would block).
+        // Draws many possible arrows, then picks one with chance ∝ exp(β · arrows it would block + γ · length of its way out).
         static Path ChoosePath(Draft draft, LevelRecipe recipe, double meanCells, Rng rng)
         {
             var clear = new List<Path>();
@@ -126,23 +157,26 @@ namespace MazeOut.Core
                 if (path == null || !draft.FindLinks(path)) continue;
                 (path.Blockers.Count == 0 ? clear : blocked).Add(path);
             }
-            if (clear.Count > 0) return Pick(clear, recipe.BlockBias, rng);
+            if (clear.Count > 0) return Pick(clear, Weight, rng);
 
             blocked.RemoveAll(draft.MakesCircle);
-            return blocked.Count > 0 ? Pick(blocked, recipe.BlockBias, rng) : null;
+            return blocked.Count > 0 ? Pick(blocked, Weight, rng) : null;
+
+            double Weight(Path path) => Math.Exp(recipe.BlockBias * path.Blocks.Count
+                                                 + recipe.ExitBias * draft.ExitLength(path.Head, path.Heading) / Math.Max(recipe.width, recipe.height));
         }
 
-        static Path Pick(List<Path> paths, double bias, Rng rng)
+        static T Pick<T>(List<T> options, Func<T, double> weight, Rng rng)
         {
             double total = 0.0;
-            foreach (var path in paths) total += Math.Exp(bias * path.Blocks.Count);
+            foreach (var option in options) total += weight(option);
             double pick = rng.NextDouble() * total;
-            foreach (var path in paths)
+            foreach (var option in options)
             {
-                pick -= Math.Exp(bias * path.Blocks.Count);
-                if (pick < 0.0) return path;
+                pick -= weight(option);
+                if (pick < 0.0) return option;
             }
-            return paths[paths.Count - 1];
+            return options[options.Count - 1];
         }
 
         static Path RandomPath(Draft draft, LevelRecipe recipe, double meanCells, Rng rng)
@@ -177,18 +211,21 @@ namespace MazeOut.Core
             for (int i = 0; i < 8; i++)
             {
                 var next = RandomDirection(recipe, rng);
-                // Sharper turns than a right angle would be hard to read.
-                int dot = next.StepX() * heading.StepX() + next.StepY() * heading.StepY();
-                if (next == heading || dot < 0 || !draft.CanStep(path, next)) continue;
+                if (next == heading || IsSharp(heading, next) || !draft.CanStep(path, next)) continue;
                 heading = next;
                 return true;
             }
             return false;
         }
 
+        // Sharper turns than a right angle would be hard to read.
+        static bool IsSharp(Direction from, Direction to) =>
+            from.StepX() * to.StepX() + from.StepY() * to.StepY() < 0;
+
         static Direction RandomDirection(LevelRecipe recipe, Rng rng)
         {
-            var first = rng.Chance(recipe.diagonals / 100.0) ? Direction.UpLeft : Direction.Up;
+            // With more diagonals than this, the holes between them can hardly be filled.
+            var first = rng.Chance(Math.Min(0.7, recipe.diagonals / 100.0)) ? Direction.UpLeft : Direction.Up;
             return first + rng.Next(4);
         }
 
@@ -222,6 +259,42 @@ namespace MazeOut.Core
             }
         }
 
+        /// <summary>One way for an arrow to cover an empty cell: joined to the cell at Index, at the head or the tail side.</summary>
+        readonly struct Growth
+        {
+            public readonly Path Path;
+            public readonly Cell Hole;
+            /// <summary>The direction the arrow runs between the hole and the cell next to it.</summary>
+            public readonly Direction Direction;
+            public readonly int Index;
+            public readonly bool AtHead;
+
+            public Growth(Path path, Cell hole, Direction direction, int index, bool atHead)
+            {
+                Path = path;
+                Hole = hole;
+                Direction = direction;
+                Index = index;
+                AtHead = atHead;
+            }
+
+            /// <summary>Cells beyond the joint, which the arrow leaves.</summary>
+            public int GivenUp => AtHead ? Path.Moves.Count - Index : Index;
+            public bool Turns => Direction != Neighbour;
+            public bool IsPossible => (AtHead ? Index > 0 : Index < Path.Moves.Count) && !IsSharp(Direction, Neighbour);
+            Direction Neighbour => Path.Moves[AtHead ? Index - 1 : Index];
+
+            public Path Apply()
+            {
+                var grown = new Path(AtHead ? Path.Cells[0] : Hole);
+                if (!AtHead) grown.Step(Direction);
+                int from = AtHead ? 0 : Index, to = AtHead ? Index : Path.Moves.Count;
+                for (int i = from; i < to; i++) grown.Step(Path.Moves[i]);
+                if (AtHead) grown.Step(Direction);
+                return grown;
+            }
+        }
+
         /// <summary>The unfinished board, plus which arrows fly over each cell and square.</summary>
         sealed class Draft
         {
@@ -229,7 +302,9 @@ namespace MazeOut.Core
             // Arrow id, or None.
             readonly int[,] _cells, _squares;
             readonly List<int>[,] _exitsOverCell, _exitsOverSquare;
-            readonly List<HashSet<int>> _blockers = new();
+            readonly List<Path> _paths = new();
+            readonly HashSet<int> _seen = new(), _self = new();
+            readonly Stack<int> _open = new();
 
             public List<Cell> FreeCells { get; } = new();
             public int CellsTaken => _width * _height - FreeCells.Count;
@@ -250,6 +325,16 @@ namespace MazeOut.Core
                     }
             }
 
+            /// <summary>Cells between a head and the edge of the board.</summary>
+            public int ExitLength(Cell head, Direction heading)
+            {
+                int length = 0;
+                for (var cell = head.Step(heading); Inside(cell); cell = cell.Step(heading)) length++;
+                return length;
+            }
+
+            public ArrowData[] ToData() => _paths.ConvertAll(path => path.ToData()).ToArray();
+
             public bool CanStep(Path path, Direction direction)
             {
                 var next = path.Head.Step(direction);
@@ -266,13 +351,9 @@ namespace MazeOut.Core
                 for (var cell = from.Step(path.Heading); Inside(cell); from = cell, cell = cell.Step(path.Heading))
                 {
                     if (path.Cells.Contains(cell)) return false;
-                    if (_cells[cell.X, cell.Y] != Board.None) path.Blockers.Add(_cells[cell.X, cell.Y]);
-                    if (!path.Heading.IsDiagonal()) continue;
-                    var square = Cell.SquareBetween(from, cell);
-                    if (path.Squares.Contains(square)) return false;
-                    if (_squares[square.X, square.Y] != Board.None) path.Blockers.Add(_squares[square.X, square.Y]);
+                    if (path.Heading.IsDiagonal() && path.Squares.Contains(Cell.SquareBetween(from, cell))) return false;
                 }
-
+                AddBlockers(path, path.Blockers);
                 foreach (var cell in path.Cells)
                     if (_exitsOverCell[cell.X, cell.Y] is { } arrows) path.Blocks.UnionWith(arrows);
                 foreach (var square in path.Squares)
@@ -281,31 +362,14 @@ namespace MazeOut.Core
             }
 
             /// <summary>True when an arrow the path waits for is itself waiting for the path.</summary>
-            public bool MakesCircle(Path path)
-            {
-                var seen = new HashSet<int>(path.Blockers);
-                var open = new Stack<int>(path.Blockers);
-                while (open.Count > 0)
-                {
-                    int id = open.Pop();
-                    if (path.Blocks.Contains(id)) return true;
-                    foreach (int blocker in _blockers[id])
-                        if (seen.Add(blocker)) open.Push(blocker);
-                }
-                return false;
-            }
+            public bool MakesCircle(Path path) => WaitsForAny(path, path.Blocks);
 
             public void Place(Path path)
             {
-                int id = _blockers.Count;
-                _blockers.Add(path.Blockers);
-                foreach (int blocked in path.Blocks) _blockers[blocked].Add(id);
-                foreach (var cell in path.Cells)
-                {
-                    _cells[cell.X, cell.Y] = id;
-                    FreeCells.Remove(cell);
-                }
-                foreach (var square in path.Squares) _squares[square.X, square.Y] = id;
+                int id = _paths.Count;
+                _paths.Add(path);
+                Mark(path, id);
+                foreach (var cell in path.Cells) FreeCells.Remove(cell);
 
                 Cell from = path.Head;
                 for (var cell = from.Step(path.Heading); Inside(cell); from = cell, cell = cell.Step(path.Heading))
@@ -315,6 +379,100 @@ namespace MazeOut.Core
                     var square = Cell.SquareBetween(from, cell);
                     (_exitsOverSquare[square.X, square.Y] ??= new List<int>()).Add(id);
                 }
+            }
+
+            public void FindGrowths(Cell hole, bool diagonals, List<Growth> found)
+            {
+                found.Clear();
+                for (var direction = Direction.Up; direction <= Direction.DownRight; direction++)
+                {
+                    if (direction.IsDiagonal() && !diagonals) break;
+                    var next = hole.Step(direction);
+                    if (!Inside(next) || _cells[next.X, next.Y] == Board.None) continue;
+                    if (direction.IsDiagonal())
+                    {
+                        var square = Cell.SquareBetween(hole, next);
+                        if (_squares[square.X, square.Y] != Board.None) continue;
+                    }
+                    var path = _paths[_cells[next.X, next.Y]];
+                    int index = path.Cells.IndexOf(next);
+                    var atTail = new Growth(path, hole, direction, index, false);
+                    var atHead = new Growth(path, hole, Opposite(direction), index, true);
+                    if (atTail.IsPossible) found.Add(atTail);
+                    if (atHead.IsPossible) found.Add(atHead);
+                }
+            }
+
+            /// <summary>Grows the arrow, unless that would make arrows wait for each other in a circle.</summary>
+            public void TryGrow(Growth growth)
+            {
+                var old = growth.Path;
+                var grown = growth.Apply();
+                int id = _cells[old.Head.X, old.Head.Y];
+                Mark(old, Board.None);
+                Mark(grown, id);
+                _paths[id] = grown;
+
+                // Nothing else changed, so a new circle has to pass through this arrow.
+                _self.Clear();
+                _self.Add(id);
+                if (WaitsForAny(grown, _self))
+                {
+                    Mark(grown, Board.None);
+                    Mark(old, id);
+                    _paths[id] = old;
+                    return;
+                }
+
+                FreeCells.Remove(growth.Hole);
+                foreach (var cell in old.Cells)
+                    if (_cells[cell.X, cell.Y] == Board.None) FreeCells.Add(cell);
+            }
+
+            void Mark(Path path, int id)
+            {
+                foreach (var cell in path.Cells) _cells[cell.X, cell.Y] = id;
+                foreach (var square in path.Squares) _squares[square.X, square.Y] = id;
+            }
+
+            // Follows who waits for whom, directly or through other arrows.
+            bool WaitsForAny(Path path, HashSet<int> targets)
+            {
+                _seen.Clear();
+                _open.Clear();
+                AddBlockers(path, _seen, _open);
+                while (_open.Count > 0)
+                {
+                    int id = _open.Pop();
+                    if (targets.Contains(id)) return true;
+                    AddBlockers(_paths[id], _seen, _open);
+                }
+                return false;
+            }
+
+            void AddBlockers(Path path, HashSet<int> found, Stack<int> added = null)
+            {
+                void Add(int id)
+                {
+                    if (id != Board.None && found.Add(id)) added?.Push(id);
+                }
+
+                var heading = path.Heading;
+                bool diagonal = heading.IsDiagonal();
+                Cell from = path.Head;
+                for (var cell = from.Step(heading); Inside(cell); from = cell, cell = cell.Step(heading))
+                {
+                    Add(_cells[cell.X, cell.Y]);
+                    if (!diagonal) continue;
+                    var square = Cell.SquareBetween(from, cell);
+                    Add(_squares[square.X, square.Y]);
+                }
+            }
+
+            static Direction Opposite(Direction direction)
+            {
+                for (var other = Direction.Up; ; other++)
+                    if (other.StepX() == -direction.StepX() && other.StepY() == -direction.StepY()) return other;
             }
 
             bool Inside(Cell cell) => cell.X >= 0 && cell.Y >= 0 && cell.X < _width && cell.Y < _height;

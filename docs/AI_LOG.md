@@ -11,3 +11,4 @@
 | Mũi tên đi chéo | Claude Code | Thêm 4 hướng chéo, luật chặn khi hai đường chéo cắt nhau, bàn thử mới, kèm test | Không |
 | Công cụ sinh màn | Claude Code | Chuyển màn sang JSON, viết bộ giải, đo độ khó bằng mô phỏng, cửa sổ sinh màn, 5 màn nháp, kèm test | Không |
 | Bàn lớn hơn | Claude Code | Nới bàn tới 30×40, sửa cách sinh để bàn lớn vẫn giải được, 5 màn nháp to dần, kèm test | Không |
+| Lấp kín bàn | Claude Code | Thêm bước lấp mọi ô trống mà vẫn giải được, chỉnh lại công thức độ khó, sinh lại 5 màn | Phát hiện bàn sinh ra còn ô trống, khác game gốc, và yêu cầu sửa |

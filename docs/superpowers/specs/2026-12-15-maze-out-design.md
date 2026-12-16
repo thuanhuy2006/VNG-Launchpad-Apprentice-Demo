@@ -87,21 +87,25 @@ Menu `MazeOut > Level Generator` trong Editor. Chỉnh thông số, bấm Genera
 
 Mỗi mũi tên là một nút trong đồ thị "ai chờ ai": A chờ B khi B nằm trên đường ra của A. Bàn giải được khi và chỉ khi đồ thị **không có vòng**, nên công cụ chỉ đặt mũi tên nào không tạo ra vòng.
 
-Khi còn chỗ, mũi tên mới phải có đường ra trống. Khi bàn đã chật, nó được phép bị chặn sẵn, miễn không tạo vòng. Thiếu bước sau thì bàn lớn (từ khoảng 20×28) bị bịt kín và không sinh được.
+Sinh bàn có hai bước:
+
+1. **Đặt mũi tên** cho tới khi đủ số lượng, phủ khoảng 70% bàn. Khi còn chỗ, mũi tên mới phải có đường ra trống. Khi bàn đã chật, nó được phép bị chặn sẵn, miễn không tạo vòng.
+2. **Lấp kín mọi ô.** Chọn một ô trống, cho một mũi tên cạnh đó vươn đầu hoặc đuôi vào. Nếu không có đầu hay đuôi nào ở gần, một mũi tên nhả bớt một đầu để lấy ô đó; ô trống nhờ vậy di chuyển tới chỗ khác lấp được. Bước nào tạo vòng thì huỷ. Các lựa chọn được bốc theo xác suất, ưu tiên mũi tên ngắn, nhả ít ô, và hợp với Difficulty, Complexity, Diagonals. Lấp càng lâu chưa xong thì ưu tiên càng nhạt dần để khỏi kẹt.
+
+Nếu chưa kín sau 40 lượt mỗi ô thì làm lại từ đầu, tối đa 25 lần. Bàn trả về luôn kín 100% và giải được.
 
 Mỗi bước tạo tối đa 60 vị trí ngẫu nhiên rồi bốc một vị trí theo xác suất:
 
-`P(i) = exp(β · bᵢ) / Σ exp(β · bⱼ)`
+`P(i) ∝ exp(β · bᵢ + γ · lᵢ)`
 
-với `bᵢ` là số mũi tên đã có trên bàn mà vị trí `i` sẽ chặn. β càng lớn, mũi tên càng hay chặn nhau. Bàn đông có thể thiếu chỗ cho mũi tên cuối; khi đó làm lại từ đầu, tối đa 8 lần.
+với `bᵢ` là số mũi tên đã có trên bàn mà vị trí `i` sẽ chặn, và `lᵢ` là độ dài đường ra chia cho cạnh dài của bàn. Vì bàn sẽ kín, đường ra càng dài thì càng nhiều mũi tên chắn phía trước.
 
 | Thông số | Tác dụng | Trong công thức |
 |---|---|---|
-| Arrows | Đúng số mũi tên này | n |
-| Difficulty (0–100) | Mũi tên chặn nhau nhiều hay ít | β = 8·d, với d = Difficulty/100 |
+| Arrows | Đúng số mũi tên này | n, trong khoảng số ô/10 đến số ô/3. Ít hơn thì mũi tên quá dài, không lấp kín nổi |
+| Difficulty (0–100) | Mũi tên chặn nhau nhiều hay ít | d = Difficulty/100; β = 8·d; γ = 8·(2d − 1). Khi lấp kín, đầu mũi tên đổi hướng theo exp((1,9d − 1,5) · số ô đường ra dài thêm) |
 | Complexity (0–100) | Thân thẳng hay ngoằn ngoèo | Xác suất rẽ mỗi bước = 0,1 + 0,5·c |
-| Diagonals (0–100) | Tỉ lệ bước đi chéo, 0 là tắt | Xác suất chọn hướng chéo |
-| Fill (10–100) | Bàn dày hay thưa | Độ dài trung bình = số ô cần lấp còn lại / số mũi tên còn lại; từng độ dài theo phân phối hình học, tối đa bằng số lớn hơn giữa 20 và rộng + cao |
+| Diagonals (0–100) | Tỉ lệ bước đi chéo, 0 là tắt | Xác suất chọn hướng chéo. Tỉ lệ thật thấp hơn, vì bàn kín cần cả bước thẳng |
 | Width, Height, Time | Kích thước bàn (tối đa 30×40), giây | |
 | Mechanics | Chưa có cơ chế nào | Lấy từ `Mechanics.Known` |
 | Seed, Boards to try | Lặp lại kết quả, đổi thời gian lấy chất lượng | Thử các seed liên tiếp |
@@ -112,14 +116,14 @@ Người chơi mô phỏng có 3 tim. Mỗi lần chạm, với xác suất ε =
 
 Mục tiêu suy ra từ Difficulty và số mũi tên, để hai mục tiêu không mâu thuẫn nhau:
 
-- Số lượt: `1 + n · (0,1 + 0,17·d) · (1 + 10/(n + 10))`
-- Win rate: xác suất sai không quá 2 lần khi số lần sai theo phân phối Poisson với `λ = ε · n · (s + (0,75 − s)·d)` và `s = 0,5·n/(n + 15)`, tức `e^(−λ) · (1 + λ + λ²/2)`
+- Số lượt: `1 + n · (0,05 + 0,27·d²) · (1 + 10/(n + 10))`
+- Win rate: xác suất sai không quá 2 lần khi số lần sai theo phân phối Poisson với `λ = ε · n · (s + (0,75 − s)·d)` và `s = 0,4·n/(n + 15)`, tức `e^(−λ) · (1 + λ + λ²/2)`
 
 Các hệ số lấy từ số đo trên bàn 5×6 đến 30×40. Từ khoảng 80 mũi tên, Win rate luôn gần 0 nên chỉ còn số lượt phân biệt được bàn dễ và khó.
 
 Công cụ chọn bàn có sai số nhỏ nhất:
 
-`|win − win mục tiêu| + 0,05 · |lượt − lượt mục tiêu| + 0,5 · (phần lấp đầy còn thiếu)`
+`|win − win mục tiêu| + 0,05 · |lượt − lượt mục tiêu|`
 
 Phải có cả win và lượt. Thử nghiệm cho thấy nếu chỉ nhắm tỉ lệ thắng, công cụ chọn bàn rất nhiều mũi tên nhưng hầu hết mở sẵn: dài chứ không phải suy nghĩ.
 
@@ -129,13 +133,13 @@ Win rate là thước đo để so các màn với nhau, **không phải** dự 
 
 Bản nháp do công cụ sinh, mỗi màn thử 400 bàn; người dùng chọn bàn cuối cùng. Win đo bằng 1.000 ván.
 
-| Màn | Lưới | Mũi tên | Difficulty | Complexity | Diagonals | Fill | Lượt | Mở sẵn | Win |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | 5×6 | 5 | 0 | 20 | 0 | 70 | 2 | 4 | 100% |
-| 2 | 7×9 | 10 | 15 | 35 | 15 | 70 | 3 | 8 | 97% |
-| 3 | 9×12 | 16 | 25 | 45 | 25 | 70 | 4 | 12 | 82% |
-| 4 | 11×15 | 24 | 25 | 50 | 30 | 70 | 5 | 15 | 54% |
-| 5 | 14×19 | 40 | 50 | 60 | 30 | 75 | 10 | 25 | 7% |
+| Màn | Lưới | Mũi tên | Difficulty | Complexity | Diagonals | Lượt | Mở sẵn | Win |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 5×6 | 5 | 35 | 20 | 0 | 2 | 4 | 99% |
+| 2 | 7×9 | 10 | 40 | 35 | 15 | 2 | 6 | 93% |
+| 3 | 9×12 | 16 | 50 | 45 | 25 | 4 | 9 | 73% |
+| 4 | 11×15 | 24 | 55 | 50 | 30 | 5 | 14 | 44% |
+| 5 | 14×19 | 40 | 70 | 60 | 30 | 10 | 17 | 2% |
 
 Camera tự thu nhỏ để thấy cả bàn và chừa chỗ cho nút chơi lại. Trên điện thoại rộng 360px, một ô của màn 5 còn khoảng 22px; bàn 20×28 còn 16px, 30×40 còn 11px, khó chạm nếu không có zoom.
 
