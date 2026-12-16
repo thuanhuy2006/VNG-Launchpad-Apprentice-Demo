@@ -1,18 +1,15 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MazeOut.Game
 {
-    /// <summary>Minimal screen for trying out arrows: how many are left, and a restart button.</summary>
+    /// <summary>Minimal screen for trying out arrows: a restart button and a message once the board is clear.</summary>
     public sealed class GameScreen : MonoBehaviour
     {
         [SerializeField] GameController game;
-        [SerializeField] TMP_Text arrowsLeft;
         [SerializeField] GameObject clearedMessage;
         [SerializeField] Button restartButton;
 
-        public string ArrowsLeftText => arrowsLeft.text;
         public bool IsClearedShown => clearedMessage.activeSelf;
         public Button RestartButton => restartButton;
 
@@ -29,10 +26,6 @@ namespace MazeOut.Game
             restartButton.onClick.RemoveListener(game.Restart);
         }
 
-        void Refresh()
-        {
-            arrowsLeft.text = $"Arrows left: {game.Board.Remaining}";
-            clearedMessage.SetActive(game.Board.Remaining == 0);
-        }
+        void Refresh() => clearedMessage.SetActive(game.Board.Remaining == 0);
     }
 }
