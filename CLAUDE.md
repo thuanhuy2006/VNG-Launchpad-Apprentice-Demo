@@ -43,9 +43,10 @@ Assets/_Project/
   Scripts/Core/    MazeOut.Core   – luật chơi thuần C#, noEngineReferences
   Scripts/Game/    MazeOut.Game   – view, input, UI, âm thanh
   Tests/EditMode/  MazeOut.Tests
+  Tests/Shared/    MazeOut.TestSupport – bàn nhỏ dùng chung cho test, viết gọn "4x3: 0 0 UR, 3 0 UU"
   Tests/PlayMode/  MazeOut.PlayTests – chạy bằng `unity command test run --mode playmode --async-tests true`
   Scripts/Editor/  MazeOut.Editor – công cụ sinh màn và kiểm tra màn
-  Resources/Levels/  mỗi màn một file level_NN.txt
+  Resources/Levels/  mỗi màn một file level_NN.json
   Scenes/Main.unity
   Prefabs/Arrow.prefab   màu, độ dày, đầu mũi tên, tốc độ, hiệu ứng đúng/sai chỉnh tại đây
   Prefabs/SuccessBurst, BlockedBurst.prefab   tia và vòng sáng khi chọn đúng, chọn sai
@@ -60,12 +61,23 @@ docs/              spec, kế hoạch, AI_LOG.md
 
 ## Định dạng màn chơi
 
+Mỗi màn là một file JSON `Resources/Levels/level_NN.json`. Thêm file là thêm màn, không sửa code.
+
+```json
+{
+    "width": 5, "height": 6,
+    "timeSeconds": 180,
+    "mechanics": [],
+    "arrows": [ { "x": 0, "y": 0, "moves": "RRU" } ],
+    "recipe": { "arrows": 5, "difficulty": 0, "complexity": 20, "seed": 2 }
+}
 ```
-size 5 6            # rộng, cao; gốc (0,0) ở góc dưới trái
-time 90             # giây
-arrow 0 0 RRU       # ô đuôi, rồi các bước tới đầu; bước cuối là hướng bay
-                    # U D L R = lên xuống trái phải; chéo: Q ↖  E ↗  Z ↙  C ↘
-```
+
+- `x`, `y`: ô đuôi; gốc (0,0) ở góc dưới trái. `moves`: các bước từ đuôi tới đầu, bước cuối là hướng bay. `U D L R` = lên xuống trái phải; chéo: `Q` ↖ `E` ↗ `Z` ↙ `C` ↘.
+- `mechanics`: tên cơ chế thêm, hiện chưa có cơ chế nào. Tên không nằm trong `Mechanics.Known` sẽ bị báo lỗi.
+- `recipe`: thông số đã sinh ra màn, để mở lại trong công cụ. Game không đọc phần này, màn làm tay không cần có.
+
+Sinh màn: menu `MazeOut > Level Generator`. Cửa sổ này cũng kiểm tra mọi file màn (giải được, số chạm tối thiểu, tỉ lệ thắng).
 
 Mọi file màn phải qua `LevelAssetsTests`: không chồng ô, không cắt chéo nhau, không tự chặn mình, giải được hết. Không sửa tay file màn mà không chạy lại test này.
 

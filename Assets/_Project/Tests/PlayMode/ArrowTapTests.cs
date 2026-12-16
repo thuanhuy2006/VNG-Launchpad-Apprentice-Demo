@@ -1,6 +1,7 @@
 using System.Collections;
 using MazeOut.Core;
 using MazeOut.Game;
+using MazeOut.Tests;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -11,7 +12,7 @@ namespace MazeOut.PlayTests
     public class ArrowTapTests
     {
         // Arrow 0 points right and is blocked by arrow 1, one empty cell away.
-        const string Blocked = "size 4 3\ntime 10\narrow 0 0 UR\narrow 3 0 UU\n";
+        const string Blocked = "4x3: 0 0 UR, 3 0 UU";
         static readonly Vector2 OnArrow0 = new(0, 0.5f);
         static readonly Vector2 OnArrow1 = new(3, 1);
 
@@ -22,7 +23,7 @@ namespace MazeOut.PlayTests
         {
             yield return SceneManager.LoadSceneAsync("Main");
             _game = Object.FindAnyObjectByType<GameController>();
-            _game.Load(Blocked);
+            _game.Load(TestLevels.Parse(Blocked));
             yield return null;
         }
 

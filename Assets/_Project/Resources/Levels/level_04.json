@@ -1,0 +1,95 @@
+{
+    "width": 8,
+    "height": 10,
+    "timeSeconds": 180,
+    "mechanics": [],
+    "arrows": [
+        {
+            "x": 4,
+            "y": 4,
+            "moves": "RRR"
+        },
+        {
+            "x": 7,
+            "y": 9,
+            "moves": "LL"
+        },
+        {
+            "x": 2,
+            "y": 7,
+            "moves": "LLUU"
+        },
+        {
+            "x": 4,
+            "y": 2,
+            "moves": "RR"
+        },
+        {
+            "x": 3,
+            "y": 9,
+            "moves": "D"
+        },
+        {
+            "x": 6,
+            "y": 8,
+            "moves": "RDLLLLQQ"
+        },
+        {
+            "x": 2,
+            "y": 1,
+            "moves": "R"
+        },
+        {
+            "x": 4,
+            "y": 1,
+            "moves": "DLL"
+        },
+        {
+            "x": 4,
+            "y": 6,
+            "moves": "ZZZDDDL"
+        },
+        {
+            "x": 6,
+            "y": 0,
+            "moves": "UR"
+        },
+        {
+            "x": 5,
+            "y": 3,
+            "moves": "RC"
+        },
+        {
+            "x": 4,
+            "y": 8,
+            "moves": "U"
+        },
+        {
+            "x": 3,
+            "y": 6,
+            "moves": "Z"
+        },
+        {
+            "x": 3,
+            "y": 4,
+            "moves": "EER"
+        },
+        {
+            "x": 5,
+            "y": 1,
+            "moves": "D"
+        }
+    ],
+    "recipe": {
+        "width": 8,
+        "height": 10,
+        "timeSeconds": 180,
+        "arrows": 15,
+        "difficulty": 55,
+        "complexity": 50,
+        "diagonals": 30,
+        "fill": 70,
+        "mechanics": [],
+        "seed": 90
+    }
+}

@@ -31,6 +31,7 @@ namespace MazeOut.Game
             foreach (var view in _arrows.Values)
                 if (view != null) Destroy(view.gameObject);
             _arrows.Clear();
+            foreach (var burst in GetComponentsInChildren<Burst>()) Destroy(burst.gameObject);
 
             _level = level;
             dots.Build(level.Width, level.Height);

@@ -9,3 +9,4 @@
 | Lưới chấm | Claude Code | Vẽ chấm mờ ở mỗi điểm lưới để canh hướng mũi tên, kèm test | Không |
 | Nút chơi lại | Claude Code | Bỏ dòng đếm mũi tên, vẽ biểu tượng xoay vòng thay chữ Restart | Không |
 | Mũi tên đi chéo | Claude Code | Thêm 4 hướng chéo, luật chặn khi hai đường chéo cắt nhau, bàn thử mới, kèm test | Không |
+| Công cụ sinh màn | Claude Code | Chuyển màn sang JSON, viết bộ giải, đo độ khó bằng mô phỏng, cửa sổ sinh màn, 5 màn nháp, kèm test | Không |

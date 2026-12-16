@@ -64,9 +64,9 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 Theo nhịp game mẫu: màn 1–4 nhiều mũi tên dần lên, màn 5 khó hẳn. Công cụ sinh ra các bàn ứng viên, người dùng xem và chọn bàn đưa vào game.
 
-**Cách lưu:** mỗi màn là một file text trong `Resources/Levels/`, đặt tên `level_NN.txt`. Game tự đọc mọi file theo thứ tự tên, nên thêm màn 6 chỉ là thêm `level_06.txt`. Lưới chọn màn, nút Next và màn hình hoàn thành đều lấy số màn từ đây.
+**Cách lưu:** mỗi màn là một file JSON trong `Resources/Levels/`, đặt tên `level_NN.json`, định dạng ghi trong `CLAUDE.md`. Game tự đọc mọi file theo thứ tự tên, nên thêm màn 6 chỉ là thêm `level_06.json`. Lưới chọn màn, nút Next và màn hình hoàn thành đều lấy số màn từ đây.
 
-**Công cụ kiểm tra màn (điểm cộng):** menu `MazeOut > Check Levels` trong Editor liệt kê từng màn với:
+**Công cụ kiểm tra màn (điểm cộng):** bảng "Level files" trong cửa sổ `MazeOut > Level Generator` liệt kê từng màn với:
 
 | Cột | Ý nghĩa |
 |---|---|
@@ -81,7 +81,7 @@ Test tự động cũng chạy bộ giải này trên mọi file màn.
 
 ## Công cụ sinh màn
 
-Menu `MazeOut > Level Generator` trong Editor. Chọn một công thức, chỉnh thông số, bấm Generate, xem trước các bàn tốt nhất kèm số đo, bấm Save để ghi ra `level_NN.txt`.
+Menu `MazeOut > Level Generator` trong Editor. Chỉnh thông số, bấm Generate, xem 3 bàn khớp nhất kèm số đo, bấm Play để chơi thử hoặc Save để ghi `level_NN.json`. File màn giữ luôn thông số và seed, nên bấm Edit recipe là chỉnh tiếp được.
 
 ### Cách sinh, luôn giải được
 
@@ -91,58 +91,58 @@ Mỗi bước tạo tối đa 60 vị trí ngẫu nhiên rồi bốc một vị 
 
 `P(i) = exp(β · bᵢ) / Σ exp(β · bⱼ)`
 
-với `bᵢ` là số mũi tên đã có trên bàn mà vị trí `i` sẽ chặn. β càng lớn, mũi tên càng hay chặn nhau.
+với `bᵢ` là số mũi tên đã có trên bàn mà vị trí `i` sẽ chặn. β càng lớn, mũi tên càng hay chặn nhau. Bàn đông có thể thiếu chỗ cho mũi tên cuối; khi đó làm lại từ đầu, tối đa 8 lần.
 
-| Núm chỉnh | Tác dụng |
-|---|---|
-| Rộng, cao | Kích thước bàn |
-| Số mũi tên, nhỏ nhất và lớn nhất | Độ dài màn |
-| Độ dài trung bình và tối đa | Phân phối hình học: mũi tên ngắn gặp nhiều, dài gặp ít |
-| Xác suất rẽ (0–1) | Thẳng hay ngoằn ngoèo |
-| Xác suất đi chéo (0–1) | Bàn vuông vức hay nhiều đường chéo |
-| β, hệ số chặn | Mức phụ thuộc giữa các mũi tên |
-| Lấp đầy tối thiểu | Bàn dày hay thưa |
-| Số lượt mục tiêu | Chiều sâu chuỗi phụ thuộc (Layers) |
-| Tỉ lệ thắng mục tiêu | Độ khó mong muốn |
-| ε, xác suất đoán bừa | Trình độ người chơi mô phỏng, mặc định 0,25 |
-| Seed, số lần thử | Lặp lại kết quả, đổi thời gian lấy chất lượng |
+| Thông số | Tác dụng | Trong công thức |
+|---|---|---|
+| Arrows | Đúng số mũi tên này | n |
+| Difficulty (0–100) | Mũi tên chặn nhau nhiều hay ít | β = 8·d, với d = Difficulty/100 |
+| Complexity (0–100) | Thân thẳng hay ngoằn ngoèo | Xác suất rẽ mỗi bước = 0,1 + 0,5·c |
+| Diagonals (0–100) | Tỉ lệ bước đi chéo, 0 là tắt | Xác suất chọn hướng chéo |
+| Fill (10–100) | Bàn dày hay thưa | Độ dài trung bình = số ô cần lấp còn lại / số mũi tên còn lại; từng độ dài theo phân phối hình học, tối đa 20 ô |
+| Width, Height, Time | Kích thước bàn, giây | |
+| Mechanics | Chưa có cơ chế nào | Lấy từ `Mechanics.Known` |
+| Seed, Boards to try | Lặp lại kết quả, đổi thời gian lấy chất lượng | Thử các seed liên tiếp |
 
 ### Đo độ khó bằng xác suất
 
-Người chơi mô phỏng có 3 tim. Mỗi lần chạm, với xác suất ε họ chọn bừa một mũi tên bất kỳ, còn lại chọn đúng một mũi tên thoát được. Chọn trúng mũi tên bị chặn thì mất tim. Chơi thử 300 ván, tỉ lệ ván thắng là **Win rate**: càng thấp càng khó.
+Người chơi mô phỏng có 3 tim. Mỗi lần chạm, với xác suất ε = 0,25 họ chọn bừa một mũi tên bất kỳ, còn lại chọn đúng một mũi tên thoát được. Chọn trúng mũi tên bị chặn thì mất tim. Chơi thử 300 ván, tỉ lệ ván thắng là **Win rate**: càng thấp càng khó.
 
-Công cụ bỏ các bàn thiếu mũi tên, quá thưa hoặc lệch số lượt mục tiêu quá 1, rồi chọn bàn có sai số nhỏ nhất:
+Mục tiêu suy ra từ Difficulty và số mũi tên, để hai mục tiêu không mâu thuẫn nhau:
 
-`|win − win mục tiêu| + 0,05 · |lượt − lượt mục tiêu|`
+- Số lượt: `1 + n · (0,15 + 0,25·d)`
+- Win rate: xác suất sai không quá 2 lần khi số lần sai theo phân phối Poisson với `λ = ε · n · (0,15 + 0,6·d)`, tức `e^(−λ) · (1 + λ + λ²/2)`
 
-Phải có cả hai vế. Thử nghiệm cho thấy nếu chỉ nhắm tỉ lệ thắng, công cụ chọn bàn rất nhiều mũi tên nhưng hầu hết mở sẵn: dài chứ không phải suy nghĩ.
+Công cụ chọn bàn có sai số nhỏ nhất:
 
-Win rate là thước đo để so các màn với nhau, **không phải** dự đoán tỉ lệ thắng của người thật. Nó chưa tính đồng hồ và việc mắt người bị rối. Sau khi người thật chơi thử thì chỉnh lại ε và mục tiêu.
+`|win − win mục tiêu| + 0,05 · |lượt − lượt mục tiêu| + 0,5 · (phần lấp đầy còn thiếu)`
 
-### Công thức khởi đầu
+Phải có cả win và lượt. Thử nghiệm cho thấy nếu chỉ nhắm tỉ lệ thắng, công cụ chọn bàn rất nhiều mũi tên nhưng hầu hết mở sẵn: dài chứ không phải suy nghĩ.
 
-Số đo lấy từ bản thử nghiệm, mỗi công thức thử 1.000 bàn. Cột Win là kết quả đo lại bằng 5.000 ván.
+Win rate là thước đo để so các màn với nhau, **không phải** dự đoán tỉ lệ thắng của người thật. Nó chưa tính đồng hồ và việc mắt người bị rối. Sau khi người thật chơi thử thì chỉnh lại.
 
-| Màn | Lưới | Số mũi tên | Dài TB | Rẽ | β | Lấp đầy | Lượt | Win mục tiêu | Bàn chọn được: mũi tên / lượt / Win |
+### Năm màn đầu tiên
+
+Bản nháp do công cụ sinh, mỗi màn thử 400 bàn; người dùng chọn bàn cuối cùng. Win đo bằng 1.000 ván.
+
+| Màn | Lưới | Mũi tên | Difficulty | Complexity | Diagonals | Fill | Lượt | Mở sẵn | Win |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 5×6 | 4–6 | 5 | 0,30 | 0 | 0,75 | 2 | 0,97 | 6 / 2 / 0,97 |
-| 2 | 6×7 | 6–9 | 5 | 0,35 | 1 | 0,75 | 3 | 0,92 | 9 / 3 / 0,93 |
-| 3 | 7×9 | 9–13 | 5,5 | 0,40 | 2 | 0,75 | 4 | 0,85 | 9 / 4 / 0,87 |
-| 4 | 9×10 | 13–17 | 6 | 0,40 | 3 | 0,75 | 5 | 0,75 | 13 / 5 / 0,76 |
-| 5 | 12×14 | 20–27 | 7 | 0,45 | 6 | 0,75 | 9 | 0,45 | 20 / 8 / 0,42 |
-
-Độ dài tối đa là 20 ô. Giờ mỗi màn 180 giây như game mẫu. Công thức màn 3 cần nâng số mũi tên nhỏ nhất lên 10 để luôn nhiều hơn màn 2.
+| 1 | 5×6 | 5 | 0 | 20 | 0 | 70 | 2 | 4 | 100% |
+| 2 | 6×7 | 8 | 15 | 35 | 15 | 70 | 3 | 6 | 98% |
+| 3 | 7×9 | 11 | 35 | 45 | 25 | 70 | 4 | 8 | 89% |
+| 4 | 8×10 | 15 | 55 | 50 | 30 | 70 | 5 | 10 | 74% |
+| 5 | 10×13 | 22 | 85 | 65 | 30 | 75 | 9 | 12 | 27% |
 
 ### Khi có cơ chế mới
 
-Mỗi cơ chế phải khai báo đủ 4 phần: dòng dữ liệu trong file màn, luật trong `Board`, cách bộ giải xử lý, và núm xác suất trong công cụ sinh. Cơ chế nào làm bàn **bớt** trống sau một nước đi sẽ phá vỡ tính "không có ngõ cụt", khi đó bộ giải phải đổi sang tìm kiếm.
+Mỗi cơ chế phải khai báo đủ 4 phần: tên trong `Mechanics.Known` cùng dữ liệu JSON của nó, luật trong `Board`, cách bộ giải xử lý, và núm xác suất trong công cụ sinh. Cơ chế nào làm bàn **bớt** trống sau một nước đi sẽ phá vỡ tính "không có ngõ cụt", khi đó bộ giải phải đổi sang tìm kiếm.
 
 ### Mũi tên đi chéo
 
 - **Dữ liệu:** thêm 4 bước `Q` ↖, `E` ↗, `Z` ↙, `C` ↘, trộn được với `U D L R` trong cùng một mũi tên.
 - **Luật:** hai đoạn chéo có thể cắt nhau giữa 4 điểm mà không chung điểm nào, nên `Board` ghi thêm ô vuông nào đang có đoạn chéo. File màn không được để hai thân cắt nhau.
 - **Bộ giải:** gỡ mũi tên vẫn chỉ làm bàn trống thêm, nên vẫn không có ngõ cụt và vẫn gỡ tham lam được.
-- **Công cụ sinh:** núm "Xác suất đi chéo" ở bảng trên. Các công thức khởi đầu đo khi chưa có đường chéo, phải đo lại.
+- **Công cụ sinh:** thông số Diagonals ở bảng trên.
 
 ## Hình ảnh và âm thanh
 

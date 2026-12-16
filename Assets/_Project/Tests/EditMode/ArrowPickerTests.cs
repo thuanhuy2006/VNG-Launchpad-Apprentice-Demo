@@ -11,14 +11,14 @@ namespace MazeOut.Tests
         [TestCase(-0.7f, 0f, -1, TestName = "Pick_IgnoresFarTap")]
         public void Pick(float x, float y, int expected)
         {
-            var board = new Board(LevelParser.Parse(TestLevels.Adjacent));
+            var board = new Board(TestLevels.Parse(TestLevels.Adjacent));
             Assert.AreEqual(expected, ArrowPicker.Pick(board, x, y));
         }
 
         [Test]
         public void Pick_IgnoresRemovedArrow()
         {
-            var board = new Board(LevelParser.Parse(TestLevels.Adjacent));
+            var board = new Board(TestLevels.Parse(TestLevels.Adjacent));
             board.Remove(1);
             Assert.AreEqual(-1, ArrowPicker.Pick(board, 2f, 0f));
         }
@@ -28,7 +28,7 @@ namespace MazeOut.Tests
         [TestCase(2f, 0f, -1)]
         public void Pick_MeasuresToTheDiagonalLine(float x, float y, int expected)
         {
-            var board = new Board(LevelParser.Parse("size 3 3\ntime 10\narrow 0 0 EE"));
+            var board = new Board(TestLevels.Parse("3x3: 0 0 EE"));
             Assert.AreEqual(expected, ArrowPicker.Pick(board, x, y));
         }
     }

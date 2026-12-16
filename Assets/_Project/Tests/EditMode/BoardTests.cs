@@ -8,7 +8,7 @@ namespace MazeOut.Tests
         [Test]
         public void BlockedArrow_StopsBeforeTheBlocker()
         {
-            var board = new Board(LevelParser.Parse(TestLevels.Blocked));
+            var board = new Board(TestLevels.Parse(TestLevels.Blocked));
 
             Assert.IsFalse(board.CanExit(0));
             Assert.AreEqual(1, board.ClearDistance(0));
@@ -18,7 +18,7 @@ namespace MazeOut.Tests
         [Test]
         public void BlockedArrow_CanExit_AfterBlockerIsRemoved()
         {
-            var board = new Board(LevelParser.Parse(TestLevels.Blocked));
+            var board = new Board(TestLevels.Parse(TestLevels.Blocked));
 
             board.Remove(1);
 
@@ -31,7 +31,7 @@ namespace MazeOut.Tests
         [Test]
         public void BlockerOf_NamesTheArrowInTheWay()
         {
-            var board = new Board(LevelParser.Parse(TestLevels.Blocked));
+            var board = new Board(TestLevels.Parse(TestLevels.Blocked));
 
             Assert.AreEqual(1, board.BlockerOf(0));
             Assert.AreEqual(Board.None, board.BlockerOf(1));
@@ -45,7 +45,7 @@ namespace MazeOut.Tests
         [TestCase(TestLevels.DiagonalCrossed, 0, 0.7071f, TestName = "Diagonal_BlockedByCrossingBody")]
         public void Blocked(string level, int clearCells, float distance)
         {
-            var board = new Board(LevelParser.Parse(level));
+            var board = new Board(TestLevels.Parse(level));
 
             Assert.IsFalse(board.CanExit(0));
             Assert.AreEqual(1, board.BlockerOf(0));
@@ -60,13 +60,13 @@ namespace MazeOut.Tests
         [Test]
         public void DiagonalArrow_SlipsBetweenNeighbours()
         {
-            Assert.IsTrue(new Board(LevelParser.Parse(TestLevels.DiagonalGap)).CanExit(0));
+            Assert.IsTrue(new Board(TestLevels.Parse(TestLevels.DiagonalGap)).CanExit(0));
         }
 
         [Test]
         public void HeadToHeadArrows_BlockEachOther()
         {
-            CollectionAssert.IsEmpty(new Board(LevelParser.Parse(TestLevels.Deadlock)).ExitableArrows());
+            CollectionAssert.IsEmpty(new Board(TestLevels.Parse(TestLevels.Deadlock)).ExitableArrows());
         }
     }
 }

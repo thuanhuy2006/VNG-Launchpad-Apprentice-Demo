@@ -1,0 +1,7 @@
+{
+    "name": "MazeOut.Editor",
+    "rootNamespace": "MazeOut.Editor",
+    "references": [ "MazeOut.Core", "MazeOut.Game" ],
+    "includePlatforms": [ "Editor" ],
+    "autoReferenced": true
+}

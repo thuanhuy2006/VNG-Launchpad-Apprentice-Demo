@@ -1084,31 +1084,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MazeOut.Game::MazeOut.Game.GameController
   boardView: {fileID: 1875256056}
-  testBoard: 'size 7 9
-
-    time 180
-
-    arrow 6 2 UUUUUU
-
-    arrow 5 3 QQQ
-
-    arrow 1 7 Q
-
-    arrow 4 1 RR
-
-    arrow 3 6 CC
-
-    arrow 2 4 LQ
-
-    arrow 0 2 ECCE
-
-    arrow 5 2 QQQQQ
-
-    arrow 5 8 LLLL
-
-    arrow 4 0 LLQL
-
-'
+  levelNumber: 1
 --- !u!4 &636261156
 Transform:
   m_ObjectHideFlags: 0

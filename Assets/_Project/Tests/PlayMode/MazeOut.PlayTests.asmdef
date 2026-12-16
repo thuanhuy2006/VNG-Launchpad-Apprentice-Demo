@@ -4,6 +4,7 @@
     "references": [
         "MazeOut.Core",
         "MazeOut.Game",
+        "MazeOut.TestSupport",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",

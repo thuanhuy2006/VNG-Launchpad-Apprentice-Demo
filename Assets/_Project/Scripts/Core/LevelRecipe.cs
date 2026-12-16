@@ -1,0 +1,70 @@
+using System;
+
+namespace MazeOut.Core
+{
+    /// <summary>The knobs of the level generator. The same recipe and seed always give the same board.</summary>
+    [Serializable]
+    public sealed class LevelRecipe
+    {
+        public int width = 7;
+        public int height = 9;
+        public int timeSeconds = 180;
+        public int arrows = 10;
+        /// <summary>0 to 100. How much arrows block each other.</summary>
+        public int difficulty = 30;
+        /// <summary>0 to 100. How twisted the arrows are.</summary>
+        public int complexity = 40;
+        /// <summary>0 to 100. Share of diagonal moves.</summary>
+        public int diagonals;
+        /// <summary>0 to 100. Share of cells covered by arrows.</summary>
+        public int fill = 75;
+        public string[] mechanics = Array.Empty<string>();
+        public int seed = 1;
+
+        public double TurnChance => 0.1 + 0.5 * complexity / 100.0;
+        /// <summary>The β of the softmax that picks where the next arrow goes.</summary>
+        public double BlockBias => 8.0 * difficulty / 100.0;
+        /// <summary>
+        /// Chance that the simulated player makes at most two mistakes. Mistakes are treated as a
+        /// Poisson variable whose mean grows with the number of arrows and the share that is blocked.
+        /// </summary>
+        public double TargetWinRate
+        {
+            get
+            {
+                double blockedShare = 0.15 + 0.6 * difficulty / 100.0;
+                double mistakes = DifficultyMeter.DefaultGuessChance * arrows * blockedShare;
+                return Math.Exp(-mistakes) * (1.0 + mistakes + mistakes * mistakes / 2.0);
+            }
+        }
+        /// <summary>Rounds needed when every free arrow leaves at once.</summary>
+        public int TargetLayers => 1 + (int)Math.Round(arrows * (0.15 + 0.25 * difficulty / 100.0));
+
+        public LevelRecipe Clone()
+        {
+            var copy = (LevelRecipe)MemberwiseClone();
+            copy.mechanics = (string[])mechanics.Clone();
+            return copy;
+        }
+
+        public void Validate()
+        {
+            Check(nameof(width), width, 3, 20);
+            Check(nameof(height), height, 3, 20);
+            Check(nameof(timeSeconds), timeSeconds, 1, 3600);
+            Check(nameof(difficulty), difficulty, 0, 100);
+            Check(nameof(complexity), complexity, 0, 100);
+            Check(nameof(diagonals), diagonals, 0, 100);
+            Check(nameof(fill), fill, 10, 100);
+            // The shortest arrow covers two cells.
+            Check(nameof(arrows), arrows, 1, width * height * fill / 200);
+            foreach (string mechanic in mechanics) LevelFactory.CheckMechanic(mechanic);
+        }
+
+        static void Check(string name, int value, int min, int max)
+        {
+            if (value < min || value > max)
+                throw new ArgumentException($"{name} is {value}, but must be between {min} and {max}");
+        }
+    }
+}
