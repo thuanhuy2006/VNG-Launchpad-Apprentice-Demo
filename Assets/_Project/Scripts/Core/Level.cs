@@ -25,15 +25,19 @@ namespace MazeOut.Core
         public int TimeSeconds { get; }
         /// <summary>An arrow's Id is its index in this list.</summary>
         public IReadOnlyList<Arrow> Arrows { get; }
+        /// <summary>The cells arrows can stand on.</summary>
+        public BoardShape Shape { get; }
 
-        public Level(int width, int height, int timeSeconds, IReadOnlyList<Arrow> arrows)
+        public Level(int width, int height, int timeSeconds, IReadOnlyList<Arrow> arrows, BoardShape shape)
         {
             Width = width;
             Height = height;
             TimeSeconds = timeSeconds;
             Arrows = arrows;
+            Shape = shape;
         }
 
+        /// <summary>Also true for gaps in the shape, which arrows fly across.</summary>
         public bool Contains(Cell cell) => cell.X >= 0 && cell.Y >= 0 && cell.X < Width && cell.Y < Height;
     }
 }

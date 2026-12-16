@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MazeOut.Core;
 using UnityEditor;
 using UnityEngine;
@@ -8,35 +9,62 @@ namespace MazeOut.Editor
     {
         static readonly Color Background = Color.white;
         static readonly Color Dot = new Color32(0xCB, 0xD5, 0xE8, 0xFF);
-        static readonly Color Line = new Color32(0x1F, 0x6F, 0xEB, 0xFF);
+        static readonly Color Generated = new Color32(0x1F, 0x6F, 0xEB, 0xFF);
+        /// <summary>Arrows the user drew by hand.</summary>
+        public static readonly Color Drawn = new Color32(0x16, 0x2B, 0x4D, 0xFF);
 
-        public static void Draw(Rect area, Level level)
+        /// <summary>Fits a board into an area of the window, with (0,0) at the bottom left.</summary>
+        public readonly struct Grid
+        {
+            public readonly float CellSize;
+            readonly Vector2 _origin;
+
+            public Grid(Rect area, int width, int height)
+            {
+                CellSize = Mathf.Min(area.width / (width + 0.6f), area.height / (height + 0.6f));
+                _origin = area.center + new Vector2(1 - width, height - 1) * (CellSize * 0.5f);
+            }
+
+            public Vector2 ToWindow(float x, float y) => new(_origin.x + x * CellSize, _origin.y - y * CellSize);
+            public Vector2 ToBoard(Vector2 point) => new((point.x - _origin.x) / CellSize, (_origin.y - point.y) / CellSize);
+
+            public Rect Square(int x, int y, float size)
+            {
+                var sides = Vector2.one * (CellSize * size);
+                return new Rect(ToWindow(x, y) - sides * 0.5f, sides);
+            }
+        }
+
+        /// <param name="drawnArrows">How many arrows, from the first one on, were drawn by hand.</param>
+        public static void Draw(Rect area, Level level, int drawnArrows)
         {
             EditorGUI.DrawRect(area, Background);
             if (Event.current.type != EventType.Repaint) return;
 
-            float cell = Mathf.Min(area.width / (level.Width + 0.6f), area.height / (level.Height + 0.6f));
-            var origin = area.center + new Vector2(1 - level.Width, level.Height - 1) * (cell * 0.5f);
-            Vector3 At(float x, float y) => new(origin.x + x * cell, origin.y - y * cell);
-
+            var grid = new Grid(area, level.Width, level.Height);
             Handles.color = Dot;
-            for (int x = 0; x < level.Width; x++)
-                for (int y = 0; y < level.Height; y++)
-                    Handles.DrawSolidDisc(At(x, y), Vector3.forward, cell * 0.06f);
-
-            Handles.color = Line;
+            foreach (var cell in level.Shape.Cells())
+                Handles.DrawSolidDisc(grid.ToWindow(cell.X, cell.Y), Vector3.forward, grid.CellSize * 0.06f);
             foreach (var arrow in level.Arrows)
-            {
-                var points = new Vector3[arrow.Cells.Count];
-                for (int i = 0; i < points.Length; i++) points[i] = At(arrow.Cells[i].X, arrow.Cells[i].Y);
-                DrawBody(points, Mathf.Max(1f, cell * 0.1f));
+                DrawArrow(grid, arrow.Cells, arrow.Id < drawnArrows ? Drawn : Generated);
+        }
 
-                var way = new Vector2(arrow.Heading.StepX(), arrow.Heading.StepY()).normalized;
-                var side = new Vector2(-way.y, way.x) * 0.3f;
-                var head = new Vector2(arrow.Head.X, arrow.Head.Y);
-                Vector3 Corner(Vector2 offset) => At(head.x + offset.x, head.y + offset.y);
-                Handles.DrawAAConvexPolygon(Corner(way * 0.3f), Corner(side - way * 0.25f), Corner(-side - way * 0.25f));
-            }
+        /// <summary>A single cell is drawn as a dot, because it has no direction yet.</summary>
+        public static void DrawArrow(Grid grid, IReadOnlyList<Cell> cells, Color color)
+        {
+            if (cells.Count == 0) return;
+            Handles.color = color;
+            var points = new Vector3[cells.Count];
+            for (int i = 0; i < points.Length; i++) points[i] = grid.ToWindow(cells[i].X, cells[i].Y);
+            DrawBody(points, Mathf.Max(1f, grid.CellSize * 0.1f));
+            if (cells.Count < 2) return;
+
+            var head = cells[cells.Count - 1];
+            var neck = cells[cells.Count - 2];
+            var way = new Vector2(head.X - neck.X, head.Y - neck.Y).normalized;
+            var side = new Vector2(-way.y, way.x) * 0.3f;
+            Vector3 Corner(Vector2 offset) => grid.ToWindow(head.X + offset.x, head.Y + offset.y);
+            Handles.DrawAAConvexPolygon(Corner(way * 0.3f), Corner(side - way * 0.25f), Corner(-side - way * 0.25f));
         }
 
         // Solid quads and discs: anti-aliased lines come out too faint at this size.

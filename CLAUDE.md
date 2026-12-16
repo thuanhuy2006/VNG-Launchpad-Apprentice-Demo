@@ -68,16 +68,18 @@ Mỗi màn là một file JSON `Resources/Levels/level_NN.json`. Thêm file là 
     "width": 5, "height": 6,
     "timeSeconds": 180,
     "mechanics": [],
+    "shape": [],
     "arrows": [ { "x": 0, "y": 0, "moves": "RRU" } ],
     "recipe": { "arrows": 5, "difficulty": 0, "complexity": 20, "seed": 2 }
 }
 ```
 
 - `x`, `y`: ô đuôi; gốc (0,0) ở góc dưới trái. `moves`: các bước từ đuôi tới đầu, bước cuối là hướng bay. `U D L R` = lên xuống trái phải; chéo: `Q` ↖ `E` ↗ `Z` ↙ `C` ↘.
+- `shape`: hình của bàn, mỗi dòng một chuỗi từ trên xuống, `#` là ô, `.` là khoảng trống, ví dụ `["##.", "###"]`. Rỗng hoặc không có là cả bàn. Mũi tên chỉ nằm trên `#` nhưng bay qua `.` được.
 - `mechanics`: tên cơ chế thêm, hiện chưa có cơ chế nào. Tên không nằm trong `Mechanics.Known` sẽ bị báo lỗi.
-- `recipe`: thông số đã sinh ra màn, để mở lại trong công cụ. Game không đọc phần này, màn làm tay không cần có.
+- `recipe`: thông số đã sinh ra màn (gồm cả mũi tên vẽ tay trong `drawn`), để mở lại trong công cụ. Game không đọc phần này, màn làm tay không cần có.
 
-Sinh màn: menu `MazeOut > Level Generator`. Cửa sổ này cũng kiểm tra mọi file màn (giải được, số chạm tối thiểu, tỉ lệ thắng).
+Sinh màn: menu `MazeOut > Level Generator`. Tô hình bàn và vẽ sẵn mũi tên cũng ở đây. Cửa sổ này cũng kiểm tra mọi file màn (giải được, số chạm tối thiểu, tỉ lệ thắng).
 
 Mọi file màn phải qua `LevelAssetsTests`: không chồng ô, không cắt chéo nhau, không tự chặn mình, giải được hết. Không sửa tay file màn mà không chạy lại test này.
 
