@@ -63,6 +63,10 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 Đồng hồ chạy ngay khi bàn hiện ra. Thắng màn N mở màn N+1; thắng màn cuối hiện màn hình hoàn thành.
 
+### Sang màn tiếp theo
+
+Gỡ hết bàn thì hiện nút mũi tên xanh lá dưới chữ "Cleared!" để sang màn kế. Ở màn cuối nút này ẩn, chỉ còn nút chơi lại. Bàn mở thử từ công cụ sinh màn không có màn kế nên cũng ẩn.
+
 ### Chuỗi (combo)
 
 Thêm theo yêu cầu người dùng, chỉ để tăng cảm giác, không đổi luật thắng thua.
