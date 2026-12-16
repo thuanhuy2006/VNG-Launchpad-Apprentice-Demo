@@ -12,4 +12,4 @@
 | Bàn lớn hơn | Claude Code | Nới bàn tới 30×40, sửa cách sinh để bàn lớn vẫn giải được, 5 màn nháp to dần, kèm test | Không |
 | Lấp kín bàn | Claude Code | Thêm bước lấp mọi ô trống mà vẫn giải được, chỉnh lại công thức độ khó, sinh lại 5 màn | Phát hiện bàn sinh ra còn ô trống, khác game gốc, và yêu cầu sửa |
 | Bàn có hình, vẽ tay | Claude Code | Thêm phần tô hình bàn, đọc hình từ ảnh, vẽ sẵn mũi tên; công cụ lấp phần còn lại và kiểm tra giải được, kèm test | Không |
-| Thang độ khó | Claude Code | Thêm bước tinh chỉnh bàn: Difficulty 100 thì mỗi lúc chỉ một mũi tên thoát được, kèm test | Chơi thử thấy mức 100 vẫn dễ, yêu cầu định nghĩa lại mức khó nhất |
+| Thang độ khó | Claude Code | Thêm bước tinh chỉnh bàn: Difficulty 100 thì mỗi lúc chỉ một mũi tên thoát được; sinh lại 5 màn, kèm test | Chơi thử thấy mức 100 vẫn dễ, yêu cầu định nghĩa lại mức khó nhất |
