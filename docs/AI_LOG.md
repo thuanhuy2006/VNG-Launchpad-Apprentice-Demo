@@ -12,4 +12,4 @@
 | Lấp kín bàn | Claude Code | Thêm bước lấp mọi ô trống mà vẫn giải được, chỉnh lại công thức độ khó, sinh lại 5 màn | Phát hiện bàn sinh ra còn ô trống, khác game gốc, và yêu cầu sửa |
 | Bàn có hình, vẽ tay | Claude Code | Thêm phần tô hình bàn, đọc hình từ ảnh, vẽ sẵn mũi tên; công cụ lấp phần còn lại và kiểm tra giải được, kèm test | Không |
 | Thang độ khó | Claude Code | Thêm bước tinh chỉnh bàn: Difficulty 100 thì mỗi lúc chỉ một mũi tên thoát được; sinh lại 5 màn, kèm test | Chơi thử thấy mức 100 vẫn dễ, yêu cầu định nghĩa lại mức khó nhất |
-| Chuỗi combo, âm thanh, pháo hoa | Claude Code | Đếm số mũi tên gỡ đúng liên tiếp dưới 2 giây, hiện số và thanh thời gian, hiệu ứng to dần; tự tổng hợp tiếng cao dần theo chuỗi và tiếng khi bị chặn; pháo hoa khi xong màn, kèm test | Không |
+| Chuỗi combo, âm thanh, pháo hoa | Claude Code | Đếm số mũi tên gỡ đúng liên tiếp dưới 2 giây, hiện số và thanh thời gian, hiệu ứng to dần; tự tổng hợp tiếng cao dần theo chuỗi và tiếng khi bị chặn; pháo hoa, nhạc thắng và chữ nhiều màu khi xong màn, kèm test | Không |

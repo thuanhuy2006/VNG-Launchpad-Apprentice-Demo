@@ -66,6 +66,24 @@ namespace MazeOut.PlayTests
             Assert.AreEqual(1f, Playing(_sfx.ReleaseClip).Single().pitch, 1e-4f);
         }
 
+        [UnityTest]
+        public IEnumerator ClearingTheBoard_PopsFireworks_AndPlaysTheTuneToTheEnd()
+        {
+            _game.Load(TestLevels.Parse("6x4: 0 0 UU, 5 0 UU"));
+            yield return null;
+            _game.TapCell(new Vector2(0, 1));
+            yield return new WaitForSeconds(1.2f);
+            Assert.IsEmpty(Playing(_sfx.WinClip), "played before the board is clear");
+            Assert.IsEmpty(Playing(_sfx.FireworkClip));
+
+            _game.TapCell(new Vector2(5, 1));
+            yield return Wait.Until(() => Playing(_sfx.FireworkClip).Length > 0, 3f, "silent fireworks");
+            yield return Wait.Until(() => Playing(_sfx.WinClip).Length == 1, 3f, "no tune");
+            // All rockets have burst by now, each on a voice of its own.
+            yield return new WaitForSeconds(_sfx.WinClip.length - 0.4f);
+            Assert.AreEqual(1, Playing(_sfx.WinClip).Length, "the fireworks cut off the tune");
+        }
+
         [Test]
         public void Pitch_RisesThenStaysAtTheTop()
         {

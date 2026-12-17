@@ -853,6 +853,7 @@ GameObject:
   - component: {fileID: 248834571}
   - component: {fileID: 248834570}
   - component: {fileID: 248834569}
+  - component: {fileID: 248834572}
   m_Layer: 5
   m_Name: Cleared
   m_TagString: Untagged
@@ -883,14 +884,14 @@ MonoBehaviour:
   m_text: Cleared!
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 211b4ec84205617489a9911e643d4986, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.12156863, g: 0.43529412, b: 0.92156863, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -902,13 +903,13 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 120
-  m_fontSizeBase: 120
+  m_fontSize: 180
+  m_fontSizeBase: 180
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -917,14 +918,14 @@ MonoBehaviour:
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 0
+  m_characterSpacing: 2
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -978,9 +979,33 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 20}
   m_SizeDelta: {x: 900, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &248834572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 248834568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 968e4eaee0d1889409c1b8087278854f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazeOut.Game::MazeOut.Game.BouncyText
+  colors:
+  - {r: 0.9411765, g: 0.24313726, b: 0.43137255, a: 1}
+  - {r: 1, g: 0.47843137, b: 0.101960786, a: 1}
+  - {r: 1, g: 0.72156864, b: 0, a: 1}
+  - {r: 0.12156863, g: 0.7607843, b: 0.49411765, a: 1}
+  - {r: 0.13333334, g: 0.654902, b: 0.9411765, a: 1}
+  - {r: 0.5411765, g: 0.33333334, b: 0.9490196, a: 1}
+  shine: 0.35
+  letterDelay: 0.055
+  popDuration: 0.4
+  swayHeight: 0.05
+  swaySpeed: 0.7
 --- !u!114 &409663748
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1273,7 +1298,7 @@ MonoBehaviour:
   restartButton: {fileID: 1152459108}
   nextButton: {fileID: 1161864007}
   messageDelay: 0.9
-  nextDelay: 0.35
+  nextDelay: 0.6
   popDuration: 0.35
 --- !u!1 &584702382
 GameObject:
@@ -1856,10 +1881,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MazeOut.Game::MazeOut.Game.Sfx
   game: {fileID: 636261155}
+  screen: {fileID: 548929064}
+  fireworks: {fileID: 1212771369}
   release: {fileID: 8300000, guid: 1cd049a5e13d7764990ff36b6b7f3c83, type: 3}
   releaseVolume: 0.6
   blocked: {fileID: 8300000, guid: 46fdfa01f5a6b124aae23425f46a3b29, type: 3}
   blockedVolume: 0.7
+  firework: {fileID: 8300000, guid: ba83be702cf24b6448090db3957c31dc, type: 3}
+  fireworkVolume: 0.35
+  win: {fileID: 8300000, guid: 698c4615e5ed28a4fb8e24b96386d8e7, type: 3}
+  winVolume: 0.6
 --- !u!4 &1188508342
 Transform:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,8 +15,10 @@ namespace MazeOut.Game
 
         [Header("Once the board is clear")]
         [SerializeField, Range(0f, 3f), Tooltip("Seconds until the message, so the first fireworks come before it.")] float messageDelay = 0.9f;
-        [SerializeField, Range(0f, 3f), Tooltip("Seconds from the message to the next button.")] float nextDelay = 0.35f;
-        [SerializeField, Range(0.05f, 1f), Tooltip("Seconds it takes to pop up.")] float popDuration = 0.35f;
+        [SerializeField, Range(0f, 3f), Tooltip("Seconds from the message to the next button.")] float nextDelay = 0.6f;
+        [SerializeField, Range(0.05f, 1f), Tooltip("Seconds the next button takes to pop up.")] float popDuration = 0.35f;
+
+        public event Action MessageShown;
 
         public bool IsClearedShown => clearedMessage.activeSelf;
         public Button RestartButton => restartButton;
@@ -47,7 +50,9 @@ namespace MazeOut.Game
         IEnumerator Finish()
         {
             yield return new WaitForSeconds(messageDelay);
-            StartCoroutine(Pop(clearedMessage));
+            // It has its own entrance.
+            clearedMessage.SetActive(true);
+            MessageShown?.Invoke();
             if (!game.HasNextLevel) yield break;
             yield return new WaitForSeconds(nextDelay);
             StartCoroutine(Pop(nextButton.gameObject));

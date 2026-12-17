@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace MazeOut.Game
 {
@@ -30,6 +32,9 @@ namespace MazeOut.Game
             new Color32(0x70, 0x48, 0xE8, 0xFF),
             new Color32(0x1F, 0x6F, 0xEB, 0xFF),
         };
+
+        /// <summary>Raised for every rocket that bursts.</summary>
+        public event Action Exploded;
 
         void OnEnable() => game.BoardChanged += Refresh;
 
@@ -76,6 +81,7 @@ namespace MazeOut.Game
             }
             Destroy(rocket.gameObject);
 
+            Exploded?.Invoke();
             // A second colour inside the first.
             Explode(to, color, 1f);
             Explode(to, colors[(index + 1) % colors.Length], 0.5f);

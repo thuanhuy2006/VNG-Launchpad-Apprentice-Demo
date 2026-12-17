@@ -67,6 +67,8 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 Gỡ hết bàn thì pháo hoa bắn lên từ đáy màn hình, 0,9 giây sau chữ "Cleared!" bật ra, rồi tới nút màn kế. Chơi lại hoặc sang màn thì pháo hoa dừng ngay. Pháo hoa vẽ bằng `LineRenderer` như các tia sáng khác, cỡ tính theo màn hình nên bàn to hay nhỏ đều như nhau.
 
+Chữ "Cleared!" mỗi chữ một màu, viền xanh đậm, bật ra lần lượt rồi đung đưa nhẹ (`BouncyText`). Mỗi quả pháo nổ một tiếng với cao độ ngẫu nhiên, lúc chữ hiện thì có đoạn nhạc thắng 2 giây cùng giọng với các nốt combo. Cả hai tiếng đều tổng hợp bằng công thức.
+
 Nút sang màn kế là nút mũi tên xanh lá dưới chữ "Cleared!". Ở màn cuối nút này ẩn, chỉ còn nút chơi lại. Bàn mở thử từ công cụ sinh màn không có màn kế nên cũng ẩn.
 
 ### Chuỗi (combo)
