@@ -19,6 +19,7 @@ namespace MazeOut.PlayTests
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
+            Progress.Clear();
             yield return SceneManager.LoadSceneAsync("Main");
             _game = Object.FindAnyObjectByType<GameController>();
             _game.Load(TestLevels.Parse(Crossed));

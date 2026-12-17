@@ -86,6 +86,8 @@ Theo nhịp game mẫu: màn 1–4 nhiều mũi tên dần lên, màn 5 khó h�
 
 **Cách lưu:** mỗi màn là một file JSON trong `Resources/Levels/`, đặt tên `level_NN.json`, định dạng ghi trong `CLAUDE.md`. Game tự đọc mọi file theo thứ tự tên, nên thêm màn 6 chỉ là thêm `level_06.json`. Lưới chọn màn, nút Next và màn hình hoàn thành đều lấy số màn từ đây.
 
+**Lưu tiến trình:** game chỉ nhớ người chơi đang ở màn nào (`Progress`, PlayerPrefs khoá `mazeout.level`; trên web là bộ nhớ của trình duyệt). Mở lại game thì vào đúng màn đó với bàn đầy đủ, không nhớ các mũi tên đã gỡ. Gỡ xong bàn là lưu ngay màn kế, không đợi bấm nút. Xong màn cuối thì lần sau bắt đầu lại từ màn 1. Bàn mở thử từ công cụ sinh màn không được lưu. Xoá tiến trình khi thử: menu `MazeOut > Clear Saved Progress`.
+
 **Công cụ kiểm tra màn (điểm cộng):** bảng "Level files" trong cửa sổ `MazeOut > Level Generator` liệt kê từng màn với:
 
 | Cột | Ý nghĩa |
