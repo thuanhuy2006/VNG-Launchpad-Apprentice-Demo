@@ -28,6 +28,8 @@ namespace MazeOut.PlayTests
 
         IEnumerator NextShown() => Wait.Until(() => IsNextShown, 3f, $"no way on from level {_game.LevelNumber}");
 
+        IEnumerator RestartShown() => Wait.Until(() => IsRestartShown, 4f, "no way to play again");
+
         void Clear()
         {
             while (_game.Board.Remaining > 0)
@@ -55,7 +57,7 @@ namespace MazeOut.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator RestartButton_IsHiddenWhilePlaying_AndComesBackWithTheNextButton()
+        public IEnumerator RestartButton_IsHiddenWhilePlaying_AndComesBackASecondAfterTheNextButton()
         {
             Assert.IsFalse(IsRestartShown, "shown at the start");
             var head = _game.Board.Level.Arrows[_game.Board.ExitableArrows()[0]].Head;
@@ -65,7 +67,15 @@ namespace MazeOut.PlayTests
 
             Clear();
             yield return NextShown();
-            Assert.IsTrue(IsRestartShown);
+            float shownAt = Time.time;
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsFalse(IsRestartShown, "came together with the next button");
+            var next = ScreenRect(_screen.NextButton).center;
+
+            yield return RestartShown();
+            Assert.AreEqual(1f, Time.time - shownAt, 0.25f);
+            yield return null;
+            Assert.Less(Vector2.Distance(next, ScreenRect(_screen.NextButton).center), 1f, "the next button moved away from the finger");
 
             _screen.RestartButton.onClick.Invoke();
             yield return null;
@@ -78,7 +88,7 @@ namespace MazeOut.PlayTests
         {
             _game.PlayLevel(LevelCatalog.Count);
             Clear();
-            yield return Wait.Until(() => IsRestartShown, 3f, "no way to play again");
+            yield return RestartShown();
             yield return new WaitForSeconds(0.6f);
             Assert.IsFalse(IsNextShown);
             Assert.AreEqual(Screen.width * 0.5f, ScreenRect(_screen.RestartButton).center.x, 1f);
@@ -106,7 +116,7 @@ namespace MazeOut.PlayTests
         public IEnumerator NextButton_CoversNeitherTheMessageNorRestart()
         {
             Clear();
-            yield return NextShown();
+            yield return RestartShown();
             yield return new WaitForSeconds(0.6f);
             var next = ScreenRect(_screen.NextButton);
             Assert.IsFalse(next.Overlaps(ScreenRect(_screen.transform.Find("Cleared"))), "covers the message");
