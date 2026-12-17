@@ -65,13 +65,13 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 ### Hoàn thành và sang màn tiếp theo
 
-Gỡ hết bàn thì pháo hoa bắn lên từ đáy màn hình, 0,9 giây sau chữ "Cleared!" bật ra, rồi tới nút màn kế. Nút chơi lại hiện bên cạnh sau đó 1 giây để tránh ấn nhầm; ở màn cuối nó hiện ngay. Lúc đang chơi cả hai nút đều ẩn. Chơi lại hoặc sang màn thì pháo hoa dừng ngay. Pháo hoa vẽ bằng `LineRenderer` như các tia sáng khác, cỡ tính theo màn hình nên bàn to hay nhỏ đều như nhau.
+Gỡ hết bàn thì pháo hoa bắn lên từ đáy màn hình, 0,9 giây sau chữ "Cleared!" bật ra, rồi tới nút màn kế. Nút chơi lại hiện ở đáy màn hình sau đó 1 giây để tránh ấn nhầm; ở màn cuối nó hiện ngay. Lúc đang chơi cả hai nút đều ẩn. Chơi lại hoặc sang màn thì pháo hoa dừng ngay. Pháo hoa vẽ bằng `LineRenderer` như các tia sáng khác, cỡ tính theo màn hình nên bàn to hay nhỏ đều như nhau.
 
 Chữ "Cleared!" mỗi chữ một màu, viền xanh đậm, bật ra lần lượt rồi đung đưa nhẹ (`BouncyText`). Mỗi quả pháo nổ một tiếng với cao độ ngẫu nhiên, lúc chữ hiện thì có đoạn nhạc thắng 3 giây cùng giọng với các nốt combo. Cả hai tiếng đều tổng hợp bằng công thức.
 
 Mọi chữ trong game dùng `Fonts/GameFont.asset`: vẽ sẵn các ký tự ASCII, không tự thêm chữ lúc chạy. Không dùng font mặc định của TextMeshPro, vì nó tự ghi lại file của mình và đã từng làm mất chữ. Cần ký tự khác (ví dụ tiếng Việt) thì phải tạo lại font.
 
-Nút sang màn kế là nút mũi tên xanh lá dưới chữ "Cleared!". Ở màn cuối nút này ẩn, chỉ còn nút chơi lại ở chính giữa. Bàn mở thử từ công cụ sinh màn không có màn kế nên cũng ẩn.
+Nút sang màn kế là nút mũi tên xanh lá, to, nằm giữa màn hình ngay dưới chữ "Cleared!"; nút chơi lại nhỏ hơn, ở đáy màn hình. Ở màn cuối nút này ẩn, chỉ còn nút chơi lại, vẫn ở đáy. Bàn mở thử từ công cụ sinh màn không có màn kế nên cũng ẩn.
 
 ### Chuỗi (combo)
 
