@@ -13,7 +13,7 @@ namespace MazeOut.Game
         [SerializeField] GridDots dots;
         [SerializeField, Min(0f), Tooltip("Empty cells kept around the board.")] float margin = 1.5f;
         [SerializeField, Range(0f, 0.4f), Tooltip("Share of the screen height kept free above the board.")] float topSpace = 0.08f;
-        [SerializeField, Range(0f, 0.4f), Tooltip("Share of the screen height kept free below the board, for the restart button.")] float bottomSpace = 0.16f;
+        [SerializeField, Range(0f, 0.4f), Tooltip("Share of the screen height kept free below the board.")] float bottomSpace = 0.08f;
 
         [Header("Screen shake on a wrong tap")]
         [SerializeField, Range(0f, 0.5f), Tooltip("In cells. 0 turns it off.")] float shakeDistance = 0.07f;

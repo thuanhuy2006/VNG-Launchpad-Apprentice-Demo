@@ -24,6 +24,7 @@ namespace MazeOut.PlayTests
         }
 
         bool IsNextShown => _screen.NextButton.gameObject.activeInHierarchy;
+        bool IsRestartShown => _screen.RestartButton.gameObject.activeInHierarchy;
 
         IEnumerator NextShown() => Wait.Until(() => IsNextShown, 3f, $"no way on from level {_game.LevelNumber}");
 
@@ -54,6 +55,36 @@ namespace MazeOut.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator RestartButton_IsHiddenWhilePlaying_AndComesBackWithTheNextButton()
+        {
+            Assert.IsFalse(IsRestartShown, "shown at the start");
+            var head = _game.Board.Level.Arrows[_game.Board.ExitableArrows()[0]].Head;
+            _game.TapCell(new Vector2(head.X, head.Y));
+            yield return null;
+            Assert.IsFalse(IsRestartShown, "shown while playing");
+
+            Clear();
+            yield return NextShown();
+            Assert.IsTrue(IsRestartShown);
+
+            _screen.RestartButton.onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(IsRestartShown, "still there after restarting");
+            Assert.IsFalse(IsNextShown);
+        }
+
+        [UnityTest]
+        public IEnumerator LastLevel_ShowsOnlyRestart_InTheMiddle()
+        {
+            _game.PlayLevel(LevelCatalog.Count);
+            Clear();
+            yield return Wait.Until(() => IsRestartShown, 3f, "no way to play again");
+            yield return new WaitForSeconds(0.6f);
+            Assert.IsFalse(IsNextShown);
+            Assert.AreEqual(Screen.width * 0.5f, ScreenRect(_screen.RestartButton).center.x, 1f);
+        }
+
+        [UnityTest]
         public IEnumerator EveryLevelLeadsToTheNext_AndTheLastHidesTheButton()
         {
             for (int number = 1; number < LevelCatalog.Count; number++)
@@ -79,7 +110,10 @@ namespace MazeOut.PlayTests
             yield return new WaitForSeconds(0.6f);
             var next = ScreenRect(_screen.NextButton);
             Assert.IsFalse(next.Overlaps(ScreenRect(_screen.transform.Find("Cleared"))), "covers the message");
-            Assert.IsFalse(next.Overlaps(ScreenRect(_screen.RestartButton)), "covers the restart button");
+            var restart = ScreenRect(_screen.RestartButton);
+            Assert.IsFalse(next.Overlaps(restart), "covers the restart button");
+            Assert.AreEqual(next.center.y, restart.center.y, 1f, "not side by side");
+            Assert.Less(restart.center.x, next.center.x);
         }
 
         static Rect ScreenRect(Component part)

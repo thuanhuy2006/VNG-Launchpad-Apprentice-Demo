@@ -65,11 +65,11 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 ### Hoàn thành và sang màn tiếp theo
 
-Gỡ hết bàn thì pháo hoa bắn lên từ đáy màn hình, 0,9 giây sau chữ "Cleared!" bật ra, rồi tới nút màn kế. Chơi lại hoặc sang màn thì pháo hoa dừng ngay. Pháo hoa vẽ bằng `LineRenderer` như các tia sáng khác, cỡ tính theo màn hình nên bàn to hay nhỏ đều như nhau.
+Gỡ hết bàn thì pháo hoa bắn lên từ đáy màn hình, 0,9 giây sau chữ "Cleared!" bật ra, rồi tới nút chơi lại và nút màn kế cạnh nhau. Lúc đang chơi cả hai nút đều ẩn. Chơi lại hoặc sang màn thì pháo hoa dừng ngay. Pháo hoa vẽ bằng `LineRenderer` như các tia sáng khác, cỡ tính theo màn hình nên bàn to hay nhỏ đều như nhau.
 
 Chữ "Cleared!" mỗi chữ một màu, viền xanh đậm, bật ra lần lượt rồi đung đưa nhẹ (`BouncyText`). Mỗi quả pháo nổ một tiếng với cao độ ngẫu nhiên, lúc chữ hiện thì có đoạn nhạc thắng 2 giây cùng giọng với các nốt combo. Cả hai tiếng đều tổng hợp bằng công thức.
 
-Nút sang màn kế là nút mũi tên xanh lá dưới chữ "Cleared!". Ở màn cuối nút này ẩn, chỉ còn nút chơi lại. Bàn mở thử từ công cụ sinh màn không có màn kế nên cũng ẩn.
+Nút sang màn kế là nút mũi tên xanh lá dưới chữ "Cleared!". Ở màn cuối nút này ẩn, chỉ còn nút chơi lại ở chính giữa. Bàn mở thử từ công cụ sinh màn không có màn kế nên cũng ẩn.
 
 ### Chuỗi (combo)
 
@@ -187,7 +187,7 @@ Do công cụ sinh, đều dùng seed 1; người dùng chọn bàn cuối cùng
 
 Màn 1 mở sẵn cả 5 mũi tên để người mới chỉ cần học cách chạm. Màn 5 mỗi lúc chỉ một mũi tên thoát được.
 
-Camera tự thu nhỏ để thấy cả bàn và chừa chỗ cho nút chơi lại. Trên điện thoại rộng 360px, một ô của màn 5 còn khoảng 22px; bàn 20×28 còn 16px, 30×40 còn 11px, khó chạm nếu không có zoom.
+Camera tự thu nhỏ để thấy cả bàn. Trên điện thoại rộng 360px, một ô của màn 5 còn khoảng 22px; bàn 20×28 còn 16px, 30×40 còn 11px, khó chạm nếu không có zoom.
 
 ### Khi có cơ chế mới
 
