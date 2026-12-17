@@ -25,6 +25,8 @@ namespace MazeOut.PlayTests
 
         bool IsNextShown => _screen.NextButton.gameObject.activeInHierarchy;
 
+        IEnumerator NextShown() => Wait.Until(() => IsNextShown, 3f, $"no way on from level {_game.LevelNumber}");
+
         void Clear()
         {
             while (_game.Board.Remaining > 0)
@@ -41,8 +43,7 @@ namespace MazeOut.PlayTests
             Assert.IsFalse(IsNextShown, "shown before the board is clear");
 
             Clear();
-            yield return null;
-            Assert.IsTrue(IsNextShown);
+            yield return NextShown();
 
             _screen.NextButton.onClick.Invoke();
             yield return null;
@@ -59,14 +60,14 @@ namespace MazeOut.PlayTests
             {
                 Assert.AreEqual(number, _game.LevelNumber);
                 Clear();
-                Assert.IsTrue(IsNextShown, $"no way on from level {number}");
+                yield return NextShown();
                 _screen.NextButton.onClick.Invoke();
                 yield return null;
             }
 
             Clear();
-            yield return null;
-            Assert.IsTrue(_screen.IsClearedShown);
+            yield return Wait.Until(() => _screen.IsClearedShown, 3f, "no message");
+            yield return new WaitForSeconds(1f);
             Assert.IsFalse(IsNextShown);
         }
 
@@ -74,7 +75,8 @@ namespace MazeOut.PlayTests
         public IEnumerator NextButton_CoversNeitherTheMessageNorRestart()
         {
             Clear();
-            yield return null;
+            yield return NextShown();
+            yield return new WaitForSeconds(0.6f);
             var next = ScreenRect(_screen.NextButton);
             Assert.IsFalse(next.Overlaps(ScreenRect(_screen.transform.Find("Cleared"))), "covers the message");
             Assert.IsFalse(next.Overlaps(ScreenRect(_screen.RestartButton)), "covers the restart button");
@@ -98,7 +100,7 @@ namespace MazeOut.PlayTests
             Assert.IsFalse(IsNextShown);
 
             Clear();
-            Assert.IsTrue(IsNextShown);
+            yield return NextShown();
         }
 
         [UnityTest]
@@ -106,8 +108,8 @@ namespace MazeOut.PlayTests
         {
             _game.Load(TestLevels.Parse("3x3: 0 0 RR"));
             Clear();
-            yield return null;
-            Assert.IsTrue(_screen.IsClearedShown);
+            yield return Wait.Until(() => _screen.IsClearedShown, 3f, "no message");
+            yield return new WaitForSeconds(1f);
             Assert.IsFalse(IsNextShown);
         }
     }

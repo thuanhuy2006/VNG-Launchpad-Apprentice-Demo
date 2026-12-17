@@ -18,6 +18,7 @@ namespace MazeOut.Game
         [SerializeField, Range(0f, 4f), Tooltip("How far sparks fly, in cells.")] float sparkReach = 1.1f;
         [SerializeField, Range(0.05f, 2f), Tooltip("Longest spark, in cells.")] float sparkLength = 0.35f;
         [SerializeField, Range(0.01f, 0.5f)] float sparkWidth = 0.1f;
+        [SerializeField, Range(0f, 2f), Tooltip("How far sparks sink by the end, in cells.")] float fall = 0f;
 
         [Header("Ring")]
         [SerializeField, Range(0f, 4f), Tooltip("Final radius in cells. 0 hides the ring.")] float ringRadius = 0.9f;
@@ -59,6 +60,7 @@ namespace MazeOut.Game
         {
             // A full circle wraps around, so its last spark must not land on the first one.
             int gaps = spread >= 360f ? sparkCount : Mathf.Max(1, sparkCount - 1);
+            Vector2 sink = Vector2.down * (Strength * fall * (1f - left) * (1f - left));
             for (int i = 0; i < sparkCount; i++)
             {
                 float angle = sparkCount == 1 ? 0f : spread * ((float)i / gaps - 0.5f);
@@ -67,8 +69,8 @@ namespace MazeOut.Game
                 float reach = Strength * sparkReach * (i % 2 == 0 ? 1f : 0.65f);
                 float tip = reach * outward;
                 Paint(_sparks[i], sparkWidth * left, 1f);
-                _sparks[i].SetPosition(0, ray * Mathf.Max(0f, tip - Strength * sparkLength * left));
-                _sparks[i].SetPosition(1, ray * tip);
+                _sparks[i].SetPosition(0, ray * Mathf.Max(0f, tip - Strength * sparkLength * left) + sink);
+                _sparks[i].SetPosition(1, ray * tip + sink);
             }
 
             if (_ring == null) return;

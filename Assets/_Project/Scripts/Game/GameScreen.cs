@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +11,11 @@ namespace MazeOut.Game
         [SerializeField] GameObject clearedMessage;
         [SerializeField] Button restartButton;
         [SerializeField, Tooltip("Shown once the board is clear, unless it was the last level.")] Button nextButton;
+
+        [Header("Once the board is clear")]
+        [SerializeField, Range(0f, 3f), Tooltip("Seconds until the message, so the first fireworks come before it.")] float messageDelay = 0.9f;
+        [SerializeField, Range(0f, 3f), Tooltip("Seconds from the message to the next button.")] float nextDelay = 0.35f;
+        [SerializeField, Range(0.05f, 1f), Tooltip("Seconds it takes to pop up.")] float popDuration = 0.35f;
 
         public bool IsClearedShown => clearedMessage.activeSelf;
         public Button RestartButton => restartButton;
@@ -32,9 +38,32 @@ namespace MazeOut.Game
 
         void Refresh()
         {
-            bool cleared = game.Board.Remaining == 0;
-            clearedMessage.SetActive(cleared);
-            nextButton.gameObject.SetActive(cleared && game.HasNextLevel);
+            StopAllCoroutines();
+            clearedMessage.SetActive(false);
+            nextButton.gameObject.SetActive(false);
+            if (game.Board.Remaining == 0) StartCoroutine(Finish());
+        }
+
+        IEnumerator Finish()
+        {
+            yield return new WaitForSeconds(messageDelay);
+            StartCoroutine(Pop(clearedMessage));
+            if (!game.HasNextLevel) yield break;
+            yield return new WaitForSeconds(nextDelay);
+            StartCoroutine(Pop(nextButton.gameObject));
+        }
+
+        // Grows a little too large, then settles.
+        IEnumerator Pop(GameObject part)
+        {
+            part.SetActive(true);
+            for (float time = 0f; time < popDuration; time += Time.deltaTime)
+            {
+                float left = 1f - time / popDuration;
+                part.transform.localScale = Vector3.one * (1f + 1.7f * left * left - 2.7f * left * left * left);
+                yield return null;
+            }
+            part.transform.localScale = Vector3.one;
         }
     }
 }

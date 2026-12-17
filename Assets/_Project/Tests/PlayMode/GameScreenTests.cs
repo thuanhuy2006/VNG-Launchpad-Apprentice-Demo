@@ -59,7 +59,7 @@ namespace MazeOut.PlayTests
                 yield return null;
             }
 
-            Assert.IsTrue(_screen.IsClearedShown);
+            yield return Wait.Until(() => _screen.IsClearedShown, 3f, "no message");
         }
 
         [UnityTest]

@@ -63,9 +63,11 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 Đồng hồ chạy ngay khi bàn hiện ra. Thắng màn N mở màn N+1; thắng màn cuối hiện màn hình hoàn thành.
 
-### Sang màn tiếp theo
+### Hoàn thành và sang màn tiếp theo
 
-Gỡ hết bàn thì hiện nút mũi tên xanh lá dưới chữ "Cleared!" để sang màn kế. Ở màn cuối nút này ẩn, chỉ còn nút chơi lại. Bàn mở thử từ công cụ sinh màn không có màn kế nên cũng ẩn.
+Gỡ hết bàn thì pháo hoa bắn lên từ đáy màn hình, 0,9 giây sau chữ "Cleared!" bật ra, rồi tới nút màn kế. Chơi lại hoặc sang màn thì pháo hoa dừng ngay. Pháo hoa vẽ bằng `LineRenderer` như các tia sáng khác, cỡ tính theo màn hình nên bàn to hay nhỏ đều như nhau.
+
+Nút sang màn kế là nút mũi tên xanh lá dưới chữ "Cleared!". Ở màn cuối nút này ẩn, chỉ còn nút chơi lại. Bàn mở thử từ công cụ sinh màn không có màn kế nên cũng ẩn.
 
 ### Chuỗi (combo)
 

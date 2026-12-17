@@ -52,6 +52,7 @@ Assets/_Project/
   Scenes/Main.unity
   Prefabs/Arrow.prefab   màu, độ dày, đầu mũi tên, tia ngắm, tốc độ, hiệu ứng đúng/sai chỉnh tại đây
   Prefabs/SuccessBurst, BlockedBurst.prefab   tia và vòng sáng khi chọn đúng, chọn sai
+  Prefabs/FireworkBurst.prefab   một quả pháo hoa; số lượng, nhịp, cỡ, màu chỉnh ở Fireworks trong Main.unity
   Audio/           tiếng khi thoát và khi bị chặn, tự tổng hợp; phát bởi Sfx trong Main.unity
   Sprites/         biểu tượng và hình nền nút, tự vẽ, màu trắng để đổi màu trong Image
 docs/              spec, kế hoạch, AI_LOG.md
