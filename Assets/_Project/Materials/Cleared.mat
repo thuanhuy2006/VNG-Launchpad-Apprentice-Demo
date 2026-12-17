@@ -26,23 +26,23 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 28684132378477856, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+        m_Texture: {fileID: -875952469793801780, guid: ea2bee7cbd52d2e49a62caa2e22b47fa, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _ColorMask: 15
     - _CullMode: 0
-    - _FaceDilate: 0.12
-    - _GradientScale: 10
+    - _FaceDilate: 0.1
+    - _GradientScale: 13
     - _MaskSoftnessX: 0
     - _MaskSoftnessY: 0
     - _OutlineSoftness: 0
-    - _OutlineWidth: 0.2
+    - _OutlineWidth: 0.16
     - _PerspectiveFilter: 0.875
-    - _ScaleRatioA: 0.9
+    - _ScaleRatioA: 0.9230769
     - _ScaleRatioB: 1
-    - _ScaleRatioC: 0.54195654
+    - _ScaleRatioC: 0.6576923
     - _ScaleX: 1
     - _ScaleY: 1
     - _ShaderFlags: 0
@@ -52,11 +52,11 @@ Material:
     - _StencilOp: 0
     - _StencilReadMask: 255
     - _StencilWriteMask: 255
-    - _TextureHeight: 512
-    - _TextureWidth: 512
+    - _TextureHeight: 1024
+    - _TextureWidth: 1024
     - _UnderlayDilate: 0.2
     - _UnderlayOffsetX: 0
-    - _UnderlayOffsetY: -0.8
+    - _UnderlayOffsetY: -0.65
     - _UnderlaySoftness: 0.15
     - _VertexOffsetX: 0
     - _VertexOffsetY: 0
