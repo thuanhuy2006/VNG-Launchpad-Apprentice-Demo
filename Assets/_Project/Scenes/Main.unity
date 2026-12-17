@@ -883,7 +883,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: Cleared!
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ea2bee7cbd52d2e49a62caa2e22b47fa, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 211b4ec84205617489a9911e643d4986, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -918,7 +918,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 2
+  m_characterSpacing: 6
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -1094,8 +1094,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: x2
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ea2bee7cbd52d2e49a62caa2e22b47fa, type: 2}
+  m_sharedMaterial: {fileID: -4635319437912626611, guid: ea2bee7cbd52d2e49a62caa2e22b47fa, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1884,13 +1884,13 @@ MonoBehaviour:
   screen: {fileID: 548929064}
   fireworks: {fileID: 1212771369}
   release: {fileID: 8300000, guid: 1cd049a5e13d7764990ff36b6b7f3c83, type: 3}
-  releaseVolume: 0.6
+  releaseVolume: 0.5
   blocked: {fileID: 8300000, guid: 46fdfa01f5a6b124aae23425f46a3b29, type: 3}
-  blockedVolume: 0.7
+  blockedVolume: 0.55
   firework: {fileID: 8300000, guid: ba83be702cf24b6448090db3957c31dc, type: 3}
-  fireworkVolume: 0.35
+  fireworkVolume: 0.22
   win: {fileID: 8300000, guid: 698c4615e5ed28a4fb8e24b96386d8e7, type: 3}
-  winVolume: 0.6
+  winVolume: 0.55
 --- !u!4 &1188508342
 Transform:
   m_ObjectHideFlags: 0
@@ -2530,8 +2530,8 @@ RectTransform:
   - {fileID: 1152459111}
   m_Father: {fileID: 1700480095}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 200, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}

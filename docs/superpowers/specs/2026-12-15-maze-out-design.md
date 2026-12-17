@@ -67,7 +67,9 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 Gỡ hết bàn thì pháo hoa bắn lên từ đáy màn hình, 0,9 giây sau chữ "Cleared!" bật ra, rồi tới nút màn kế. Nút chơi lại hiện bên cạnh sau đó 1 giây để tránh ấn nhầm; ở màn cuối nó hiện ngay. Lúc đang chơi cả hai nút đều ẩn. Chơi lại hoặc sang màn thì pháo hoa dừng ngay. Pháo hoa vẽ bằng `LineRenderer` như các tia sáng khác, cỡ tính theo màn hình nên bàn to hay nhỏ đều như nhau.
 
-Chữ "Cleared!" mỗi chữ một màu, viền xanh đậm, bật ra lần lượt rồi đung đưa nhẹ (`BouncyText`). Mỗi quả pháo nổ một tiếng với cao độ ngẫu nhiên, lúc chữ hiện thì có đoạn nhạc thắng 2 giây cùng giọng với các nốt combo. Cả hai tiếng đều tổng hợp bằng công thức.
+Chữ "Cleared!" mỗi chữ một màu, viền xanh đậm, bật ra lần lượt rồi đung đưa nhẹ (`BouncyText`). Mỗi quả pháo nổ một tiếng với cao độ ngẫu nhiên, lúc chữ hiện thì có đoạn nhạc thắng 3 giây cùng giọng với các nốt combo. Cả hai tiếng đều tổng hợp bằng công thức.
+
+Mọi chữ trong game dùng `Fonts/GameFont.asset`: vẽ sẵn các ký tự ASCII, không tự thêm chữ lúc chạy. Không dùng font mặc định của TextMeshPro, vì nó tự ghi lại file của mình và đã từng làm mất chữ. Cần ký tự khác (ví dụ tiếng Việt) thì phải tạo lại font.
 
 Nút sang màn kế là nút mũi tên xanh lá dưới chữ "Cleared!". Ở màn cuối nút này ẩn, chỉ còn nút chơi lại ở chính giữa. Bàn mở thử từ công cụ sinh màn không có màn kế nên cũng ẩn.
 
@@ -77,7 +79,7 @@ Thêm theo yêu cầu người dùng, chỉ để tăng cảm giác, không đ�
 
 - Mỗi mũi tên thoát cách mũi tên trước dưới 2 giây thì chuỗi tăng 1 (`Combo Window` trong `GameController`).
 - Từ chuỗi 2 hiện số `x2`, `x3`… ở đầu màn hình, kèm thanh thời gian rút dần. Cứ 3 mũi tên đổi màu một lần, tia sáng ở mũi tên cũng to dần.
-- Mỗi mũi tên thoát kêu một nốt, cao dần theo thang ngũ cung tới chuỗi 9 rồi giữ nguyên. Mũi tên bị chặn kêu một tiếng cộp lúc va chạm. Hai file trong `Audio/` được tổng hợp bằng công thức (sóng sin tắt dần), không lấy từ nguồn ngoài.
+- Mỗi mũi tên thoát kêu một nốt, cao dần theo thang ngũ cung tới chuỗi 9, sau đó đi xuống rồi lên lại trong 5 nốt cao nhất để không lặp mãi một nốt; nốt càng cao càng nhỏ tiếng. Mũi tên bị chặn kêu một tiếng bụp trầm lúc va chạm. Các tiếng đều bật lên mềm và ít âm cao để nghe lâu không mệt. Hai file trong `Audio/` được tổng hợp bằng công thức (sóng sin tắt dần), không lấy từ nguồn ngoài.
 - Chạm sai, hết thời gian hoặc chơi lại thì mất chuỗi. Chạm vào chỗ trống không mất.
 
 ## Màn chơi

@@ -54,6 +54,7 @@ Assets/_Project/
   Prefabs/SuccessBurst, BlockedBurst.prefab   tia và vòng sáng khi chọn đúng, chọn sai
   Prefabs/FireworkBurst.prefab   một quả pháo hoa; số lượng, nhịp, cỡ, màu chỉnh ở Fireworks trong Main.unity
   Audio/           tiếng khi thoát, khi bị chặn, pháo nổ, nhạc thắng, tự tổng hợp; phát bởi Sfx trong Main.unity
+  Fonts/GameFont.asset   font cho mọi chữ trong game, chỉ có ký tự ASCII vẽ sẵn; không dùng font mặc định của TextMeshPro
   Sprites/         biểu tượng và hình nền nút, tự vẽ, màu trắng để đổi màu trong Image
 docs/              spec, kế hoạch, AI_LOG.md
 ```

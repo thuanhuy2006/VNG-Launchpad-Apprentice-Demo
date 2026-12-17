@@ -86,13 +86,18 @@ namespace MazeOut.PlayTests
         }
 
         [Test]
-        public void Pitch_RisesThenStaysAtTheTop()
+        public void Pitch_RisesToTheTop_ThenMovesUpAndDownWithoutRepeatingANote()
         {
             for (int combo = 2; combo <= Sfx.HighestNote; combo++)
                 Assert.Greater(Sfx.PitchOf(combo), Sfx.PitchOf(combo - 1));
-            Assert.AreEqual(Sfx.PitchOf(Sfx.HighestNote), Sfx.PitchOf(100));
+            float top = Sfx.PitchOf(Sfx.HighestNote);
+            for (int combo = Sfx.HighestNote + 1; combo <= 60; combo++)
+            {
+                Assert.AreNotEqual(Sfx.PitchOf(combo - 1), Sfx.PitchOf(combo), $"x{combo} repeats the note before");
+                Assert.That(Sfx.PitchOf(combo), Is.InRange(1.4f, top));
+            }
             // Unity clamps the pitch of an AudioSource to 3.
-            Assert.LessOrEqual(Sfx.PitchOf(100), 3f);
+            Assert.LessOrEqual(top, 3f);
         }
     }
 }
