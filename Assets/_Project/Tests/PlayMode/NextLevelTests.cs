@@ -85,7 +85,7 @@ namespace MazeOut.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator LastLevel_ShowsOnlyRestart_InTheMiddle()
+        public IEnumerator LastLevel_ShowsOnlyRestart()
         {
             _game.PlayLevel(LevelCatalog.Count);
             Clear();
@@ -114,7 +114,7 @@ namespace MazeOut.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator NextButton_CoversNeitherTheMessageNorRestart()
+        public IEnumerator NextButton_IsBigInTheMiddle_WithRestartBelow()
         {
             Clear();
             yield return RestartShown();
@@ -123,8 +123,11 @@ namespace MazeOut.PlayTests
             Assert.IsFalse(next.Overlaps(ScreenRect(_screen.transform.Find("Cleared"))), "covers the message");
             var restart = ScreenRect(_screen.RestartButton);
             Assert.IsFalse(next.Overlaps(restart), "covers the restart button");
-            Assert.AreEqual(next.center.y, restart.center.y, 1f, "not side by side");
-            Assert.Less(restart.center.x, next.center.x);
+            Assert.AreEqual(Screen.width * 0.5f, next.center.x, 1f);
+            Assert.AreEqual(Screen.width * 0.5f, restart.center.x, 1f);
+            Assert.Greater(next.width, restart.width * 1.3f, "not the bigger one");
+            Assert.Less(restart.yMax, next.yMin, "not below");
+            Assert.Greater(restart.yMin, 0f, "off the screen");
         }
 
         static Rect ScreenRect(Component part)
