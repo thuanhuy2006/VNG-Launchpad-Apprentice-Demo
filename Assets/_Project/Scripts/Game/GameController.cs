@@ -14,7 +14,7 @@ namespace MazeOut.Game
     public sealed class GameController : MonoBehaviour
     {
         [SerializeField] BoardView boardView;
-        [SerializeField, Min(1), Tooltip("Which file in Resources/Levels to start with, counted in name order.")]
+        [SerializeField, Min(1), Tooltip("Which file in Resources/Levels a new game starts with, counted in name order. Saved progress goes first: MazeOut > Clear Saved Progress.")]
         int levelNumber = 1;
 
         [SerializeField, Range(0.3f, 5f), Tooltip("Seconds allowed between two arrows to keep a combo going.")]
@@ -48,7 +48,11 @@ namespace MazeOut.Game
             if (Board != null) return;
             var preview = LevelPreview.Take();
             if (preview != null) Load(preview);
-            else PlayLevel(levelNumber);
+            else
+            {
+                int saved = Progress.LevelToOpen(LevelCatalog.Count);
+                PlayLevel(saved == Progress.NoLevel ? levelNumber : saved);
+            }
         }
 
         void Update()
@@ -72,6 +76,7 @@ namespace MazeOut.Game
         {
             var level = LevelCatalog.Load(number);
             LevelNumber = number;
+            Progress.Save(number);
             Open(level);
         }
 
@@ -96,7 +101,11 @@ namespace MazeOut.Game
             BoardChanged?.Invoke();
         }
 
-        public void Restart() => Open(Board.Level);
+        public void Restart()
+        {
+            if (LevelNumber > 0) Progress.Save(LevelNumber);
+            Open(Board.Level);
+        }
 
         public void Press(Vector2 position)
         {
@@ -177,6 +186,8 @@ namespace MazeOut.Game
 
             // Free the cells right away so the next arrow can be tapped without waiting.
             Board.Remove(id);
+            // Now rather than with the next button, so that closing the game here loses nothing.
+            if (Board.Remaining == 0 && LevelNumber > 0) Progress.Save(LevelNumber + 1);
             Combo.Hit();
             view.PlayExit(boardView.DistanceOffScreen(Board.Level.Arrows[id]), Combo.Count);
             ArrowReleased?.Invoke();
