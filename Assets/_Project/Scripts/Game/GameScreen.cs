@@ -15,7 +15,8 @@ namespace MazeOut.Game
 
         [Header("Once the board is clear")]
         [SerializeField, Range(0f, 3f), Tooltip("Seconds until the message, so the first fireworks come before it.")] float messageDelay = 0.9f;
-        [SerializeField, Range(0f, 3f), Tooltip("Seconds from the message to the buttons.")] float buttonDelay = 0.6f;
+        [SerializeField, Range(0f, 3f), Tooltip("Seconds from the message to the first button.")] float buttonDelay = 0.6f;
+        [SerializeField, Range(0f, 3f), Tooltip("Seconds the next button is alone, so that nobody restarts by mistake.")] float restartDelay = 1f;
         [SerializeField, Range(0.05f, 1f), Tooltip("Seconds the buttons take to pop up.")] float popDuration = 0.35f;
 
         public event Action MessageShown;
@@ -55,8 +56,12 @@ namespace MazeOut.Game
             clearedMessage.SetActive(true);
             MessageShown?.Invoke();
             yield return new WaitForSeconds(buttonDelay);
+            if (game.HasNextLevel)
+            {
+                StartCoroutine(Pop(nextButton.gameObject));
+                yield return new WaitForSeconds(restartDelay);
+            }
             StartCoroutine(Pop(restartButton.gameObject));
-            if (game.HasNextLevel) StartCoroutine(Pop(nextButton.gameObject));
         }
 
         // Grows a little too large, then settles.
