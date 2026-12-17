@@ -84,7 +84,7 @@ Mỗi màn là một file JSON `Resources/Levels/level_NN.json`. Thêm file là 
 - `mechanics`: tên cơ chế thêm, hiện chưa có cơ chế nào. Tên không nằm trong `Mechanics.Known` sẽ bị báo lỗi.
 - `recipe`: thông số đã sinh ra màn (gồm cả mũi tên vẽ tay trong `drawn`), để mở lại trong công cụ. Game không đọc phần này, màn làm tay không cần có.
 
-Sinh màn: menu `MazeOut > Level Generator`. Tô hình bàn và vẽ sẵn mũi tên cũng ở đây. Cửa sổ này cũng kiểm tra mọi file màn (giải được, số chạm tối thiểu, tỉ lệ thắng).
+Sinh màn: menu `MazeOut > Level Generator`. Tô hình bàn và vẽ sẵn mũi tên cũng ở đây. Kiểm tra màn: menu `MazeOut > Check Levels` (giải được, số chạm tối thiểu, xem lời giải, chỗ kẹt, xuất CSV, chọn được thư mục khác). Máy build thì gọi `-executeMethod MazeOut.Editor.LevelCheckCommand.Run`, mã thoát 1 là có màn hỏng.
 
 Mọi file màn phải qua `LevelAssetsTests`: không chồng ô, không cắt chéo nhau, không tự chặn mình, giải được hết. Không sửa tay file màn mà không chạy lại test này.
 

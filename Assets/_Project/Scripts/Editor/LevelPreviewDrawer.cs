@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using MazeOut.Core;
 using UnityEditor;
@@ -9,7 +10,7 @@ namespace MazeOut.Editor
     {
         static readonly Color Background = Color.white;
         static readonly Color Dot = new Color32(0xCB, 0xD5, 0xE8, 0xFF);
-        static readonly Color Generated = new Color32(0x1F, 0x6F, 0xEB, 0xFF);
+        public static readonly Color Generated = new Color32(0x1F, 0x6F, 0xEB, 0xFF);
         /// <summary>Arrows the user drew by hand.</summary>
         public static readonly Color Drawn = new Color32(0x16, 0x2B, 0x4D, 0xFF);
 
@@ -35,8 +36,8 @@ namespace MazeOut.Editor
             }
         }
 
-        /// <param name="drawnArrows">How many arrows, from the first one on, were drawn by hand.</param>
-        public static void Draw(Rect area, Level level, int drawnArrows)
+        /// <param name="colorOf">Null leaves an arrow out.</param>
+        public static void Draw(Rect area, Level level, Func<Arrow, Color?> colorOf)
         {
             EditorGUI.DrawRect(area, Background);
             if (Event.current.type != EventType.Repaint) return;
@@ -46,7 +47,7 @@ namespace MazeOut.Editor
             foreach (var cell in level.Shape.Cells())
                 Handles.DrawSolidDisc(grid.ToWindow(cell.X, cell.Y), Vector3.forward, grid.CellSize * 0.06f);
             foreach (var arrow in level.Arrows)
-                DrawArrow(grid, arrow.Cells, arrow.Id < drawnArrows ? Drawn : Generated);
+                if (colorOf(arrow) is { } color) DrawArrow(grid, arrow.Cells, color);
         }
 
         /// <summary>A single cell is drawn as a dot, because it has no direction yet.</summary>

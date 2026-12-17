@@ -90,18 +90,35 @@ Theo nhịp game mẫu: màn 1–4 nhiều mũi tên dần lên, màn 5 khó h�
 
 **Lưu tiến trình:** game chỉ nhớ người chơi đang ở màn nào (`Progress`, PlayerPrefs khoá `mazeout.level`; trên web là bộ nhớ của trình duyệt). Mở lại game thì vào đúng màn đó với bàn đầy đủ, không nhớ các mũi tên đã gỡ. Gỡ xong bàn là lưu ngay màn kế, không đợi bấm nút. Xong màn cuối thì lần sau bắt đầu lại từ màn 1. Bàn mở thử từ công cụ sinh màn không được lưu. Xoá tiến trình khi thử: menu `MazeOut > Clear Saved Progress`.
 
-**Công cụ kiểm tra màn (điểm cộng):** bảng "Level files" trong cửa sổ `MazeOut > Level Generator` liệt kê từng màn với:
+## Công cụ kiểm tra màn (điểm cộng)
+
+Menu `MazeOut > Check Levels`: kiểm tra cả một thư mục màn một lượt. Màn hỏng nằm trên đầu bảng, bấm tiêu đề cột để sắp xếp, có nút lọc màn hỏng và xuất CSV.
 
 | Cột | Ý nghĩa |
 |---|---|
-| Solvable | Giải được hay không; nếu không, những mũi tên nào bị kẹt |
-| Min taps | Số lần chạm tối thiểu. Với luật hiện tại luôn bằng số mũi tên, vì mỗi mũi tên phải chạm đúng một lần |
-| Free at start | Số mũi tên thoát được ngay từ đầu; càng ít càng khó tìm nước đi đầu |
-| Layers | Số lượt nếu mỗi lượt gỡ hết mũi tên đang thoát được; càng nhiều thì chuỗi phụ thuộc càng dài |
-
+| Min taps | Số lần chạm tối thiểu để giải |
+| Rounds | Số lượt nếu mỗi lượt gỡ hết mũi tên đang thoát được; càng gần Min taps thì càng ít thứ tự gỡ đúng |
+| Free | Số mũi tên thoát được ngay từ đầu; càng ít càng khó tìm nước đi đầu |
 | Win rate | Tỉ lệ thắng mô phỏng, xem mục dưới |
+| Sec / tap | Thời gian giới hạn chia cho Min taps |
 
-Test tự động cũng chạy bộ giải này trên mọi file màn.
+Chọn một màn thì bên phải hiện lời giải từng chạm, kéo thanh trượt để xem. Màn không giải được thì dừng ở chỗ kẹt và tô đỏ các mũi tên chờ nhau.
+
+**Vì sao biết chắc giải được hay không.** Gỡ một mũi tên chỉ làm bàn trống thêm, nên mũi tên đang thoát được thì không bao giờ mất đường ra. Vì vậy cứ gỡ mọi mũi tên thoát được cho tới khi hết: bàn trống là giải được, còn sót là chắc chắn không giải được, không cần thử thứ tự khác.
+
+**Vì sao đó là số chạm tối thiểu.** Mỗi lần chạm gỡ nhiều nhất một mũi tên, nên `n` mũi tên cần ít nhất `n` lần chạm. Lời giải tìm được dùng đúng `n` lần, nên không thể ít hơn. Với luật hiện tại, số này luôn bằng số mũi tên; độ khó nằm ở cột Rounds và Win rate.
+
+**Vì sao bị kẹt.** Mỗi mũi tên sót lại đều bị một mũi tên sót lại khác chặn. Đi theo "ai chặn ai" thì chắc chắn quay về chỗ cũ, tạo thành vòng `A > B > A`. Công cụ báo đúng vòng đó.
+
+**Đã kiểm chứng:** một test so bộ giải với cách thử mọi thứ tự gỡ (tìm theo chiều rộng) trên 800 bàn nhỏ ngẫu nhiên, có cả bàn không giải được. Test tự động cũng chạy bộ giải trên mọi file màn của game.
+
+**Chạy không cần mở cửa sổ,** cho máy build (đóng Editor trước):
+
+```
+Unity -batchmode -projectPath . -executeMethod MazeOut.Editor.LevelCheckCommand.Run [-levels <thư mục>] [-report <file.csv>]
+```
+
+Mã thoát: 0 là mọi màn đều tốt, 1 là có màn hỏng, 2 là không có màn nào hoặc có lỗi khi chạy.
 
 ## Công cụ sinh màn
 
