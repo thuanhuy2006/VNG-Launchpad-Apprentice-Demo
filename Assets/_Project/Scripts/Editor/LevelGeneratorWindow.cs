@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MazeOut.Core;
-using MazeOut.Game;
 using UnityEditor;
 using UnityEngine;
 
@@ -24,20 +23,11 @@ namespace MazeOut.Editor
 
         IReadOnlyList<Candidate> _found = Array.Empty<Candidate>();
         IReadOnlyList<Cell> _holes = Array.Empty<Cell>();
-        readonly List<Row> _rows = new();
+        List<LevelCheck> _checks = new();
         BoardSketch _sketch;
         BoardCanvas _canvas;
         string _message = "";
         Vector2 _scroll;
-
-        sealed class Row
-        {
-            public string Name, Problem;
-            public LevelData Data;
-            public Level Level;
-            public SolveReport Report;
-            public double WinRate;
-        }
 
         [MenuItem("MazeOut/Level Generator")]
         static void Open() => GetWindow<LevelGeneratorWindow>("Level Generator").minSize = new Vector2(560, 480);
@@ -229,12 +219,13 @@ namespace MazeOut.Editor
                 foreach (var candidate in _found)
                     using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                     {
-                        LevelPreviewDrawer.Draw(GUILayoutUtility.GetRect(100, PreviewHeight, GUILayout.ExpandWidth(true)), candidate.Level, candidate.Data.recipe.drawn.Length);
+                        LevelPreviewDrawer.Draw(GUILayoutUtility.GetRect(100, PreviewHeight, GUILayout.ExpandWidth(true)), candidate.Level,
+                            arrow => arrow.Id < candidate.Data.recipe.drawn.Length ? LevelPreviewDrawer.Drawn : LevelPreviewDrawer.Generated);
                         EditorGUILayout.LabelField($"Rounds {candidate.Report.LayerSizes.Count} of {candidate.Level.Arrows.Count}   Free at start {candidate.Report.FreeAtStart}");
                         EditorGUILayout.LabelField($"Win rate {candidate.WinRate:P0}");
                         using (new EditorGUILayout.HorizontalScope())
                         {
-                            if (GUILayout.Button("Play")) Play(candidate.Data);
+                            if (GUILayout.Button("Play")) LevelFiles.Play(candidate.Data);
                             if (GUILayout.Button("Save")) Save(candidate.Data);
                         }
                     }
@@ -243,27 +234,27 @@ namespace MazeOut.Editor
         void DrawLevels()
         {
             Title("Level files");
-            if (_rows.Count == 0)
+            if (_checks.Count == 0)
             {
                 EditorGUILayout.LabelField("No level files yet.");
                 return;
             }
             Columns("File", "Solvable", "Min taps", "Free", "Rounds", "Win rate");
-            foreach (var row in _rows)
+            foreach (var row in _checks)
             {
                 using var line = new EditorGUILayout.HorizontalScope();
-                if (row.Report == null)
+                if (row.Level == null)
                 {
                     GUILayout.Label(row.Name, GUILayout.Width(90));
                     EditorGUILayout.HelpBox(row.Problem, MessageType.Error);
                     continue;
                 }
-                if (row.Report.Solvable)
+                if (row.IsGood)
                     Cells(row.Name, "yes", row.Report.MinTaps, row.Report.FreeAtStart, row.Report.LayerSizes.Count, row.WinRate.ToString("P0"));
                 else
-                    Cells(row.Name, "NO, stuck: " + string.Join(", ", row.Report.StuckArrows.Select(id => id + 1)));
+                    Cells(row.Name, "NO, see MazeOut > Check Levels");
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Play", GUILayout.Width(50))) Play(row.Data);
+                if (GUILayout.Button("Play", GUILayout.Width(50))) LevelFiles.Play(row.Data);
                 // Hand-made levels have no recipe to load.
                 using (new EditorGUI.DisabledScope(row.Data.recipe == null))
                     if (GUILayout.Button(new GUIContent("Edit recipe", "Loads the sliders this level was made with."), GUILayout.Width(90)))
@@ -290,26 +281,7 @@ namespace MazeOut.Editor
                 GUILayout.Label(values[i].ToString(), GUILayout.Width(i == 0 ? 90 : values.Length == 2 ? 260 : 62));
         }
 
-        void CheckLevels()
-        {
-            _rows.Clear();
-            foreach (string path in LevelFiles.All())
-            {
-                var row = new Row { Name = Path.GetFileNameWithoutExtension(path) };
-                try
-                {
-                    row.Data = LevelFiles.Read(path);
-                    row.Level = LevelFactory.Create(row.Data);
-                    row.Report = LevelSolver.Solve(row.Level);
-                    row.WinRate = DifficultyMeter.WinRate(row.Level, DifficultyMeter.DefaultGuessChance, 1000, 1);
-                }
-                catch (FormatException error)
-                {
-                    row.Problem = error.Message;
-                }
-                _rows.Add(row);
-            }
-        }
+        void CheckLevels() => _checks = LevelCheck.ReadAll(LevelFiles.All());
 
         void Save(LevelData data)
         {
@@ -318,17 +290,6 @@ namespace MazeOut.Editor
             LevelFiles.Save(data, saveNumber);
             saveNumber = LevelFiles.NextFreeNumber();
             CheckLevels();
-        }
-
-        static void Play(LevelData data)
-        {
-            if (EditorApplication.isPlaying)
-            {
-                FindAnyObjectByType<GameController>()?.Load(LevelFactory.Create(data));
-                return;
-            }
-            MazeOut.Game.LevelPreview.Set(data);
-            EditorApplication.EnterPlaymode();
         }
 
         static void Title(string text)

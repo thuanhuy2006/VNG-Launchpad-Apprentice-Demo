@@ -7,7 +7,7 @@
 | Hiệu ứng chọn đúng, chọn sai, tia ngắm | Claude Code | Thêm lấy đà, đổi màu, tia sáng khi đúng; va đập, lắc, rung màn hình khi sai; ấn giữ thì hiện tia ngắm, thả tay mới đi, kèm test | Không |
 | Lưới chấm, các nút, lưu tiến trình | Claude Code | Vẽ chấm mờ ở mỗi điểm lưới; bỏ dòng đếm mũi tên, thay chữ Restart bằng biểu tượng xoay vòng; nút sang màn kế, ẩn ở màn cuối; hai nút chỉ hiện khi xong màn; nhớ màn đang chơi, kèm test | AI định lưu cả các mũi tên đã gỡ, yêu cầu bỏ, chỉ lưu tới màn |
 | Mũi tên đi chéo | Claude Code | Thêm 4 hướng chéo, luật chặn khi hai đường chéo cắt nhau, bàn thử mới, kèm test | Không |
-| Công cụ sinh màn | Claude Code | Chuyển màn sang JSON, viết bộ giải, đo độ khó bằng mô phỏng, cửa sổ sinh màn, 5 màn nháp, kèm test | Không |
+| Công cụ sinh màn, kiểm tra màn | Claude Code | Chuyển màn sang JSON, viết bộ giải, đo độ khó bằng mô phỏng, cửa sổ sinh màn, 5 màn nháp; công cụ kiểm tra cả thư mục màn: giải được, số chạm tối thiểu, lời giải, vòng kẹt, so với thử vét cạn, kèm test | Không |
 | Bàn lớn hơn | Claude Code | Nới bàn tới 30×40, sửa cách sinh để bàn lớn vẫn giải được, 5 màn nháp to dần, kèm test | Không |
 | Lấp kín bàn | Claude Code | Thêm bước lấp mọi ô trống mà vẫn giải được, chỉnh lại công thức độ khó, sinh lại 5 màn | Phát hiện bàn sinh ra còn ô trống, khác game gốc, và yêu cầu sửa |
 | Bàn có hình, vẽ tay | Claude Code | Thêm phần tô hình bàn, đọc hình từ ảnh, vẽ sẵn mũi tên; công cụ lấp phần còn lại và kiểm tra giải được, kèm test | Không |
