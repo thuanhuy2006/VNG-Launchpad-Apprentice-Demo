@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MazeOut.Core
 {
@@ -23,10 +24,32 @@ namespace MazeOut.Core
             var crossed = new HashSet<Cell>();
             foreach (var arrow in data.arrows)
                 arrows.Add(CreateArrow(arrows.Count, arrow, shape, taken, crossed));
-            return new Level(data.width, data.height, data.timeSeconds, arrows, shape, CreatePortals(portalData, data.width, data.height, taken));
+            var level = new Level(data.width, data.height, data.timeSeconds, arrows, shape, CreatePortals(portalData, data.width, data.height, taken));
+            foreach (var arrow in arrows)
+                if (PointsAtItself(level, arrow))
+                    throw new FormatException($"arrow {arrow.Id + 1} (x {data.arrows[arrow.Id].x}, y {data.arrows[arrow.Id].y}): points at its own body");
+            return level;
         }
 
-        static List<Portal> CreatePortals(PortalData[] exits, int width, int height, HashSet<Cell> taken)
+        // Follows the way out, through portals too, and looks for the arrow's own cells and diagonals.
+        static bool PointsAtItself(Level level, Arrow arrow)
+        {
+            var steps = new List<FlightStep>();
+            level.PortalLayout.Trace(arrow.Head, arrow.Heading, (portal, used) => used < level.Portals[portal].Uses, steps, new List<Cell>(), new List<int>());
+            var squares = new HashSet<Cell>();
+            for (int i = 1; i < arrow.Cells.Count; i++)
+                if (arrow.Cells[i].X != arrow.Cells[i - 1].X && arrow.Cells[i].Y != arrow.Cells[i - 1].Y)
+                    squares.Add(Cell.SquareBetween(arrow.Cells[i - 1], arrow.Cells[i]));
+            foreach (var step in steps)
+            {
+                if (arrow.Cells.Contains(step.Cell)) return true;
+                if (step.Way.IsDiagonal() && squares.Contains(Cell.SquareBetween(step.From, step.Cell))) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Exits come first in each group, then the entrances that lead to them.</summary>
+        public static List<Portal> CreatePortals(PortalData[] exits, int width, int height, HashSet<Cell> taken)
         {
             var portals = new List<Portal>();
 
@@ -75,8 +98,6 @@ namespace MazeOut.Core
         {
             FormatException Error(string message) => new($"arrow {id + 1} (x {data.x}, y {data.y}): {message}");
 
-            bool Inside(Cell c) => c.X >= 0 && c.Y >= 0 && c.X < shape.Width && c.Y < shape.Height;
-
             void Claim(Cell c)
             {
                 if (!shape.Contains(c)) throw Error($"leaves the board at {c}");
@@ -88,7 +109,6 @@ namespace MazeOut.Core
             var cell = new Cell(data.x, data.y);
             var heading = Direction.Up;
             var cells = new List<Cell> { cell };
-            var ownSquares = new HashSet<Cell>();
             Claim(cell);
             foreach (char move in data.moves)
             {
@@ -100,15 +120,10 @@ namespace MazeOut.Core
                 {
                     var square = Cell.SquareBetween(cell, next);
                     if (!crossed.Add(square)) throw Error($"diagonal from {cell} to {next} crosses an arrow");
-                    ownSquares.Add(square);
                 }
                 cell = next;
                 cells.Add(cell);
             }
-
-            for (Cell from = cell, ahead = cell.Step(heading); Inside(ahead); from = ahead, ahead = ahead.Step(heading))
-                if (cells.Contains(ahead) || heading.IsDiagonal() && ownSquares.Contains(Cell.SquareBetween(from, ahead)))
-                    throw Error("points at its own body");
 
             return new Arrow(id, cells, heading);
         }

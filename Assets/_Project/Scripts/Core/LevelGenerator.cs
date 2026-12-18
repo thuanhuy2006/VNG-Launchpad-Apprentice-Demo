@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MazeOut.Core
 {
@@ -47,51 +48,94 @@ namespace MazeOut.Core
         {
             recipe.Validate();
             var rng = new Rng(recipe.seed);
+            var portals = PortalPlanner.Place(recipe, rng);
+            var layout = Layout(recipe, portals, out var shape);
             ArrowData[] arrows = null;
             for (int i = 0; i < Restarts && arrows == null; i++)
-                if (TryFill(recipe, rng, out var draft)) arrows = LevelTuner.Tune(recipe, draft.ToData(), rng);
+                if (TryFill(recipe, shape, layout, rng, out var draft)) arrows = LevelTuner.Tune(recipe, draft.ToData(), rng, shape, layout, Entrances(layout));
             if (arrows == null) return null;
 
-            return new LevelData
+            var mechanics = recipe.mechanics.ToList();
+            if (portals.Length > 0 && !mechanics.Contains(Mechanics.Portals)) mechanics.Add(Mechanics.Portals);
+            var data = new LevelData
             {
                 width = recipe.width,
                 height = recipe.height,
                 timeSeconds = recipe.timeSeconds,
-                mechanics = (string[])recipe.mechanics.Clone(),
+                mechanics = mechanics.ToArray(),
                 shape = (string[])recipe.shape.Clone(),
                 arrows = arrows,
+                portals = portals,
                 recipe = recipe.Clone()
             };
+            return PortalPlanner.SetUses(data) ? data : null;
+        }
+
+        // Arrows are laid around the portals, so the portal cells are taken out of the shape they fill.
+        static PortalLayout Layout(LevelRecipe recipe, PortalData[] portals, out BoardShape shape)
+        {
+            var board = recipe.Board;
+            var cells = PortalPlanner.CellsOf(portals);
+            shape = cells.Count == 0 ? board : BoardShape.Where(recipe.width, recipe.height, cell => board.Contains(cell) && !cells.Contains(cell));
+            return new PortalLayout(recipe.width, recipe.height, LevelFactory.CreatePortals(portals, recipe.width, recipe.height, new HashSet<Cell>()));
         }
 
         /// <summary>The cells one attempt left empty, to show why a recipe finds no board.</summary>
         public static IReadOnlyList<Cell> FindHoles(LevelRecipe recipe)
         {
             recipe.Validate();
-            TryFill(recipe, new Rng(recipe.seed), out var draft);
+            var rng = new Rng(recipe.seed);
+            var layout = Layout(recipe, PortalPlanner.Place(recipe, rng), out var shape);
+            TryFill(recipe, shape, layout, rng, out var draft);
             return draft.FreeCells;
         }
 
-        static bool TryFill(LevelRecipe recipe, Rng rng, out Draft draft)
+        static bool TryFill(LevelRecipe recipe, BoardShape shape, PortalLayout layout, Rng rng, out Draft draft)
         {
-            var shape = recipe.Board;
-            draft = new Draft(shape);
+            draft = new Draft(shape, layout);
             foreach (var arrow in recipe.drawn) draft.Place(DrawnPath(arrow, recipe.growDrawn));
+            // A portal nobody flies into would only confuse, so every entrance gets an arrow aimed at it.
+            foreach (var portal in layout.Portals)
+            {
+                if (portal.IsExit) continue;
+                var path = AimedPath(draft, portal);
+                if (path == null) return false;
+                draft.Place(path);
+            }
+            int first = recipe.drawn.Length + Entrances(layout);
             double wantedCells = shape.Count * FirstFill;
             // Arrows cannot grow from one island to the next, so every island gets one first.
             var islands = recipe.CellsLeft().Islands(recipe.diagonals > 0);
 
-            for (int i = recipe.drawn.Length; i < recipe.arrows; i++)
+            for (int i = first; i < recipe.arrows; i++)
             {
                 // Arrows that turned out short are made up for by the next ones.
                 double meanCells = Math.Max(2.0, (wantedCells - draft.CellsTaken) / (recipe.arrows - i));
-                int island = i - recipe.drawn.Length;
+                int island = i - first;
                 var starts = islands.Count > 1 && island < islands.Count ? islands[island] : draft.FreeCells;
                 var path = ChoosePath(draft, starts, recipe, meanCells, rng);
                 if (path == null) return false;
                 draft.Place(path);
             }
             return FillHoles(draft, recipe, rng);
+        }
+
+        static int Entrances(PortalLayout layout)
+        {
+            int count = 0;
+            foreach (var portal in layout.Portals)
+                if (!portal.IsExit) count++;
+            return count;
+        }
+
+        // Two cells in front of the mouth, heading in. Its last move is kept, so it can only grow at the tail.
+        static Path AimedPath(Draft draft, Portal entrance)
+        {
+            var path = new Path(entrance.Cell.Step(entrance.Mouth).Step(entrance.Mouth), 1);
+            var heading = Draft.Opposite(entrance.Mouth);
+            if (!draft.IsFree(path.Head) || !draft.CanStep(path, heading)) return null;
+            path.Step(heading);
+            return draft.FindLinks(path) && !draft.MakesCircle(path) ? path : null;
         }
 
         static Path DrawnPath(ArrowData arrow, bool canGrow)
@@ -341,14 +385,22 @@ namespace MazeOut.Core
             readonly List<Path> _paths = new();
             readonly HashSet<int> _seen = new(), _self = new();
             readonly Stack<int> _open = new();
+            readonly PortalLayout _portals;
+            readonly List<FlightStep> _steps = new();
+            readonly List<Cell> _legStarts = new();
+            readonly List<int> _entrances = new();
+            // While the board is being built, uses do not count yet. Going through the same entrance
+            // twice would be a loop, so that is a wall.
+            static readonly Func<int, int, bool> Once = (_, usedOnTheWay) => usedOnTheWay == 0;
 
             public List<Cell> FreeCells { get; } = new();
             public int Cells => _shape.Count;
             public int CellsTaken => Cells - FreeCells.Count;
 
-            public Draft(BoardShape shape)
+            public Draft(BoardShape shape, PortalLayout portals)
             {
                 _shape = shape;
+                _portals = portals;
                 int width = shape.Width, height = shape.Height;
                 _cells = new int[width, height];
                 _squares = new int[width, height];
@@ -374,12 +426,7 @@ namespace MazeOut.Core
             /// <summary>Fills in who the path blocks and who blocks it. False when it blocks itself.</summary>
             public bool FindLinks(Path path)
             {
-                Cell from = path.Head;
-                for (var cell = from.Step(path.Heading); Inside(cell); from = cell, cell = cell.Step(path.Heading))
-                {
-                    if (path.Cells.Contains(cell)) return false;
-                    if (path.Heading.IsDiagonal() && path.Squares.Contains(Cell.SquareBetween(from, cell))) return false;
-                }
+                if (!CanLeave(path)) return false;
                 AddBlockers(path, path.Blockers);
                 foreach (var cell in path.Cells)
                     if (_exitsOverCell[cell.X, cell.Y] is { } arrows) path.Blocks.UnionWith(arrows);
@@ -398,14 +445,28 @@ namespace MazeOut.Core
                 Mark(path, id);
                 foreach (var cell in path.Cells) FreeCells.Remove(cell);
 
-                Cell from = path.Head;
-                for (var cell = from.Step(path.Heading); Inside(cell); from = cell, cell = cell.Step(path.Heading))
+                Trace(path);
+                foreach (var step in _steps)
                 {
-                    (_exitsOverCell[cell.X, cell.Y] ??= new List<int>()).Add(id);
-                    if (!path.Heading.IsDiagonal()) continue;
-                    var square = Cell.SquareBetween(from, cell);
+                    (_exitsOverCell[step.Cell.X, step.Cell.Y] ??= new List<int>()).Add(id);
+                    if (!step.Way.IsDiagonal()) continue;
+                    var square = Cell.SquareBetween(step.From, step.Cell);
                     (_exitsOverSquare[square.X, square.Y] ??= new List<int>()).Add(id);
                 }
+            }
+
+            bool Trace(Path path) => _portals.Trace(path.Head, path.Heading, Once, _steps, _legStarts, _entrances);
+
+            /// <summary>False when the way out runs into a portal wall or into the arrow itself.</summary>
+            bool CanLeave(Path path)
+            {
+                if (!Trace(path)) return false;
+                foreach (var step in _steps)
+                {
+                    if (path.Cells.Contains(step.Cell)) return false;
+                    if (step.Way.IsDiagonal() && path.Squares.Contains(Cell.SquareBetween(step.From, step.Cell))) return false;
+                }
+                return true;
             }
 
             public void FindGrowths(Cell hole, bool diagonals, List<Growth> found)
@@ -443,7 +504,7 @@ namespace MazeOut.Core
                 // Nothing else changed, so a new circle has to pass through this arrow.
                 _self.Clear();
                 _self.Add(id);
-                if (WaitsForAny(grown, _self))
+                if (!CanLeave(grown) || WaitsForAny(grown, _self))
                 {
                     Mark(grown, Board.None);
                     Mark(old, id);
@@ -484,19 +545,19 @@ namespace MazeOut.Core
                     if (id != Board.None && found.Add(id)) added?.Push(id);
                 }
 
-                var heading = path.Heading;
-                bool diagonal = heading.IsDiagonal();
-                Cell from = path.Head;
-                for (var cell = from.Step(heading); Inside(cell); from = cell, cell = cell.Step(heading))
+                Trace(path);
+                foreach (var step in _steps)
                 {
-                    Add(_cells[cell.X, cell.Y]);
-                    if (!diagonal) continue;
-                    var square = Cell.SquareBetween(from, cell);
+                    Add(_cells[step.Cell.X, step.Cell.Y]);
+                    if (!step.Way.IsDiagonal()) continue;
+                    var square = Cell.SquareBetween(step.From, step.Cell);
                     Add(_squares[square.X, square.Y]);
                 }
             }
 
-            static Direction Opposite(Direction direction)
+            public bool IsFree(Cell cell) => _shape.Contains(cell) && _cells[cell.X, cell.Y] == Board.None;
+
+            public static Direction Opposite(Direction direction)
             {
                 for (var other = Direction.Up; ; other++)
                     if (other.StepX() == -direction.StepX() && other.StepY() == -direction.StepY()) return other;
