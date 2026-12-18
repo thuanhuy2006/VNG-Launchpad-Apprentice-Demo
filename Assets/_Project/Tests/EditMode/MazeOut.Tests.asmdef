@@ -1,0 +1,23 @@
+{
+    "name": "MazeOut.Tests",
+    "rootNamespace": "MazeOut.Tests",
+    "references": [
+        "MazeOut.Core",
+        "MazeOut.Game",
+        "MazeOut.Editor",
+        "MazeOut.TestSupport",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

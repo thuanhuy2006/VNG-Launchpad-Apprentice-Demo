@@ -1,0 +1,7 @@
+{
+    "name": "MazeOut.Core",
+    "rootNamespace": "MazeOut.Core",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

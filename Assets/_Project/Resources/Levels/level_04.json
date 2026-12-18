@@ -1,0 +1,114 @@
+{
+    "width": 7,
+    "height": 8,
+    "timeSeconds": 180,
+    "mechanics": [
+        "portals"
+    ],
+    "shape": [],
+    "arrows": [
+        {
+            "x": 1,
+            "y": 4,
+            "moves": "DD"
+        },
+        {
+            "x": 1,
+            "y": 6,
+            "moves": "DCE"
+        },
+        {
+            "x": 5,
+            "y": 6,
+            "moves": "C"
+        },
+        {
+            "x": 3,
+            "y": 4,
+            "moves": "DL"
+        },
+        {
+            "x": 5,
+            "y": 4,
+            "moves": "DD"
+        },
+        {
+            "x": 4,
+            "y": 5,
+            "moves": "DDDL"
+        },
+        {
+            "x": 6,
+            "y": 1,
+            "moves": "DL"
+        },
+        {
+            "x": 0,
+            "y": 5,
+            "moves": "UUR"
+        },
+        {
+            "x": 4,
+            "y": 1,
+            "moves": "LDRE"
+        },
+        {
+            "x": 2,
+            "y": 2,
+            "moves": "DDL"
+        },
+        {
+            "x": 2,
+            "y": 7,
+            "moves": "DR"
+        },
+        {
+            "x": 6,
+            "y": 2,
+            "moves": "UUQQQ"
+        },
+        {
+            "x": 0,
+            "y": 4,
+            "moves": "DDDD"
+        },
+        {
+            "x": 4,
+            "y": 7,
+            "moves": "RRD"
+        }
+    ],
+    "portals": [
+        {
+            "x": 2,
+            "y": 5,
+            "mouth": "U",
+            "entrances": [
+                {
+                    "x": 1,
+                    "y": 1,
+                    "mouth": "U",
+                    "uses": 1
+                }
+            ]
+        }
+    ],
+    "recipe": {
+        "width": 7,
+        "height": 8,
+        "timeSeconds": 180,
+        "arrows": 14,
+        "difficulty": 60,
+        "complexity": 50,
+        "diagonals": 30,
+        "mechanics": [
+            "portals"
+        ],
+        "portals": 1,
+        "sharedExits": 30,
+        "seed": 141432,
+        "shape": [],
+        "drawn": [],
+        "growDrawn": false
+    }
+}

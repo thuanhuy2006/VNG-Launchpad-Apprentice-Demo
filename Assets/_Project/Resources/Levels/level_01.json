@@ -1,0 +1,51 @@
+{
+    "width": 5,
+    "height": 6,
+    "timeSeconds": 180,
+    "mechanics": [],
+    "shape": [],
+    "arrows": [
+        {
+            "x": 0,
+            "y": 3,
+            "moves": "R"
+        },
+        {
+            "x": 0,
+            "y": 4,
+            "moves": "RRRDLDLLDRDL"
+        },
+        {
+            "x": 2,
+            "y": 1,
+            "moves": "DRUU"
+        },
+        {
+            "x": 4,
+            "y": 5,
+            "moves": "LLLL"
+        },
+        {
+            "x": 4,
+            "y": 4,
+            "moves": "DDDD"
+        }
+    ],
+    "portals": [],
+    "recipe": {
+        "width": 5,
+        "height": 6,
+        "timeSeconds": 180,
+        "arrows": 5,
+        "difficulty": 30,
+        "complexity": 20,
+        "diagonals": 0,
+        "mechanics": [],
+        "portals": 0,
+        "sharedExits": 30,
+        "seed": 2,
+        "shape": [],
+        "drawn": [],
+        "growDrawn": false
+    }
+}

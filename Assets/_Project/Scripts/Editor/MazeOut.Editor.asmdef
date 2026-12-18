@@ -1,0 +1,7 @@
+{
+    "name": "MazeOut.Editor",
+    "rootNamespace": "MazeOut.Editor",
+    "references": [ "MazeOut.Core", "MazeOut.Game", "Unity.TextMeshPro", "UnityEngine.UI" ],
+    "includePlatforms": [ "Editor" ],
+    "autoReferenced": true
+}

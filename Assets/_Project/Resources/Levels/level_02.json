@@ -1,0 +1,76 @@
+{
+    "width": 6,
+    "height": 7,
+    "timeSeconds": 180,
+    "mechanics": [],
+    "shape": [],
+    "arrows": [
+        {
+            "x": 3,
+            "y": 3,
+            "moves": "UEE"
+        },
+        {
+            "x": 4,
+            "y": 2,
+            "moves": "DL"
+        },
+        {
+            "x": 2,
+            "y": 2,
+            "moves": "DC"
+        },
+        {
+            "x": 4,
+            "y": 4,
+            "moves": "CDDDL"
+        },
+        {
+            "x": 2,
+            "y": 4,
+            "moves": "LLDD"
+        },
+        {
+            "x": 4,
+            "y": 3,
+            "moves": "ZQLDDL"
+        },
+        {
+            "x": 1,
+            "y": 6,
+            "moves": "LDRRRE"
+        },
+        {
+            "x": 5,
+            "y": 4,
+            "moves": "U"
+        },
+        {
+            "x": 2,
+            "y": 0,
+            "moves": "LL"
+        },
+        {
+            "x": 2,
+            "y": 6,
+            "moves": "R"
+        }
+    ],
+    "portals": [],
+    "recipe": {
+        "width": 6,
+        "height": 7,
+        "timeSeconds": 180,
+        "arrows": 10,
+        "difficulty": 25,
+        "complexity": 35,
+        "diagonals": 40,
+        "mechanics": [],
+        "portals": 0,
+        "sharedExits": 30,
+        "seed": 3,
+        "shape": [],
+        "drawn": [],
+        "growDrawn": false
+    }
+}

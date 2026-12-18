@@ -1,0 +1,7 @@
+{
+    "name": "MazeOut.TestSupport",
+    "rootNamespace": "MazeOut.Tests",
+    "references": [ "MazeOut.Core" ],
+    "autoReferenced": false,
+    "defineConstraints": [ "UNITY_INCLUDE_TESTS" ]
+}

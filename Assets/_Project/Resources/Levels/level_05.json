@@ -1,0 +1,209 @@
+{
+    "width": 10,
+    "height": 13,
+    "timeSeconds": 180,
+    "mechanics": [
+        "portals"
+    ],
+    "shape": [],
+    "arrows": [
+        {
+            "x": 6,
+            "y": 9,
+            "moves": "C"
+        },
+        {
+            "x": 2,
+            "y": 12,
+            "moves": "L"
+        },
+        {
+            "x": 3,
+            "y": 3,
+            "moves": "LUQUUUU"
+        },
+        {
+            "x": 9,
+            "y": 5,
+            "moves": "L"
+        },
+        {
+            "x": 2,
+            "y": 2,
+            "moves": "QULUUU"
+        },
+        {
+            "x": 0,
+            "y": 8,
+            "moves": "U"
+        },
+        {
+            "x": 2,
+            "y": 1,
+            "moves": "Q"
+        },
+        {
+            "x": 6,
+            "y": 4,
+            "moves": "E"
+        },
+        {
+            "x": 5,
+            "y": 10,
+            "moves": "QZ"
+        },
+        {
+            "x": 3,
+            "y": 6,
+            "moves": "Q"
+        },
+        {
+            "x": 7,
+            "y": 12,
+            "moves": "R"
+        },
+        {
+            "x": 9,
+            "y": 12,
+            "moves": "Z"
+        },
+        {
+            "x": 0,
+            "y": 11,
+            "moves": "U"
+        },
+        {
+            "x": 8,
+            "y": 2,
+            "moves": "RDL"
+        },
+        {
+            "x": 5,
+            "y": 3,
+            "moves": "ZCEEU"
+        },
+        {
+            "x": 2,
+            "y": 6,
+            "moves": "D"
+        },
+        {
+            "x": 6,
+            "y": 10,
+            "moves": "UL"
+        },
+        {
+            "x": 0,
+            "y": 1,
+            "moves": "DRRRRRRRRR"
+        },
+        {
+            "x": 3,
+            "y": 11,
+            "moves": "Z"
+        },
+        {
+            "x": 8,
+            "y": 9,
+            "moves": "R"
+        },
+        {
+            "x": 6,
+            "y": 8,
+            "moves": "DDLLDD"
+        },
+        {
+            "x": 2,
+            "y": 8,
+            "moves": "CRRUUQZL"
+        },
+        {
+            "x": 3,
+            "y": 5,
+            "moves": "DCEURER"
+        },
+        {
+            "x": 4,
+            "y": 1,
+            "moves": "LU"
+        },
+        {
+            "x": 8,
+            "y": 4,
+            "moves": "DZDL"
+        },
+        {
+            "x": 8,
+            "y": 10,
+            "moves": "RU"
+        },
+        {
+            "x": 1,
+            "y": 1,
+            "moves": "QU"
+        },
+        {
+            "x": 4,
+            "y": 9,
+            "moves": "Z"
+        },
+        {
+            "x": 9,
+            "y": 6,
+            "moves": "UU"
+        },
+        {
+            "x": 9,
+            "y": 4,
+            "moves": "D"
+        },
+        {
+            "x": 1,
+            "y": 11,
+            "moves": "Z"
+        },
+        {
+            "x": 7,
+            "y": 7,
+            "moves": "EQUUQLLLZZ"
+        },
+        {
+            "x": 6,
+            "y": 3,
+            "moves": "Z"
+        }
+    ],
+    "portals": [
+        {
+            "x": 4,
+            "y": 8,
+            "mouth": "U",
+            "entrances": [
+                {
+                    "x": 8,
+                    "y": 7,
+                    "mouth": "Q",
+                    "uses": 1
+                }
+            ]
+        }
+    ],
+    "recipe": {
+        "width": 10,
+        "height": 13,
+        "timeSeconds": 180,
+        "arrows": 33,
+        "difficulty": 60,
+        "complexity": 60,
+        "diagonals": 40,
+        "mechanics": [
+            "portals"
+        ],
+        "portals": 1,
+        "sharedExits": 30,
+        "seed": 590169,
+        "shape": [],
+        "drawn": [],
+        "growDrawn": false
+    }
+}
