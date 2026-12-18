@@ -79,6 +79,8 @@ namespace MazeOut.PlayTests
             }
             Assert.AreEqual(2, mostPieces, "half in the entrance, half out of the exit");
             Assert.IsNull(_game.View.Get(0));
+            // The second piece of body went with the arrow; once a copy of the whole arrow was left behind.
+            Assert.IsEmpty(Object.FindObjectsByType<ArrowView>(), "something of an arrow is left on the board");
         }
     }
 }

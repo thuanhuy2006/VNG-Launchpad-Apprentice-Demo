@@ -113,6 +113,7 @@ namespace MazeOut.Game
                     continue;
                 }
                 var ray = piece == 0 ? aim : Extra(_moreAims, aim, piece - 1);
+                ray.positionCount = 2;
                 ray.SetPosition(0, from);
                 ray.SetPosition(1, points[i]);
                 ray.enabled = true;
@@ -174,12 +175,30 @@ namespace MazeOut.Game
             BuildTrack();
         }
 
-        static LineRenderer Extra(List<LineRenderer> pool, LineRenderer original, int index)
+        // A fresh line inside this arrow, drawn like the original, so that it goes when the arrow goes.
+        // (Copying the original's object would copy the whole arrow when the line sits on the arrow itself.)
+        LineRenderer Extra(List<LineRenderer> pool, LineRenderer original, int index)
         {
             while (pool.Count <= index)
             {
-                var copy = Instantiate(original, original.transform.parent);
-                copy.name = original.name + " " + (pool.Count + 2);
+                var piece = new GameObject(original.name + " " + (pool.Count + 2));
+                piece.layer = original.gameObject.layer;
+                piece.transform.SetParent(transform, false);
+                var copy = piece.AddComponent<LineRenderer>();
+                copy.useWorldSpace = original.useWorldSpace;
+                copy.sharedMaterials = original.sharedMaterials;
+                copy.widthCurve = original.widthCurve;
+                copy.widthMultiplier = original.widthMultiplier;
+                copy.colorGradient = original.colorGradient;
+                copy.numCornerVertices = original.numCornerVertices;
+                copy.numCapVertices = original.numCapVertices;
+                copy.alignment = original.alignment;
+                copy.textureMode = original.textureMode;
+                copy.sortingLayerID = original.sortingLayerID;
+                copy.sortingOrder = original.sortingOrder;
+                copy.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                copy.receiveShadows = false;
+                copy.positionCount = 0;
                 pool.Add(copy);
             }
             return pool[index];
