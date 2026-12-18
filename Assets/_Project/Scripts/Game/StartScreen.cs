@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using MazeOut.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,6 +36,8 @@ namespace MazeOut.Game
         [SerializeField, Range(0.05f, 1f), Tooltip("Seconds the screen takes to fade away.")] float fadeDuration = 0.3f;
 
         readonly List<Button> _levelButtons = new();
+        // The level the play button opens.
+        int _target;
         CanvasGroup _group;
         bool _leaving;
 
@@ -90,24 +93,27 @@ namespace MazeOut.Game
             Refresh();
         }
 
-        /// <summary>Plays the level the game opened with: the one the player reached.</summary>
-        public void Play()
-        {
-            if (_leaving) return;
-            StartCoroutine(Leave());
-        }
+        /// <summary>
+        /// Goes back to the board underneath while it is still being played; after a win opens the next level,
+        /// after a loss starts the level again.
+        /// </summary>
+        public void Play() => PlayLevel(_target);
 
         public void PlayLevel(int number)
         {
             if (_leaving) return;
-            if (number != game.LevelNumber) game.PlayLevel(number);
+            if (number != game.LevelNumber || !game.IsPlaying) game.PlayLevel(number);
             StartCoroutine(Leave());
         }
 
         void Refresh()
         {
             int count = LevelCatalog.Count;
-            int current = game.LevelNumber;
+            // A cleared board has already saved the level after it.
+            bool won = game.Round != null && game.Round.State == RoundState.Won;
+            int current = won ? Progress.LevelToOpen(count) : game.LevelNumber;
+            if (current < 1 || current > count) current = 1;
+            _target = current;
             int reached = Mathf.Max(Progress.Reached(count), current);
             levelLabel.text = $"Level {current}";
 

@@ -123,6 +123,45 @@ namespace MazeOut.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator Clock_BlinksNearTheEnd_AndNotBefore()
+        {
+            _game.Load(Timed(Open, 60));
+            yield return null;
+            float lowest = 1f;
+            for (float t = 0; t < 0.6f; t += Time.deltaTime)
+            {
+                yield return null;
+                lowest = Mathf.Min(lowest, _hud.TimeAlpha);
+            }
+            Assert.AreEqual(1f, lowest, "blinks with a minute left");
+
+            _game.Round.Tick(52f);
+            float highest = 0f;
+            for (float t = 0; t < 0.6f; t += Time.deltaTime)
+            {
+                yield return null;
+                lowest = Mathf.Min(lowest, _hud.TimeAlpha);
+                highest = Mathf.Max(highest, _hud.TimeAlpha);
+            }
+            Assert.Less(lowest, 0.5f, "never fades");
+            Assert.Greater(highest, 0.9f, "never comes back");
+        }
+
+        [UnityTest]
+        public IEnumerator LevelFile_ShowsItsNumber_AndATestBoardDoesNot()
+        {
+            _game.PlayLevel(2);
+            yield return null;
+            Assert.AreEqual("Level 2", _hud.LevelText);
+            Assert.IsTrue(_hud.HomeButton.gameObject.activeSelf);
+
+            _game.Load(TestLevels.Parse(Open));
+            yield return null;
+            Assert.AreEqual("", _hud.LevelText);
+            Assert.IsFalse(_hud.HomeButton.gameObject.activeSelf, "home from a board that is not a level");
+        }
+
+        [UnityTest]
         public IEnumerator LostMessages_FitOnTheScreen()
         {
             var lost = _screen.LostMessage;

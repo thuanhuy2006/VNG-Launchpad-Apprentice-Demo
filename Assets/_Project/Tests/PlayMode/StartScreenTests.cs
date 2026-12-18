@@ -66,6 +66,50 @@ namespace MazeOut.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator HomeButton_BringsTheScreenBack_AndTheClockWaits()
+        {
+            _start.PlayButton.onClick.Invoke();
+            yield return Wait.Until(() => !_start.IsShown, 2f, "the start screen stays");
+            Assert.AreEqual(TapResult.Released, _game.TapScreen(FreeArrowOnScreen()));
+            int left = _game.Board.Remaining;
+
+            var hud = Object.FindAnyObjectByType<HudView>();
+            hud.HomeButton.onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(_start.IsShown);
+            float time = _game.Round.TimeLeft;
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(time, _game.Round.TimeLeft, "the clock ran under the start screen");
+
+            // Play goes back to the same board.
+            _start.PlayButton.onClick.Invoke();
+            yield return Wait.Until(() => !_start.IsShown, 2f, "the start screen stays");
+            Assert.AreEqual(left, _game.Board.Remaining);
+            Assert.AreEqual(1, _game.LevelNumber);
+        }
+
+        [UnityTest]
+        public IEnumerator AfterAWin_PlayOpensTheNextLevel()
+        {
+            if (LevelCatalog.Count < 2) Assert.Ignore("needs two levels");
+            _start.PlayButton.onClick.Invoke();
+            yield return Wait.Until(() => !_start.IsShown, 2f, "the start screen stays");
+            while (_game.Board.Remaining > 0)
+            {
+                var head = _game.Board.Level.Arrows[_game.Board.ExitableArrows()[0]].Head;
+                _game.TapCell(new Vector2(head.X, head.Y));
+            }
+
+            _start.Show();
+            yield return null;
+            Assert.AreEqual("Level 2", _start.LevelLabel.text);
+            _start.PlayButton.onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(2, _game.LevelNumber);
+            Assert.IsTrue(_game.IsPlaying);
+        }
+
+        [UnityTest]
         public IEnumerator NewGame_OpensOnlyTheFirstLevel()
         {
             Assert.AreEqual("Level 1", _start.LevelLabel.text);
