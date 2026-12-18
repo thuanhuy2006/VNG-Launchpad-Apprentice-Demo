@@ -6,41 +6,44 @@
     "shape": [],
     "arrows": [
         {
-            "x": 3,
-            "y": 2,
-            "moves": "ULDDD"
-        },
-        {
-            "x": 3,
-            "y": 1,
-            "moves": "D"
-        },
-        {
-            "x": 4,
+            "x": 0,
             "y": 3,
-            "moves": "DDD"
+            "moves": "R"
         },
         {
-            "x": 1,
-            "y": 0,
-            "moves": "L"
+            "x": 0,
+            "y": 4,
+            "moves": "RRRDLDLLDRDL"
+        },
+        {
+            "x": 2,
+            "y": 1,
+            "moves": "DRUU"
         },
         {
             "x": 4,
             "y": 5,
-            "moves": "LLLLDDDDRUUURRR"
+            "moves": "LLLL"
+        },
+        {
+            "x": 4,
+            "y": 4,
+            "moves": "DDDD"
         }
     ],
+    "portals": [],
     "recipe": {
         "width": 5,
         "height": 6,
         "timeSeconds": 180,
         "arrows": 5,
-        "difficulty": 10,
+        "difficulty": 30,
         "complexity": 20,
         "diagonals": 0,
         "mechanics": [],
-        "seed": 1,
+        "portals": 0,
+        "sharedExits": 30,
+        "seed": 2,
         "shape": [],
         "drawn": [],
         "growDrawn": false

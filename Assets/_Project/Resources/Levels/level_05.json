@@ -1,221 +1,207 @@
 {
-    "width": 14,
-    "height": 19,
+    "width": 10,
+    "height": 13,
     "timeSeconds": 180,
-    "mechanics": [],
+    "mechanics": [
+        "portals"
+    ],
     "shape": [],
     "arrows": [
         {
+            "x": 6,
+            "y": 9,
+            "moves": "C"
+        },
+        {
             "x": 2,
-            "y": 18,
-            "moves": "LLD"
-        },
-        {
-            "x": 3,
-            "y": 18,
-            "moves": "Z"
-        },
-        {
-            "x": 7,
-            "y": 18,
-            "moves": "LLL"
-        },
-        {
-            "x": 8,
-            "y": 18,
-            "moves": "DDDDZLLUU"
-        },
-        {
-            "x": 4,
-            "y": 17,
-            "moves": "RRRDL"
-        },
-        {
-            "x": 4,
-            "y": 15,
-            "moves": "LDD"
+            "y": 12,
+            "moves": "L"
         },
         {
             "x": 3,
             "y": 3,
-            "moves": "UL"
+            "moves": "LUQUUUU"
         },
         {
-            "x": 13,
+            "x": 9,
             "y": 5,
-            "moves": "LDRDDDD"
+            "moves": "L"
+        },
+        {
+            "x": 2,
+            "y": 2,
+            "moves": "QULUUU"
         },
         {
             "x": 0,
-            "y": 14,
-            "moves": "DD"
+            "y": 8,
+            "moves": "U"
+        },
+        {
+            "x": 2,
+            "y": 1,
+            "moves": "Q"
         },
         {
             "x": 6,
             "y": 4,
-            "moves": "LDDZQ"
-        },
-        {
-            "x": 10,
-            "y": 10,
-            "moves": "LUQU"
-        },
-        {
-            "x": 13,
-            "y": 7,
-            "moves": "DLZLUURUUUQQ"
-        },
-        {
-            "x": 9,
-            "y": 13,
-            "moves": "CCRRDL"
-        },
-        {
-            "x": 12,
-            "y": 8,
-            "moves": "URD"
-        },
-        {
-            "x": 5,
-            "y": 12,
-            "moves": "QU"
-        },
-        {
-            "x": 1,
-            "y": 4,
-            "moves": "EU"
-        },
-        {
-            "x": 8,
-            "y": 0,
-            "moves": "RRULLQERRR"
-        },
-        {
-            "x": 0,
-            "y": 3,
-            "moves": "DDDR"
-        },
-        {
-            "x": 1,
-            "y": 1,
-            "moves": "CRRR"
-        },
-        {
-            "x": 11,
-            "y": 6,
             "moves": "E"
         },
         {
             "x": 5,
-            "y": 9,
-            "moves": "UUERCDDRRDLLDR"
-        },
-        {
-            "x": 0,
-            "y": 16,
-            "moves": "D"
-        },
-        {
-            "x": 6,
-            "y": 6,
-            "moves": "DCRRUULDLUU"
+            "y": 10,
+            "moves": "QZ"
         },
         {
             "x": 3,
-            "y": 1,
-            "moves": "LUU"
+            "y": 6,
+            "moves": "Q"
+        },
+        {
+            "x": 7,
+            "y": 12,
+            "moves": "R"
         },
         {
             "x": 9,
-            "y": 14,
-            "moves": "RDCRUURDD"
+            "y": 12,
+            "moves": "Z"
+        },
+        {
+            "x": 0,
+            "y": 11,
+            "moves": "U"
         },
         {
             "x": 8,
             "y": 2,
-            "moves": "RRRDDR"
+            "moves": "RDL"
+        },
+        {
+            "x": 5,
+            "y": 3,
+            "moves": "ZCEEU"
+        },
+        {
+            "x": 2,
+            "y": 6,
+            "moves": "D"
+        },
+        {
+            "x": 6,
+            "y": 10,
+            "moves": "UL"
+        },
+        {
+            "x": 0,
+            "y": 1,
+            "moves": "DRRRRRRRRR"
+        },
+        {
+            "x": 3,
+            "y": 11,
+            "moves": "Z"
+        },
+        {
+            "x": 8,
+            "y": 9,
+            "moves": "R"
+        },
+        {
+            "x": 6,
+            "y": 8,
+            "moves": "DDLLDD"
+        },
+        {
+            "x": 2,
+            "y": 8,
+            "moves": "CRRUUQZL"
+        },
+        {
+            "x": 3,
+            "y": 5,
+            "moves": "DCEURER"
         },
         {
             "x": 4,
-            "y": 2,
-            "moves": "UUQUUE"
+            "y": 1,
+            "moves": "LU"
         },
         {
-            "x": 10,
+            "x": 8,
             "y": 4,
-            "moves": "RCDD"
+            "moves": "DZDL"
         },
         {
-            "x": 13,
-            "y": 18,
-            "moves": "LLD"
+            "x": 8,
+            "y": 10,
+            "moves": "RU"
+        },
+        {
+            "x": 1,
+            "y": 1,
+            "moves": "QU"
+        },
+        {
+            "x": 4,
+            "y": 9,
+            "moves": "Z"
+        },
+        {
+            "x": 9,
+            "y": 6,
+            "moves": "UU"
+        },
+        {
+            "x": 9,
+            "y": 4,
+            "moves": "D"
         },
         {
             "x": 1,
             "y": 11,
-            "moves": "DDDRRULU"
-        },
-        {
-            "x": 1,
-            "y": 7,
-            "moves": "R"
-        },
-        {
-            "x": 4,
-            "y": 10,
-            "moves": "UULQQUUU"
-        },
-        {
-            "x": 4,
-            "y": 5,
-            "moves": "RULURREUUULDDDLQQQQZD"
-        },
-        {
-            "x": 12,
-            "y": 17,
-            "moves": "DDRUU"
-        },
-        {
-            "x": 0,
-            "y": 9,
-            "moves": "DDDRDLDCD"
-        },
-        {
-            "x": 10,
-            "y": 16,
-            "moves": "DLUUURDCDDD"
+            "moves": "Z"
         },
         {
             "x": 7,
-            "y": 15,
-            "moves": "DLUQLL"
-        },
-        {
-            "x": 1,
-            "y": 13,
-            "moves": "CC"
+            "y": 7,
+            "moves": "EQUUQLLLZZ"
         },
         {
             "x": 6,
-            "y": 1,
-            "moves": "RDLQEUR"
-        },
+            "y": 3,
+            "moves": "Z"
+        }
+    ],
+    "portals": [
         {
-            "x": 2,
-            "y": 14,
-            "moves": "UUE"
+            "x": 4,
+            "y": 8,
+            "mouth": "U",
+            "entrances": [
+                {
+                    "x": 8,
+                    "y": 7,
+                    "mouth": "Q",
+                    "uses": 1
+                }
+            ]
         }
     ],
     "recipe": {
-        "width": 14,
-        "height": 19,
+        "width": 10,
+        "height": 13,
         "timeSeconds": 180,
-        "arrows": 40,
-        "difficulty": 100,
+        "arrows": 33,
+        "difficulty": 60,
         "complexity": 60,
-        "diagonals": 30,
-        "mechanics": [],
-        "seed": 1,
+        "diagonals": 40,
+        "mechanics": [
+            "portals"
+        ],
+        "portals": 1,
+        "sharedExits": 30,
+        "seed": 590169,
         "shape": [],
         "drawn": [],
         "growDrawn": false
