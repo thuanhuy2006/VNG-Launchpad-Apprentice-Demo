@@ -59,6 +59,12 @@ namespace MazeOut.Core
                 var board = new Board(level);
                 for (int blocker = board.BlockerOf(id); blocker != Board.None; blocker = board.BlockerOf(id))
                 {
+                    // A portal that never lets it through: the arrow can never leave.
+                    if (blocker == Board.Wall)
+                    {
+                        blockerCounts[id] = int.MaxValue / 2;
+                        break;
+                    }
                     blocks[blocker].Add(id);
                     blockerCounts[id]++;
                     board.Remove(blocker);
