@@ -24,6 +24,8 @@ namespace MazeOut.Game
         const float HoldReach = 1f;
 
         readonly List<RaycastResult> _uiHits = new();
+        readonly List<Vector2> _way = new();
+        readonly List<bool> _jumps = new();
         // The arrow being held, also while the finger is off it.
         int _held = ArrowPicker.None;
 
@@ -137,7 +139,12 @@ namespace MazeOut.Game
             return aiming ? Tap(id) : TapResult.Ignored;
         }
 
-        void Aim(int id) => boardView.Get(id).ShowAim(boardView.DistanceOffScreen(Board.Level.Arrows[id]));
+        // The ray passes over arrows, so it never tells whether the way is free, but it does follow portals.
+        void Aim(int id)
+        {
+            boardView.Way(Board.Fly(id, throughArrows: true), _way, _jumps);
+            boardView.Get(id).ShowAim(_way, _jumps);
+        }
 
         void LetGo()
         {
@@ -171,12 +178,14 @@ namespace MazeOut.Game
             var view = boardView.Get(id);
             if (view.IsBusy) return TapResult.Ignored;
 
-            if (!Board.CanExit(id))
+            var flight = Board.Fly(id);
+            boardView.Way(flight, _way, _jumps);
+            if (!flight.IsFree)
             {
                 Combo.Break();
-                int blocker = Board.BlockerOf(id);
-                var heading = Board.Level.Arrows[id].Heading;
-                view.PlayBlocked(Board.DistanceToBlocker(id), () =>
+                int blocker = flight.Blocker;
+                var heading = flight.Last.Way;
+                view.PlayBlocked(_way, _jumps, flight.DistanceToBlocker, () =>
                 {
                     boardView.PlayImpact(blocker, heading);
                     ArrowBumped?.Invoke();
@@ -186,10 +195,12 @@ namespace MazeOut.Game
 
             // Free the cells right away so the next arrow can be tapped without waiting.
             Board.Remove(id);
+            boardView.ShowUses(Board);
+            boardView.PulsePortals(flight.Entrances);
             // Now rather than with the next button, so that closing the game here loses nothing.
             if (Board.Remaining == 0 && LevelNumber > 0) Progress.Save(LevelNumber + 1);
             Combo.Hit();
-            view.PlayExit(boardView.DistanceOffScreen(Board.Level.Arrows[id]), Combo.Count);
+            view.PlayExit(_way, _jumps, Combo.Count);
             ArrowReleased?.Invoke();
             BoardChanged?.Invoke();
             return TapResult.Released;
