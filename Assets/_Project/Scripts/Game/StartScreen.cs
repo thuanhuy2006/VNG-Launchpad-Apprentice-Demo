@@ -50,9 +50,18 @@ namespace MazeOut.Game
             if (!ShowOnLaunch) gameObject.SetActive(false);
         }
 
-        void OnEnable() => playButton.onClick.AddListener(Play);
+        // The clock waits while the board is covered.
+        void OnEnable()
+        {
+            playButton.onClick.AddListener(Play);
+            game.Paused = true;
+        }
 
-        void OnDisable() => playButton.onClick.RemoveListener(Play);
+        void OnDisable()
+        {
+            playButton.onClick.RemoveListener(Play);
+            game.Paused = false;
+        }
 
         IEnumerator Start()
         {
@@ -126,6 +135,7 @@ namespace MazeOut.Game
         {
             _leaving = true;
             _group.blocksRaycasts = false;
+            game.Paused = false;
             var start = playButton.transform.localScale;
             for (float time = 0f; time < fadeDuration; time += Time.unscaledDeltaTime)
             {

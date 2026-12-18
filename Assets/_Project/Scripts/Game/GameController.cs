@@ -10,6 +10,7 @@ namespace MazeOut.Game
     /// <summary>
     /// Turns taps into moves: asks the rules, then plays the matching animation. Holding an arrow
     /// shows its way out, lifting the finger sends it, and sliding off it first cancels.
+    /// Also keeps the try going: a blocked arrow costs a heart, and the clock runs down while the board is in play.
     /// </summary>
     public sealed class GameController : MonoBehaviour
     {
@@ -34,10 +35,17 @@ namespace MazeOut.Game
         public event Action ArrowReleased;
         /// <summary>Raised when a blocked arrow reaches the one in its way.</summary>
         public event Action ArrowBumped;
+        /// <summary>Raised when the hearts or the time run out. Taps do nothing until the board is restarted.</summary>
+        public event Action RoundLost;
 
         public Board Board { get; private set; }
         public BoardView View => boardView;
         public Combo Combo { get; private set; }
+        /// <summary>The hearts and the time left on this board.</summary>
+        public Round Round { get; private set; }
+        public bool IsPlaying => Round != null && Round.IsPlaying;
+        /// <summary>Stops the clock, while a screen covers the board.</summary>
+        public bool Paused { get; set; }
         /// <summary>The level file being played, counted from 1, or 0 for a board that is not a level file.</summary>
         public int LevelNumber { get; private set; }
         public bool HasNextLevel => LevelNumber > 0 && LevelNumber < LevelCatalog.Count;
@@ -60,6 +68,7 @@ namespace MazeOut.Game
         void Update()
         {
             Combo.Tick(Time.deltaTime);
+            if (!Paused && Round != null && Round.Tick(Time.deltaTime)) Lose();
             var pointer = Pointer.current;
             if (pointer == null) return;
             var position = pointer.position.ReadValue();
@@ -99,6 +108,7 @@ namespace MazeOut.Game
             _held = ArrowPicker.None;
             Combo.Break();
             Board = new Board(level);
+            Round = new Round(level.TimeSeconds);
             boardView.Build(level);
             BoardChanged?.Invoke();
         }
@@ -112,7 +122,7 @@ namespace MazeOut.Game
         public void Press(Vector2 position)
         {
             LetGo();
-            if (IsOverUi(position)) return;
+            if (!IsPlaying || IsOverUi(position)) return;
             var cell = boardView.ScreenToCell(position);
             int id = ArrowPicker.Pick(Board, cell.x, cell.y);
             if (id == ArrowPicker.None || boardView.Get(id).IsBusy) return;
@@ -152,6 +162,13 @@ namespace MazeOut.Game
             _held = ArrowPicker.None;
         }
 
+        void Lose()
+        {
+            LetGo();
+            Combo.Break();
+            RoundLost?.Invoke();
+        }
+
         /// <summary>A short tap: press and let go at once.</summary>
         public TapResult TapScreen(Vector2 position)
         {
@@ -175,6 +192,7 @@ namespace MazeOut.Game
 
         TapResult Tap(int id)
         {
+            if (!IsPlaying) return TapResult.Ignored;
             var view = boardView.Get(id);
             if (view.IsBusy) return TapResult.Ignored;
 
@@ -190,6 +208,7 @@ namespace MazeOut.Game
                     boardView.PlayImpact(blocker, heading);
                     ArrowBumped?.Invoke();
                 });
+                if (Round.Miss()) Lose();
                 return TapResult.Blocked;
             }
 
@@ -198,7 +217,11 @@ namespace MazeOut.Game
             boardView.ShowUses(Board);
             boardView.PulsePortals(flight.Entrances);
             // Now rather than with the next button, so that closing the game here loses nothing.
-            if (Board.Remaining == 0 && LevelNumber > 0) Progress.Save(LevelNumber + 1);
+            if (Board.Remaining == 0)
+            {
+                Round.Win();
+                if (LevelNumber > 0) Progress.Save(LevelNumber + 1);
+            }
             Combo.Hit();
             view.PlayExit(_way, _jumps, Combo.Count);
             ArrowReleased?.Invoke();
