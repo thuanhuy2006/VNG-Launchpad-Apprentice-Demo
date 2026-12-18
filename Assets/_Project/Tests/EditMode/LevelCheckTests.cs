@@ -33,7 +33,8 @@ namespace MazeOut.Tests
             Assert.IsTrue(check.IsGood, check.Problem);
             Assert.AreEqual("level_01", check.Name);
             Assert.AreEqual(2, check.Report.MinTaps);
-            Assert.AreEqual(5, check.SecondsPerTap, 1e-6);
+            // The board's time shared out over its 2 taps.
+            Assert.AreEqual(TestLevels.Data(TestLevels.Blocked).timeSeconds / 2.0, check.SecondsPerTap, 1e-6);
             Assert.Greater(check.WinRate, 0);
         }
 
@@ -99,7 +100,8 @@ namespace MazeOut.Tests
                 System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("vi-VN");
                 string row = LevelCheck.ToCsv(CheckAll()).Split('\n')[1];
                 Assert.AreEqual(8, row.Split(',').Length, row);
-                StringAssert.Contains("5.00", row);
+                // A number with a decimal point, whatever time the test boards are given.
+                StringAssert.IsMatch(@"(^|,)\d+\.\d\d(,|$)", row.Trim());
             }
             finally
             {
