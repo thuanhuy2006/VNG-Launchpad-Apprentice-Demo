@@ -38,7 +38,8 @@ namespace MazeOut.Tests
             {
                 width = int.Parse(size[0]),
                 height = int.Parse(size[1]),
-                timeSeconds = 10,
+                // Long enough that the clock never ends a test by itself.
+                timeSeconds = 600,
                 arrows = sections[0].Split(',').Select(text =>
                 {
                     var words = text.Trim().Split(' ');
