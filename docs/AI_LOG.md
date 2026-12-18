@@ -13,3 +13,4 @@
 | Bàn có hình, vẽ tay | Claude Code | Thêm phần tô hình bàn, đọc hình từ ảnh, vẽ sẵn mũi tên; công cụ lấp phần còn lại và kiểm tra giải được, kèm test | Không |
 | Thang độ khó | Claude Code | Thêm bước tinh chỉnh bàn: Difficulty 100 thì mỗi lúc chỉ một mũi tên thoát được; sinh lại 5 màn, kèm test | Chơi thử thấy mức 100 vẫn dễ, yêu cầu định nghĩa lại mức khó nhất |
 | Chuỗi combo, âm thanh, pháo hoa | Claude Code | Đếm số mũi tên gỡ đúng liên tiếp dưới 2 giây, hiện số và thanh thời gian, hiệu ứng to dần; tự tổng hợp tiếng cao dần theo chuỗi và tiếng khi bị chặn; pháo hoa, nhạc thắng và chữ nhiều màu khi xong màn, kèm test | Chơi thử thấy chữ chuỗi và chữ thắng bị mất nét do font, âm thanh khó nghe; yêu cầu sửa cả hai |
+| Màn hình bắt đầu | Claude | Viết màn hình bắt đầu: tên game, nút Play, nút chọn màn khoá màn chưa tới, nhớ màn xa nhất; menu dựng màn hình vào scene, kèm test | Chưa biên dịch và chạy thử trong Unity lúc viết |

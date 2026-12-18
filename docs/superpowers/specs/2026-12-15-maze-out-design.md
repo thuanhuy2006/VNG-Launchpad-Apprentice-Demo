@@ -88,7 +88,9 @@ Theo nhịp game mẫu: màn 1–4 nhiều mũi tên dần lên, màn 5 khó h�
 
 **Cách lưu:** mỗi màn là một file JSON trong `Resources/Levels/`, đặt tên `level_NN.json`, định dạng ghi trong `CLAUDE.md`. Game tự đọc mọi file theo thứ tự tên, nên thêm màn 6 chỉ là thêm `level_06.json`. Lưới chọn màn, nút Next và màn hình hoàn thành đều lấy số màn từ đây.
 
-**Lưu tiến trình:** game chỉ nhớ người chơi đang ở màn nào (`Progress`, PlayerPrefs khoá `mazeout.level`; trên web là bộ nhớ của trình duyệt). Mở lại game thì vào đúng màn đó với bàn đầy đủ, không nhớ các mũi tên đã gỡ. Gỡ xong bàn là lưu ngay màn kế, không đợi bấm nút. Xong màn cuối thì lần sau bắt đầu lại từ màn 1. Bàn mở thử từ công cụ sinh màn không được lưu. Xoá tiến trình khi thử: menu `MazeOut > Clear Saved Progress`.
+**Lưu tiến trình:** game chỉ nhớ người chơi đang ở màn nào (`Progress`, PlayerPrefs khoá `mazeout.level`; trên web là bộ nhớ của trình duyệt). Mở lại game thì vào đúng màn đó với bàn đầy đủ, không nhớ các mũi tên đã gỡ. Gỡ xong bàn là lưu ngay màn kế, không đợi bấm nút. Xong màn cuối thì lần sau bắt đầu lại từ màn 1. Bàn mở thử từ công cụ sinh màn không được lưu. Game cũng nhớ màn xa nhất từng mở (khoá `mazeout.level.reached`), để chơi lại màn cũ không khoá các màn sau. Xoá tiến trình khi thử: menu `MazeOut > Clear Saved Progress`.
+
+**Màn hình bắt đầu:** mở game là thấy màn hình trắng phủ lên bàn: tên game chữ nhiều màu, dòng hướng dẫn ngắn, nút Play tròn màu xanh lá phập phồng, dòng `Level N` cho biết nút Play mở màn nào, và một nút tròn cho mỗi file màn. Màn đã tới thì mở (màn đang chơi xanh lá, còn lại xanh dương), màn chưa tới thì xám và khoá. Bấm nút thì màn hình mờ đi trong 0,3 giây và chạm lên bàn được ngay. Bàn mở thử từ công cụ sinh màn bỏ qua màn hình này. Màn hình nằm trên canvas riêng `Start Screen` trong `Main.unity`, dựng bằng menu `MazeOut > Build Start Screen`.
 
 ## Công cụ kiểm tra màn (điểm cộng)
 

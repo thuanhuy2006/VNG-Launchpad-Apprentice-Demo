@@ -3,7 +3,8 @@ using NUnit.Framework;
 
 namespace MazeOut.PlayTests
 {
-    /// <summary>Gives the tests progress of their own, so that of whoever runs them stays as it is.</summary>
+    /// <summary>Gives the tests progress of their own, so that of whoever runs them stays as it is,
+    /// and leaves out the start screen, so that they can play the board at once.</summary>
     [SetUpFixture]
     public class TestProgress
     {
@@ -12,6 +13,7 @@ namespace MazeOut.PlayTests
         {
             Progress.Key = "mazeout.level.test";
             Progress.Clear();
+            StartScreen.ShowOnLaunch = false;
         }
 
         [OneTimeTearDown]
@@ -19,6 +21,7 @@ namespace MazeOut.PlayTests
         {
             Progress.Clear();
             Progress.Key = Progress.DefaultKey;
+            StartScreen.ShowOnLaunch = true;
         }
     }
 }

@@ -49,12 +49,13 @@ Assets/_Project/
   Tests/EditMode/  MazeOut.Tests
   Tests/Shared/    MazeOut.TestSupport – bàn nhỏ dùng chung cho test, viết gọn "4x3: 0 0 UR, 3 0 UU"
   Tests/PlayMode/  MazeOut.PlayTests – chạy bằng `unity command test run --mode playmode --async-tests true`
-  Scripts/Editor/  MazeOut.Editor – công cụ sinh màn và kiểm tra màn
+  Scripts/Editor/  MazeOut.Editor – công cụ sinh màn và kiểm tra màn; `MazeOut > Build Start Screen` dựng lại màn hình bắt đầu trong Main.unity
   Resources/Levels/  mỗi màn một file level_NN.json
   Scenes/Main.unity
   Prefabs/Arrow.prefab   màu, độ dày, đầu mũi tên, tia ngắm, tốc độ, hiệu ứng đúng/sai chỉnh tại đây
   Prefabs/SuccessBurst, BlockedBurst.prefab   tia và vòng sáng khi chọn đúng, chọn sai
   Prefabs/Portal.prefab, PortalLink.prefab   cổng (các lớp hình trắng trong Sprites/Portal, tô màu theo cặp) và đường nối mờ giữa cổng vào và cổng ra
+  Scenes/Main.unity › Start Screen   màn hình bắt đầu (canvas riêng, StartScreen): tên game, nút Play, nút chọn màn; màu và nhịp chỉnh tại đây. Test tắt nó qua `StartScreen.ShowOnLaunch`
   Prefabs/FireworkBurst.prefab   một quả pháo hoa; số lượng, nhịp, cỡ, màu chỉnh ở Fireworks trong Main.unity
   Audio/           tiếng khi thoát, khi bị chặn, pháo nổ, nhạc thắng, tự tổng hợp; phát bởi Sfx trong Main.unity
   Fonts/GameFont.asset   font cho mọi chữ trong game, chỉ có ký tự ASCII vẽ sẵn; không dùng font mặc định của TextMeshPro
