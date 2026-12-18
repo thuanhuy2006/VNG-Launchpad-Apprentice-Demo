@@ -59,12 +59,25 @@ namespace MazeOut.Game
 
         readonly List<Vector2> _path = new();
         readonly List<Vector2> _visible = new();
+        // Where it flies after the head, through any portals. Empty means straight on, for as long as needed.
+        readonly List<Vector2> _flight = new();
+        readonly List<bool> _flightJumps = new();
+        readonly List<Vector2> _track = new();
+        readonly List<bool> _trackJumps = new();
+        readonly List<List<Vector2>> _runs = new();
+        // Copies of the body and the ray, for the parts on the far side of a portal.
+        readonly List<LineRenderer> _moreBodies = new();
+        readonly List<LineRenderer> _moreAims = new();
         Vector2 _direction = Vector2.up;
         float _length;
         Coroutine _flinch;
 
         public bool IsBusy { get; private set; }
         public bool IsAiming => aim.enabled;
+        /// <summary>Pieces of the ray: more than one when it goes through portals.</summary>
+        public int AimPieces => (aim.enabled ? 1 : 0) + _moreAims.FindAll(piece => piece.enabled).Count;
+        /// <summary>Pieces of the body on screen: more than one while it goes through a portal.</summary>
+        public int BodyPieces => (body.positionCount > 0 ? 1 : 0) + _moreBodies.FindAll(piece => piece.enabled).Count;
         public Color CurrentColor { get; private set; }
         public Color NormalColor => normalColor;
         public Color BlockedColor => blockedColor;
@@ -81,26 +94,95 @@ namespace MazeOut.Game
         }
 
         /// <summary>Shows a straight ray from the head, this many cells long.</summary>
-        public void ShowAim(float distance)
+        public void ShowAim(float distance) => ShowAim(new[] { _path[^1] + _direction * distance }, new[] { false });
+
+        /// <summary>
+        /// Shows the way out, from the head through the given points. jumps[i] means point i is a portal
+        /// exit, reached by a jump from the point before it: the ray breaks there.
+        /// </summary>
+        public void ShowAim(IReadOnlyList<Vector2> points, IReadOnlyList<bool> jumps)
         {
-            aim.SetPosition(0, _path[^1]);
-            aim.SetPosition(1, _path[^1] + _direction * distance);
-            aim.enabled = true;
+            HideAim();
+            var from = _path[^1];
+            int piece = 0;
+            for (int i = 0; i < points.Count; i++)
+            {
+                if (jumps[i])
+                {
+                    from = points[i];
+                    continue;
+                }
+                var ray = piece == 0 ? aim : Extra(_moreAims, aim, piece - 1);
+                ray.SetPosition(0, from);
+                ray.SetPosition(1, points[i]);
+                ray.enabled = true;
+                from = points[i];
+                piece++;
+            }
         }
 
-        public void HideAim() => aim.enabled = false;
+        public void HideAim()
+        {
+            aim.enabled = false;
+            foreach (var piece in _moreAims) piece.enabled = false;
+        }
 
         /// <summary>Slides forward until the tail has also covered the distance, then removes itself.</summary>
         /// <param name="combo">How many arrows have left in a row, this one included.</param>
         public void PlayExit(float distance, int combo = 1)
         {
-            if (!IsBusy) StartCoroutine(Exit(distance + _length, combo));
+            if (IsBusy) return;
+            SetFlight(null, null);
+            StartCoroutine(Exit(distance + _length, combo));
+        }
+
+        /// <summary>Slides along the given way out, through any portals, until the tail is past its end.</summary>
+        /// <param name="points">After the head; see <see cref="ShowAim(IReadOnlyList{Vector2}, IReadOnlyList{bool})"/>.</param>
+        public void PlayExit(IReadOnlyList<Vector2> points, IReadOnlyList<bool> jumps, int combo = 1)
+        {
+            if (IsBusy) return;
+            SetFlight(points, jumps);
+            // Until the tail has reached the end of the way.
+            StartCoroutine(Exit(ArrowPathMath.Length(_track, _trackJumps), combo));
         }
 
         /// <summary>Turns red, hits the blocker, shakes and slides back.</summary>
         public void PlayBlocked(float distanceToBlocker, Action onImpact = null)
         {
-            if (!IsBusy) StartCoroutine(Refuse(distanceToBlocker, onImpact));
+            if (IsBusy) return;
+            SetFlight(null, null);
+            StartCoroutine(Refuse(distanceToBlocker, onImpact));
+        }
+
+        /// <summary>Like <see cref="PlayBlocked(float, Action)"/>, along a way that may go through portals.</summary>
+        public void PlayBlocked(IReadOnlyList<Vector2> points, IReadOnlyList<bool> jumps, float distanceToBlocker, Action onImpact = null)
+        {
+            if (IsBusy) return;
+            SetFlight(points, jumps);
+            StartCoroutine(Refuse(distanceToBlocker, onImpact));
+        }
+
+        void SetFlight(IReadOnlyList<Vector2> points, IReadOnlyList<bool> jumps)
+        {
+            _flight.Clear();
+            _flightJumps.Clear();
+            if (points != null)
+            {
+                _flight.AddRange(points);
+                _flightJumps.AddRange(jumps);
+            }
+            BuildTrack();
+        }
+
+        static LineRenderer Extra(List<LineRenderer> pool, LineRenderer original, int index)
+        {
+            while (pool.Count <= index)
+            {
+                var copy = Instantiate(original, original.transform.parent);
+                copy.name = original.name + " " + (pool.Count + 2);
+                pool.Add(copy);
+            }
+            return pool[index];
         }
 
         /// <summary>Recoils after being hit by another arrow. Does not stop it from being tapped.</summary>
@@ -147,6 +229,8 @@ namespace MazeOut.Game
             SetWidth(Mathf.Lerp(1f, popScale, pop));
             body.startColor = Color.Lerp(normalColor, successColor, tail);
             body.endColor = head.startColor = head.endColor = successColor;
+            // Past a portal, the body is already the head's colour.
+            foreach (var piece in _moreBodies) piece.startColor = piece.endColor = successColor;
         }
 
         IEnumerator Refuse(float distanceToBlocker, Action onImpact)
@@ -163,11 +247,12 @@ namespace MazeOut.Game
                 yield return null;
             }
             Draw(reach);
-            SpawnBurst(blockedBurst, _path[^1] + _direction * (reach + headLength * 0.5f), blockedColor, -_direction);
+            var impact = Front(reach, out var heading);
+            SpawnBurst(blockedBurst, impact + heading * (headLength * 0.5f), blockedColor, -heading);
             onImpact?.Invoke();
 
             // Shake the head: no.
-            var sideways = new Vector2(-_direction.y, _direction.x);
+            var sideways = new Vector2(-heading.y, heading.x);
             for (float time = 0f; time < shakeDuration; time += Time.deltaTime)
             {
                 float progress = time / shakeDuration;
@@ -244,6 +329,7 @@ namespace MazeOut.Game
         void SetWidth(float scale)
         {
             body.startWidth = body.endWidth = bodyWidth * scale;
+            foreach (var piece in _moreBodies) piece.startWidth = piece.endWidth = bodyWidth * scale;
             head.startWidth = headWidth * scale;
             head.endWidth = 0f;
         }
@@ -252,10 +338,38 @@ namespace MazeOut.Game
         {
             CurrentColor = color;
             body.startColor = body.endColor = head.startColor = head.endColor = color;
+            foreach (var piece in _moreBodies) piece.startColor = piece.endColor = color;
+        }
+
+        // The head's place after this much travel, and the way it is heading.
+        Vector2 Front(float travel, out Vector2 heading)
+        {
+            if (_flight.Count == 0)
+            {
+                heading = _direction;
+                return _path[^1] + _direction * travel;
+            }
+            return ArrowPathMath.PointAt(_track, _trackJumps, travel + _length, out heading);
+        }
+
+        void BuildTrack()
+        {
+            _track.Clear();
+            _trackJumps.Clear();
+            _track.AddRange(_path);
+            for (int i = 0; i < _path.Count; i++) _trackJumps.Add(false);
+            _track.AddRange(_flight);
+            _trackJumps.AddRange(_flightJumps);
         }
 
         void Draw(float travel)
         {
+            if (_flight.Count > 0)
+            {
+                DrawThroughPortals(travel);
+                return;
+            }
+            foreach (var piece in _moreBodies) piece.enabled = false;
             Travel = travel;
             var restingHead = _path[^1];
             var front = restingHead + _direction * travel;
@@ -269,6 +383,29 @@ namespace MazeOut.Game
 
             body.positionCount = _visible.Count;
             for (int i = 0; i < _visible.Count; i++) body.SetPosition(i, _visible[i]);
+            head.positionCount = 2;
+            head.SetPosition(0, neck);
+            head.SetPosition(1, tip);
+        }
+
+        void DrawThroughPortals(float travel)
+        {
+            Travel = travel;
+            var front = Front(travel, out var heading);
+            var tip = front + heading * (headLength * 0.5f);
+            var neck = tip - heading * headLength;
+            // A little way back before the start, so that winding up still shows the tail.
+            float from = Mathf.Max(0f, travel);
+            ArrowPathMath.SliceRuns(_track, _trackJumps, from, travel + _length - headLength * 0.45f, _runs);
+
+            for (int piece = 0; piece < Mathf.Max(_runs.Count, _moreBodies.Count + 1); piece++)
+            {
+                var line = piece == 0 ? body : Extra(_moreBodies, body, piece - 1);
+                var points = piece < _runs.Count ? _runs[piece] : null;
+                line.positionCount = points?.Count ?? 0;
+                if (piece > 0) line.enabled = points != null;
+                for (int i = 0; i < line.positionCount; i++) line.SetPosition(i, points[i]);
+            }
             head.positionCount = 2;
             head.SetPosition(0, neck);
             head.SetPosition(1, tip);

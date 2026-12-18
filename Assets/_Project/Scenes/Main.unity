@@ -2355,6 +2355,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MazeOut.Game::MazeOut.Game.BoardView
   arrowPrefab: {fileID: 2756082467255632529, guid: 0d6c91d0b29cc004bace20c940f9e641, type: 3}
+  portalPrefab: {fileID: 866176915019310732, guid: 83262e209d5b7434388372f0c88c76ec, type: 3}
+  linkPrefab: {fileID: 1307581171594264952, guid: 04f14379c9e8f894f9e91f9e612820ae, type: 3}
   viewCamera: {fileID: 1829340599}
   dots: {fileID: 1288415645}
   margin: 1.5
