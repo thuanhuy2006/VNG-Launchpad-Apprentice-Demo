@@ -1,12 +1,21 @@
+using System;
 using System.Collections.Generic;
 
 namespace MazeOut.Core
 {
-    /// <summary>Which arrows are still on the grid and which of them can leave.</summary>
+    /// <summary>Which arrows are still on the grid, which of them can leave, and what portals have left.</summary>
     public sealed class Board
     {
         public const int None = -1;
+        /// <summary>A portal is in the way, from a side that is not its mouth or with no uses left.</summary>
+        public const int Wall = -2;
         const int Empty = None;
+
+        readonly int[] _usesLeft;
+        readonly List<FlightStep> _steps = new();
+        readonly List<Cell> _legStarts = new();
+        readonly List<int> _entrances = new();
+        readonly Func<int, int, bool> _mayEnter;
 
         readonly int[,] _occupant;
         // Which arrow has a diagonal segment inside each grid square, by bottom-left corner.
@@ -32,25 +41,50 @@ namespace MazeOut.Core
                 _present[arrow.Id] = true;
                 Fill(arrow, arrow.Id);
             }
+            _usesLeft = new int[level.Portals.Count];
+            foreach (var portal in level.Portals) _usesLeft[portal.Id] = portal.Uses;
+            _mayEnter = (entrance, usedOnTheWay) => _usesLeft[entrance] > usedOnTheWay;
         }
+
+        public int UsesLeft(int portal) => _usesLeft[portal];
 
         public bool Contains(int id) => id >= 0 && id < _present.Length && _present[id];
 
-        /// <summary>Empty cells in front of the head, up to the first blocker or the board edge.</summary>
-        public int ClearDistance(int id) => Look(id, out _, out _);
+        /// <summary>Empty cells the arrow would pass, up to the first blocker or the board edge. Portals do not count.</summary>
+        public int ClearDistance(int id) => Look(id, false, out _, out _);
 
-        /// <summary>From the head to the centre line of the blocker, where one unit is one cell side.</summary>
-        public float DistanceToBlocker(int id)
-        {
-            int clear = Look(id, out _, out bool crossing);
-            return (clear + (crossing ? 0.5f : 1f)) * Level.Arrows[id].Heading.StepLength();
-        }
+        /// <summary>From the head to the centre line of the blocker, through any portals, where one unit is one cell side.</summary>
+        public float DistanceToBlocker(int id) => Fly(id).DistanceToBlocker;
 
-        /// <summary>The arrow standing in the way, or <see cref="None"/>.</summary>
+        /// <summary>The arrow standing in the way, <see cref="Wall"/> for a portal, or <see cref="None"/>.</summary>
         public int BlockerOf(int id)
         {
-            Look(id, out int blocker, out _);
+            Look(id, false, out int blocker, out _);
             return blocker;
+        }
+
+        /// <summary>
+        /// The way the arrow would go and what stops it. With <paramref name="throughArrows"/> it shows
+        /// the way as the aiming ray does: over every arrow, stopped only by portals.
+        /// </summary>
+        public Flight Fly(int id, bool throughArrows = false)
+        {
+            int clear = Look(id, throughArrows, out int blocker, out bool crossing);
+            var legs = new List<Leg>(_legStarts.Count);
+            var heading = Level.Arrows[id].Heading;
+            for (int leg = 0; leg < _legStarts.Count; leg++)
+            {
+                var way = leg == 0 ? heading : Level.Portals[Level.Portals[_entrances[leg - 1]].Exit].Mouth;
+                int steps = 0;
+                for (int i = 0; i < clear; i++)
+                    if (_steps[i].Leg == leg) steps++;
+                // A portal taken, or the first cell off the board, is one step further.
+                bool reachesEnd = leg < _legStarts.Count - 1 || blocker == None;
+                legs.Add(new Leg(_legStarts[leg], way, steps + (reachesEnd ? 1 : 0)));
+                if (!reachesEnd || clear < _steps.Count && _steps[clear].Leg == leg) break;
+            }
+            int used = legs.Count - 1;
+            return new Flight(legs, blocker, crossing, _entrances.GetRange(0, used));
         }
 
         public bool CanExit(int id)
@@ -59,9 +93,12 @@ namespace MazeOut.Core
             return BlockerOf(id) == None;
         }
 
+        /// <summary>Takes the arrow off. If its way is free, the entrances it flies through lose a use.</summary>
         public void Remove(int id)
         {
             if (!Contains(id)) return;
+            if (CanExit(id))
+                foreach (int entrance in _entrances) _usesLeft[entrance]--;
             _present[id] = false;
             Remaining--;
             Fill(Level.Arrows[id], Empty);
@@ -90,27 +127,37 @@ namespace MazeOut.Core
         }
 
         // Crossing means the blocker's body cuts the way out between two cells rather than on one.
-        int Look(int id, out int blocker, out bool crossing)
+        // Returns how many of the traced cells are free. The trace itself stays in the fields.
+        int Look(int id, bool throughArrows, out int blocker, out bool crossing)
         {
             var arrow = Level.Arrows[id];
-            int distance = 0;
-            var from = arrow.Head;
+            bool leaves = Level.PortalLayout.Trace(arrow.Head, arrow.Heading, _mayEnter, _steps, _legStarts, _entrances);
             crossing = false;
-            for (var cell = from.Step(arrow.Heading); Level.Contains(cell); from = cell, cell = cell.Step(arrow.Heading))
-            {
-                if (arrow.Heading.IsDiagonal())
+            if (!throughArrows)
+                for (int i = 0; i < _steps.Count; i++)
                 {
-                    var square = Cell.SquareBetween(from, cell);
-                    blocker = _diagonal[square.X, square.Y];
-                    crossing = blocker != Empty;
-                    if (crossing) return distance;
+                    var step = _steps[i];
+                    if (step.Way.IsDiagonal())
+                    {
+                        var square = Cell.SquareBetween(step.From, step.Cell);
+                        blocker = _diagonal[square.X, square.Y];
+                        crossing = blocker != Empty;
+                        if (crossing) return Cut(i);
+                    }
+                    blocker = _occupant[step.Cell.X, step.Cell.Y];
+                    if (blocker != Empty) return Cut(i);
                 }
-                blocker = _occupant[cell.X, cell.Y];
-                if (blocker != Empty) return distance;
-                distance++;
-            }
-            blocker = None;
-            return distance;
+            blocker = leaves ? None : Wall;
+            return _steps.Count;
+        }
+
+        // Forgets the legs and entrances beyond the blocker.
+        int Cut(int clear)
+        {
+            int leg = _steps[clear].Leg;
+            _legStarts.RemoveRange(leg + 1, _legStarts.Count - leg - 1);
+            _entrances.RemoveRange(leg, _entrances.Count - leg);
+            return clear;
         }
     }
 }

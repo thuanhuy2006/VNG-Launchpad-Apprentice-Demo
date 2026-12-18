@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MazeOut.Core;
 using UnityEditor;
+using MazeOut.Game;
 using UnityEngine;
 
 namespace MazeOut.Editor
@@ -46,8 +47,46 @@ namespace MazeOut.Editor
             Handles.color = Dot;
             foreach (var cell in level.Shape.Cells())
                 Handles.DrawSolidDisc(grid.ToWindow(cell.X, cell.Y), Vector3.forward, grid.CellSize * 0.06f);
+            DrawPortals(grid, level);
             foreach (var arrow in level.Arrows)
                 if (colorOf(arrow) is { } color) DrawArrow(grid, arrow.Cells, color);
+        }
+
+        /// <summary>A tile, three closed sides and a triangle: into an entrance, out of an exit. Faint lines join each entrance to its exit.</summary>
+        public static void DrawPortals(Grid grid, Level level)
+        {
+            foreach (var portal in level.Portals)
+            {
+                if (portal.IsExit) continue;
+                var exit = level.Portals[portal.Exit];
+                Handles.color = PortalPalette.MainOf(portal.Group) * new Color(1f, 1f, 1f, 0.8f);
+                Handles.DrawDottedLine(grid.ToWindow(portal.Cell.X, portal.Cell.Y), grid.ToWindow(exit.Cell.X, exit.Cell.Y), 4f);
+            }
+            foreach (var portal in level.Portals)
+            {
+                var centre = new Vector2(portal.Cell.X, portal.Cell.Y);
+                var mouth = new Vector2(portal.Mouth.StepX(), portal.Mouth.StepY()).normalized;
+                var side = new Vector2(-mouth.y, mouth.x);
+                Vector3 At(Vector2 offset) => grid.ToWindow(centre.x + offset.x, centre.y + offset.y);
+                void Bar(Vector2 a, Vector2 b, float half)
+                {
+                    var across = new Vector2(-(b - a).normalized.y, (b - a).normalized.x) * half;
+                    Handles.DrawAAConvexPolygon(At(a + across), At(b + across), At(b - across), At(a - across));
+                }
+
+                Handles.color = PortalPalette.LightOf(portal.Group);
+                Handles.DrawAAConvexPolygon(At(mouth * 0.45f + side * 0.45f), At(mouth * 0.45f - side * 0.45f), At(-mouth * 0.45f - side * 0.45f), At(-mouth * 0.45f + side * 0.45f));
+                Handles.color = PortalPalette.DarkOf(portal.Group);
+                const float r = 0.36f, t = 0.06f;
+                Bar(-mouth * r + side * r, mouth * r + side * r, t);
+                Bar(-mouth * r - side * r, mouth * r - side * r, t);
+                Bar(-mouth * r + side * r, -mouth * r - side * r, t);
+                Handles.color = portal.IsExit ? PortalPalette.MainOf(portal.Group) : PortalPalette.DarkOf(portal.Group);
+                float tip = portal.IsExit ? 0.25f : -0.2f, back = portal.IsExit ? -0.1f : 0.15f;
+                Handles.DrawAAConvexPolygon(At(mouth * tip), At(mouth * back + side * 0.18f), At(mouth * back - side * 0.18f));
+                if (!portal.IsExit)
+                    Handles.Label(At(-mouth * 0.55f), portal.Uses.ToString(), EditorStyles.miniBoldLabel);
+            }
         }
 
         /// <summary>A single cell is drawn as a dot, because it has no direction yet.</summary>

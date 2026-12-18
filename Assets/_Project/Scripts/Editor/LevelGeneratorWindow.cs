@@ -150,6 +150,9 @@ namespace MazeOut.Editor
             Slider(ref recipe.difficulty, 0, 100, "Difficulty", "How much arrows block each other. 0: as many free arrows as possible. 100: only one arrow can leave at a time, so there is just one right order.");
             Slider(ref recipe.complexity, 0, 100, "Complexity", "How twisted the arrows are. 0 is as straight as a full board allows, 100 turns at almost every cell.");
             Slider(ref recipe.diagonals, 0, 100, "Diagonals", "How often arrows run diagonally. 0 turns it off. The real share is lower, because a full board needs straight moves too.");
+            Slider(ref recipe.portals, 0, LevelRecipe.MaxPortals, "Portals", "Portal entrances. Each one gets an arrow flying into it, and as many uses as arrows go through it. Exits are added as needed.");
+            if (recipe.portals > 1)
+                Slider(ref recipe.sharedExits, 0, 100, "Shared exits", "Chance that a new entrance leads to an exit that is already there. 0: every entrance has its own exit. 100: all of them share one.");
             Slider(ref recipe.timeSeconds, 10, 600, "Time (seconds)", "Time limit written to the level.");
             DrawMechanics();
 

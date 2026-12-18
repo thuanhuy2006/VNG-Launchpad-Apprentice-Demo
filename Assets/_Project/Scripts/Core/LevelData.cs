@@ -17,6 +17,8 @@ namespace MazeOut.Core
         /// <summary>Rows from top to bottom, '#' for a cell and '.' for a gap. Empty means the whole board.</summary>
         public string[] shape = Array.Empty<string>();
         public ArrowData[] arrows = Array.Empty<ArrowData>();
+        /// <summary>Exits, each with the entrances that lead to it. Needs <see cref="Mechanics.Portals"/>.</summary>
+        public PortalData[] portals = Array.Empty<PortalData>();
         /// <summary>How the generator made this level. The game ignores it.</summary>
         public LevelRecipe recipe;
     }
@@ -47,5 +49,27 @@ namespace MazeOut.Core
                     if (cells[i].Step(direction).Equals(cells[i + 1])) letters[i] = direction.ToLetter();
             return new ArrowData { x = cells[0].X, y = cells[0].Y, moves = new string(letters) };
         }
+    }
+
+    /// <summary>A portal exit and every entrance that leads to it.</summary>
+    [Serializable]
+    public sealed class PortalData
+    {
+        public int x;
+        public int y;
+        /// <summary>The side that is open, as a direction letter. Arrows leave this way. Straight only: U D L R.</summary>
+        public string mouth;
+        public EntranceData[] entrances = Array.Empty<EntranceData>();
+    }
+
+    [Serializable]
+    public sealed class EntranceData
+    {
+        public int x;
+        public int y;
+        /// <summary>The side that is open: U D L R, or Q E Z C for diagonal arrows. Arrows come in from this side.</summary>
+        public string mouth;
+        /// <summary>How many arrows can go through, at least 1.</summary>
+        public int uses = 1;
     }
 }

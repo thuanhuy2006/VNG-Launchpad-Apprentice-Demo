@@ -11,6 +11,7 @@ namespace MazeOut.Core
         public const int MinSize = 3;
         public const int MaxWidth = 30;
         public const int MaxHeight = 40;
+        public const int MaxPortals = 12;
 
         public int width = 7;
         public int height = 9;
@@ -23,6 +24,10 @@ namespace MazeOut.Core
         /// <summary>0 to 100. Share of diagonal moves.</summary>
         public int diagonals;
         public string[] mechanics = Array.Empty<string>();
+        /// <summary>Portal entrances. Each gets as many uses as arrows go through it.</summary>
+        public int portals;
+        /// <summary>0 to 100. Chance that a new entrance leads to an exit that is already there.</summary>
+        public int sharedExits = 30;
         public int seed = 1;
         /// <summary>The same as in <see cref="LevelData"/>.</summary>
         public string[] shape = Array.Empty<string>();
@@ -105,6 +110,8 @@ namespace MazeOut.Core
             Check(nameof(difficulty), difficulty, 0, 100);
             Check(nameof(complexity), complexity, 0, 100);
             Check(nameof(diagonals), diagonals, 0, 100);
+            Check(nameof(portals), portals, 0, MaxPortals);
+            Check(nameof(sharedExits), sharedExits, 0, 100);
             if (Board.Count == 0) throw new ArgumentException("the shape has no cells");
             CheckDrawn();
             var lonely = LonelyCells();

@@ -32,10 +32,18 @@ namespace MazeOut.Core
         readonly int _targetRounds;
         int _rounds;
 
-        LevelTuner(LevelRecipe recipe, ArrowData[] arrows, Rng rng)
+        readonly PortalLayout _portals;
+        readonly List<FlightStep> _steps = new();
+        readonly List<Cell> _legStarts = new();
+        readonly List<int> _entrances = new();
+        // Uses are counted once the board is done. Through the same entrance twice would be a loop.
+        static readonly Func<int, int, bool> Once = (_, usedOnTheWay) => usedOnTheWay == 0;
+
+        LevelTuner(LevelRecipe recipe, ArrowData[] arrows, Rng rng, BoardShape shape, PortalLayout portals, int aimed)
         {
             _recipe = recipe;
-            _shape = recipe.Board;
+            _shape = shape;
+            _portals = portals;
             _rng = rng;
             _width = recipe.width;
             _height = recipe.height;
@@ -55,6 +63,8 @@ namespace MazeOut.Core
                 _arrows[id] = arrows[id].Cells();
                 _blockers[id] = new List<int>();
                 if (id < recipe.drawn.Length) _protected[id] = recipe.growDrawn ? recipe.drawn[id].moves.Length + 1 : int.MaxValue;
+                // Head and neck stay, so the arrow keeps flying into its portal.
+                else if (id < recipe.drawn.Length + aimed) _protected[id] = 2;
                 Mark(_arrows[id], id);
             }
             _longest = LongestArrow * _shape.Count / _count;
@@ -64,9 +74,11 @@ namespace MazeOut.Core
         }
 
         /// <summary>Returns the arrows in the same order. Drawn arrows keep what they have to keep.</summary>
-        public static ArrowData[] Tune(LevelRecipe recipe, ArrowData[] arrows, Rng rng)
+        /// <param name="shape">The cells arrows may take: the recipe's board without the portals.</param>
+        /// <param name="aimed">Arrows after the drawn ones that aim at a portal entrance and must keep doing so.</param>
+        public static ArrowData[] Tune(LevelRecipe recipe, ArrowData[] arrows, Rng rng, BoardShape shape, PortalLayout portals, int aimed = 0)
         {
-            var tuner = new LevelTuner(recipe, arrows, rng);
+            var tuner = new LevelTuner(recipe, arrows, rng, shape, portals, aimed);
             return tuner.Run((int)(StepsPerArrow * arrows.Length));
         }
 
@@ -223,22 +235,24 @@ namespace MazeOut.Core
             return energy + StyleWeight * (Math.Abs(turns - _targetTurns) + Math.Abs(diagonals - _targetDiagonals) + tooLong);
         }
 
-        // False when the arrow points at itself.
+        // False when the arrow points at itself or at a portal wall.
         bool FindBlockers(int id)
         {
             var found = _blockers[id];
             found.Clear();
             var arrow = _arrows[id];
-            Cell from = arrow[arrow.Count - 1], neck = arrow[arrow.Count - 2];
-            int stepX = from.X - neck.X, stepY = from.Y - neck.Y;
-            bool diagonal = stepX != 0 && stepY != 0;
-            for (int x = from.X + stepX, y = from.Y + stepY; x >= 0 && y >= 0 && x < _width && y < _height; x += stepX, y += stepY)
+            Cell head = arrow[arrow.Count - 1], neck = arrow[arrow.Count - 2];
+            var heading = Direction.Up;
+            while (!neck.Step(heading).Equals(head)) heading++;
+            if (!_portals.Trace(head, heading, Once, _steps, _legStarts, _entrances)) return false;
+            foreach (var step in _steps)
             {
-                int blocker = _cells[x, y];
+                int blocker = _cells[step.Cell.X, step.Cell.Y];
                 if (blocker == id) return false;
                 if (blocker != None && !found.Contains(blocker)) found.Add(blocker);
-                if (!diagonal) continue;
-                blocker = _squares[stepX > 0 ? x - 1 : x, stepY > 0 ? y - 1 : y];
+                if (!step.Way.IsDiagonal()) continue;
+                var square = Cell.SquareBetween(step.From, step.Cell);
+                blocker = _squares[square.X, square.Y];
                 if (blocker == id) return false;
                 if (blocker != None && !found.Contains(blocker)) found.Add(blocker);
             }

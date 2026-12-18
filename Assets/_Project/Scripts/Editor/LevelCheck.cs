@@ -67,6 +67,9 @@ namespace MazeOut.Editor
         /// <summary>Numbers arrows from 1, like the error messages for level files.</summary>
         static string Explain(SolveReport report)
         {
+            if (report.StoppedByPortal)
+                return $"{report.StuckArrows.Count} arrows can never leave. Arrow {report.Deadlock[0] + 1} flies into a portal it cannot pass: "
+                    + "a closed side, an exit, or an entrance with no uses left";
             string loop = string.Join(" > ", report.Deadlock.Append(report.Deadlock[0]).Select(id => id + 1));
             return $"{report.StuckArrows.Count} arrows can never leave. Each waits for the next: {loop}";
         }
