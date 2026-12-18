@@ -36,7 +36,7 @@ Suy đoán, chưa thấy tận mắt: mũi tên bị chặn sẽ nảy lại; bo
 
 **Làm:** cơ chế chính, đồng hồ, 3 tim, gợi ý 3 lượt mỗi lần chơi, thắng/thua/chơi lại/màn tiếp theo, tạm dừng, chọn màn, lưu màn đã mở, hiệu ứng và âm thanh, hướng dẫn ở màn 1, **công cụ sinh màn theo độ khó (trọng tâm)**, công cụ kiểm tra màn trong Editor (điểm cộng).
 
-**Cơ chế thêm theo yêu cầu người dùng:** mũi tên đi chéo (2026-12-16). Cơ chế khác: người dùng sẽ báo sau.
+**Cơ chế thêm theo yêu cầu người dùng:** mũi tên đi chéo (2026-12-16), cổng dịch chuyển một chiều (2026-12-18). Cơ chế khác: người dùng sẽ báo sau.
 
 **Không làm:** coin, shop, quảng cáo, năng lượng, sự kiện, nhân vật, tài khoản, 3 booster còn lại, zoom bàn chơi.
 
@@ -161,7 +161,9 @@ Thay đổi làm E giảm thì nhận. Làm E tăng `ΔE` thì vẫn nhận vớ
 | Complexity (0–100) | Thân thẳng hay ngoằn ngoèo | c = Complexity/100, xem trên. Ở bước 1 và 2, xác suất rẽ mỗi bước = 0,1 + 0,5·c |
 | Diagonals (0–100) | Tỉ lệ bước đi chéo, 0 là tắt | Xác suất chọn hướng chéo. Tỉ lệ thật thấp hơn, vì bàn kín cần cả bước thẳng |
 | Width, Height, Time | Kích thước bàn (tối đa 30×40), giây | |
-| Mechanics | Chưa có cơ chế nào | Lấy từ `Mechanics.Known` |
+| Portals (0–12) | Số cổng vào | Đặt trước khi sinh mũi tên, mỗi cổng vào có sẵn một mũi tên ngắm vào; số lượt = số mũi tên bay qua |
+| Shared exits (0–100) | Cổng vào dùng chung cổng ra | Xác suất một cổng vào mới dẫn tới cổng ra đã có |
+| Mechanics | `portals` tự thêm khi có cổng | Lấy từ `Mechanics.Known` |
 | Seed, Boards to try | Lặp lại kết quả, đổi thời gian lấy chất lượng | Thử các seed liên tiếp, giữ bàn có số lượt gần `R*` nhất, dừng khi đủ 3 bàn khớp |
 
 ### Bàn có hình và mũi tên vẽ tay
@@ -220,6 +222,16 @@ Mỗi cơ chế phải khai báo đủ 4 phần: tên trong `Mechanics.Known` c�
 - **Luật:** hai đoạn chéo có thể cắt nhau giữa 4 điểm mà không chung điểm nào, nên `Board` ghi thêm ô vuông nào đang có đoạn chéo. File màn không được để hai thân cắt nhau.
 - **Bộ giải:** gỡ mũi tên vẫn chỉ làm bàn trống thêm, nên vẫn không có ngõ cụt và vẫn gỡ tham lam được.
 - **Công cụ sinh:** thông số Diagonals ở bảng trên.
+
+### Cổng dịch chuyển
+
+Thêm ngày 2026-12-18 theo yêu cầu người dùng.
+
+- **Dữ liệu:** `"portals"` trong `mechanics`, mảng `portals` gồm cổng ra và các cổng vào của nó (xem CLAUDE.md). Mỗi cổng chiếm một ô.
+- **Luật:** đường bay đi thẳng; gặp cổng vào đúng phía miệng (cổng chéo chỉ nhận mũi tên chéo, cổng thẳng chỉ nhận mũi tên thẳng) và còn lượt thì nhảy sang cổng ra, bay tiếp theo hướng miệng cổng ra. Mọi phía khác, cổng ra, và cổng hết lượt đều là tường (`Board.Wall`). Thoát qua cổng trừ 1 lượt mỗi cổng vào đã đi qua; nảy lại không trừ. Đường bay dùng chung một hàm (`PortalLayout.Trace`) cho `Board`, công cụ sinh và bước tinh chỉnh.
+- **Bộ giải:** vẫn gỡ tham lam, vẫn chính xác. Đường bay của mỗi mũi tên chỉ phụ thuộc cổng, không phụ thuộc thứ tự gỡ, nên mỗi cổng vào luôn được đúng những mũi tên đó dùng. Đủ lượt thì thứ tự không quan trọng; thiếu lượt thì không thứ tự nào cứu được. Chỗ kẹt có thể là vòng mũi tên chờ nhau, hoặc một mũi tên đâm vào cổng không qua được.
+- **Công cụ sinh:** đặt cổng trước, cách nhau ít nhất một ô và không để ô nào bị cô lập. Miệng cổng ra quay về phía không có cổng khác; miệng cổng vào quay về hai ô trống, nơi đặt một mũi tên ngắn ngắm vào (giữ nguyên đầu khi tinh chỉnh). Mũi tên còn lại xếp quanh cổng và không được chĩa vào tường. Cuối cùng số lượt của mỗi cổng vào = số mũi tên bay qua nó. Trên bàn 8×10 với 16 mũi tên: 1 cổng sinh được 29/30 seed, 3 cổng 26/30, 5 cổng 24/30, 8 cổng 9/30.
+- **Hình:** cổng vào có miệng loe, lõi tối, mũi tên trắng chỉ vào; cổng ra có cột tròn, lõi sáng, mũi tên chỉ ra. Cổng chéo là cổng thẳng xoay 45°, nhỏ hơn một chút. Mỗi cặp một màu; đường nối nét đứt mờ, cong, có dấu `>` chỉ chiều. Số lượt nằm ở mặt sau; hết lượt thì cổng xám và đường nối mờ hẳn. Tia ngắm và hoạt ảnh trườn đi xuyên qua cổng.
 
 ## Hình ảnh và âm thanh
 

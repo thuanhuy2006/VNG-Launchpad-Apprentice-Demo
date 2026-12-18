@@ -20,7 +20,7 @@ Game giải đố chạy trên web, **tái hiện** lối chơi của *Maze Out!
 3. Công cụ kiểm tra màn giải được và số bước tối thiểu.
 
 - Màn 1–4 tăng dần số mũi tên, màn 5 khó hẳn. Màn do công cụ sinh, người dùng chọn bàn cuối cùng.
-- Cơ chế đã thêm theo yêu cầu: mũi tên đi chéo. Cơ chế khác người dùng sẽ báo sau. **Không tự thêm.**
+- Cơ chế đã thêm theo yêu cầu: mũi tên đi chéo, cổng dịch chuyển một chiều. Cơ chế khác người dùng sẽ báo sau. **Không tự thêm.**
 
 ## Luật chơi cốt lõi
 
@@ -28,9 +28,11 @@ Game giải đố chạy trên web, **tái hiện** lối chơi của *Maze Out!
 - Ấn giữ thì hiện tia ngắm, **thả tay** mũi tên mới đi; trượt ngón ra xa rồi thả là huỷ. Tia không báo đúng hay sai.
 - Đường thẳng từ đầu mũi tên ra mép bàn trống thì mũi tên thoát. Bị chặn thì nó nảy lại và mất 1 tim.
 - Có mũi tên đi chéo. Đường ra chéo bị chặn khi đi qua điểm có mũi tên **hoặc cắt ngang một thân chéo**; lách qua khe giữa hai điểm thì không bị chặn.
+- Cổng dịch chuyển chiếm một ô, đi một chiều: bay vào **cổng vào** đúng phía miệng thì ra ở **cổng ra**, bay tiếp theo hướng miệng cổng ra. Mọi phía khác của cổng, cả cổng ra, đều là vật cản. Cổng vào chéo chỉ nhận mũi tên chéo, cổng thẳng chỉ nhận mũi tên thẳng; cổng ra luôn thẳng. Nhiều cổng vào có thể chung một cổng ra.
+- Mỗi cổng vào có số lần dùng; mũi tên thoát qua cổng thì trừ 1, nảy lại thì không trừ. Hết lượt thì cổng thành vật cản. Tia ngắm đi xuyên mũi tên nhưng đi theo cổng và dừng ở vật cản là cổng.
 - Gỡ đúng liên tiếp, mỗi lần cách nhau dưới 2 giây, thì tính chuỗi (combo). Chỉ là hiệu ứng, không ảnh hưởng thắng thua.
 - Thắng khi bàn trống. Thua khi hết 3 tim hoặc hết giờ.
-- Với luật trên, gỡ mũi tên chỉ làm bàn trống thêm, nên màn giải được thì **không bao giờ đi vào ngõ cụt** và solver chỉ cần gỡ tham lam. Nếu thêm cơ chế mới, phải xét lại điều này.
+- Với luật trên, gỡ mũi tên chỉ làm bàn trống thêm, nên màn giải được thì **không bao giờ đi vào ngõ cụt** và solver chỉ cần gỡ tham lam. Cổng không phá điều này: đường bay của mỗi mũi tên chỉ phụ thuộc vị trí cổng, nên mỗi cổng vào luôn được cùng những mũi tên dùng, theo thứ tự nào cũng vậy; đủ lượt thì giải được, thiếu thì không. Nếu thêm cơ chế mới, phải xét lại điều này.
 
 ## Công nghệ
 
@@ -52,6 +54,7 @@ Assets/_Project/
   Scenes/Main.unity
   Prefabs/Arrow.prefab   màu, độ dày, đầu mũi tên, tia ngắm, tốc độ, hiệu ứng đúng/sai chỉnh tại đây
   Prefabs/SuccessBurst, BlockedBurst.prefab   tia và vòng sáng khi chọn đúng, chọn sai
+  Prefabs/Portal.prefab, PortalLink.prefab   cổng (các lớp hình trắng trong Sprites/Portal, tô màu theo cặp) và đường nối mờ giữa cổng vào và cổng ra
   Prefabs/FireworkBurst.prefab   một quả pháo hoa; số lượng, nhịp, cỡ, màu chỉnh ở Fireworks trong Main.unity
   Audio/           tiếng khi thoát, khi bị chặn, pháo nổ, nhạc thắng, tự tổng hợp; phát bởi Sfx trong Main.unity
   Fonts/GameFont.asset   font cho mọi chữ trong game, chỉ có ký tự ASCII vẽ sẵn; không dùng font mặc định của TextMeshPro
@@ -75,13 +78,15 @@ Mỗi màn là một file JSON `Resources/Levels/level_NN.json`. Thêm file là 
     "mechanics": [],
     "shape": [],
     "arrows": [ { "x": 0, "y": 0, "moves": "RRU" } ],
+    "portals": [ { "x": 4, "y": 5, "mouth": "R", "entrances": [ { "x": 2, "y": 1, "mouth": "L", "uses": 1 } ] } ],
     "recipe": { "arrows": 5, "difficulty": 0, "complexity": 20, "seed": 2 }
 }
 ```
 
 - `x`, `y`: ô đuôi; gốc (0,0) ở góc dưới trái. `moves`: các bước từ đuôi tới đầu, bước cuối là hướng bay. `U D L R` = lên xuống trái phải; chéo: `Q` ↖ `E` ↗ `Z` ↙ `C` ↘.
 - `shape`: hình của bàn, mỗi dòng một chuỗi từ trên xuống, `#` là ô, `.` là khoảng trống, ví dụ `["##.", "###"]`. Rỗng hoặc không có là cả bàn. Mũi tên chỉ nằm trên `#` nhưng bay qua `.` được.
-- `mechanics`: tên cơ chế thêm, hiện chưa có cơ chế nào. Tên không nằm trong `Mechanics.Known` sẽ bị báo lỗi.
+- `mechanics`: tên cơ chế thêm, hiện có `"portals"`. Tên không nằm trong `Mechanics.Known` sẽ bị báo lỗi.
+- `portals`: mỗi phần tử là một cổng ra (`mouth` thẳng `U D L R`) kèm các cổng vào dẫn tới nó (`mouth` thẳng hoặc chéo, `uses` ≥ 1). `mouth` là phía mở. Cần `"portals"` trong `mechanics`. Cổng không được nằm trên mũi tên.
 - `recipe`: thông số đã sinh ra màn (gồm cả mũi tên vẽ tay trong `drawn`), để mở lại trong công cụ. Game không đọc phần này, màn làm tay không cần có.
 
 Sinh màn: menu `MazeOut > Level Generator`. Tô hình bàn và vẽ sẵn mũi tên cũng ở đây. Kiểm tra màn: menu `MazeOut > Check Levels` (giải được, số chạm tối thiểu, xem lời giải, chỗ kẹt, xuất CSV, chọn được thư mục khác). Máy build thì gọi `-executeMethod MazeOut.Editor.LevelCheckCommand.Run`, mã thoát 1 là có màn hỏng.
