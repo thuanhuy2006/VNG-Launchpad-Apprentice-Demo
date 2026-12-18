@@ -121,5 +121,22 @@ namespace MazeOut.PlayTests
             Assert.AreEqual(RoundState.Won, _game.Round.State);
             Assert.AreEqual(left, _game.Round.TimeLeft);
         }
+
+        [UnityTest]
+        public IEnumerator LostMessages_FitOnTheScreen()
+        {
+            var lost = _screen.LostMessage;
+            // The canvas is 1080 wide; leave the same 40 at each side as the clock and the hearts.
+            float room = ((RectTransform)lost.canvas.rootCanvas.transform).rect.width - 80f;
+            foreach (string words in new[] { "Out of Lives!", "Time's Up!" })
+            {
+                lost.gameObject.SetActive(true);
+                lost.text = words;
+                lost.ForceMeshUpdate();
+                yield return null;
+                Assert.LessOrEqual(lost.textBounds.size.x, room, words);
+            }
+            lost.gameObject.SetActive(false);
+        }
     }
 }

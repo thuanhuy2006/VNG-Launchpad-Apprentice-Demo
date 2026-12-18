@@ -83,7 +83,9 @@ namespace MazeOut.PlayTests
             var icon = _screen.RestartButton.transform.Find("Icon");
             Assert.IsNotNull(icon, "no icon on the restart button");
             Assert.IsNotNull(icon.GetComponent<Image>().sprite);
-            Assert.IsEmpty(_screen.GetComponentsInChildren<TMP_Text>());
+            // The clock belongs to the HUD, which shares this canvas.
+            Assert.IsEmpty(System.Array.FindAll(_screen.GetComponentsInChildren<TMP_Text>(),
+                text => text.GetComponentInParent<HudView>() == null));
             yield return null;
         }
 

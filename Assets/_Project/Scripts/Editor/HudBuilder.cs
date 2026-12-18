@@ -129,6 +129,10 @@ namespace MazeOut.Editor
             }
             lost.text = "Out of Lives!";
             lost.color = Red;
+            // The longer message would run off the screen at the cleared message's size.
+            lost.enableAutoSizing = true;
+            lost.fontSizeMax = lost.fontSize;
+            lost.fontSizeMin = 60f;
             lostObject.SetActive(false);
 
             var hud = root.gameObject.AddComponent<HudView>();
