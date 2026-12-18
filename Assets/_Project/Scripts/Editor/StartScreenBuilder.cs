@@ -124,6 +124,15 @@ namespace MazeOut.Editor
             fields.FindProperty("levelButtonTemplate").objectReferenceValue = template;
             fields.ApplyModifiedPropertiesWithoutUndo();
 
+            // The HUD's home button brings this screen back.
+            var hud = Object.FindAnyObjectByType<HudView>(FindObjectsInactive.Include);
+            if (hud != null)
+            {
+                var hudFields = new SerializedObject(hud);
+                hudFields.FindProperty("startScreen").objectReferenceValue = screen;
+                hudFields.ApplyModifiedPropertiesWithoutUndo();
+            }
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Selection.activeGameObject = root;

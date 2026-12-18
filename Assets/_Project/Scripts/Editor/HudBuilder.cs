@@ -9,34 +9,44 @@ using UnityEngine.UI;
 namespace MazeOut.Editor
 {
     /// <summary>
-    /// Puts the HUD into Main.unity, on the game's canvas: the clock in the top left corner, the hearts in the top right
-    /// corner, and the message shown when the try is lost. Run it again to start the HUD over.
+    /// Puts the HUD into Main.unity, on the game's canvas: the home button and the clock in the top left corner, the level
+    /// number in the middle, the hearts in the top right corner, and the message shown when the try is lost.
+    /// Run it again to start the HUD over.
     /// </summary>
     static class HudBuilder
     {
         const string ScenePath = "Assets/_Project/Scenes/Main.unity";
         const string FontPath = "Assets/_Project/Fonts/GameFont.asset";
         const string HeartPath = "Assets/_Project/Sprites/Heart.png";
+        const string CirclePath = "Assets/_Project/Sprites/Circle.png";
+        const string HomePath = "Assets/_Project/Sprites/Home.png";
         const string RootName = "HUD";
         const string LostName = "Lost";
 
         static readonly Color Ink = new Color32(0x33, 0x3D, 0x4C, 0xFF);
         static readonly Color Red = new Color32(0xF0, 0x3E, 0x3E, 0xFF);
         static readonly Color Pink = new Color32(0xF0, 0x3E, 0x6E, 0xFF);
+        static readonly Color Blue = new Color32(0x1F, 0x6F, 0xEB, 0xFF);
 
         // In the canvas's own units, which are pixels of a 1080 x 1920 screen.
         const float Edge = 40f;
         const float HeartSize = 84f;
         const float HeartGap = 12f;
+        const float HomeSize = 96f;
 
         [MenuItem("MazeOut/Build HUD")]
-        static void Build()
+        static void Build() => Build(true);
+
+        /// <param name="ask">Asks before throwing away a HUD that is already there.</param>
+        internal static void Build(bool ask)
         {
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             var heart = AssetDatabase.LoadAssetAtPath<Sprite>(HeartPath);
-            if (font == null || heart == null)
+            var circle = AssetDatabase.LoadAssetAtPath<Sprite>(CirclePath);
+            var home = AssetDatabase.LoadAssetAtPath<Sprite>(HomePath);
+            if (font == null || heart == null || circle == null || home == null)
             {
-                Debug.LogError($"HUD not built: missing {FontPath} or {HeartPath}.");
+                Debug.LogError($"HUD not built: missing {FontPath}, {HeartPath}, {CirclePath} or {HomePath}.");
                 return;
             }
 
@@ -57,7 +67,7 @@ namespace MazeOut.Editor
 
             var screenFields = new SerializedObject(screen);
             var cleared = screenFields.FindProperty("clearedMessage").objectReferenceValue as GameObject;
-            var canvas = cleared.GetComponentInParent<Canvas>(true);
+            var canvas = cleared != null ? cleared.GetComponentInParent<Canvas>(true) : null;
             if (cleared == null || canvas == null)
             {
                 Debug.LogError("HUD not built: the GameScreen has no cleared message or is not on a canvas.");
@@ -69,7 +79,7 @@ namespace MazeOut.Editor
             var oldLost = screenFields.FindProperty("lostMessage").objectReferenceValue as TMP_Text;
             if (oldHud != null || oldLost != null)
             {
-                if (!EditorUtility.DisplayDialog("Build HUD",
+                if (ask && !EditorUtility.DisplayDialog("Build HUD",
                         "Main.unity already has a HUD. Build it again from scratch? Changes made to it by hand are lost.",
                         "Rebuild", "Cancel")) return;
                 if (oldHud != null) Undo.DestroyObjectImmediate(oldHud.gameObject);
@@ -83,7 +93,22 @@ namespace MazeOut.Editor
             root.SetAsFirstSibling();
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Build HUD");
 
-            var clock = Part("Clock", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Edge, -Edge), new Vector2(260f, 110f));
+            var homePart = Part("Home Button", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Edge, -Edge + 4f), new Vector2(HomeSize, HomeSize));
+            var homeImage = homePart.gameObject.AddComponent<Image>();
+            homeImage.sprite = circle;
+            homeImage.color = Blue;
+            var homeButton = homePart.gameObject.AddComponent<Button>();
+            homeButton.targetGraphic = homeImage;
+            var homeColors = homeButton.colors;
+            homeColors.pressedColor = new Color(0.784f, 0.784f, 0.784f, 1f);
+            homeButton.colors = homeColors;
+            var homeIcon = Part("Icon", homePart, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(HomeSize * 0.62f, HomeSize * 0.62f));
+            var homeIconImage = homeIcon.gameObject.AddComponent<Image>();
+            homeIconImage.sprite = home;
+            homeIconImage.preserveAspect = true;
+            homeIconImage.raycastTarget = false;
+
+            var clock = Part("Clock", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Edge + HomeSize + 24f, -Edge), new Vector2(260f, 110f));
             var time = clock.gameObject.AddComponent<TextMeshProUGUI>();
             time.font = font;
             time.fontSharedMaterial = font.material;
@@ -93,6 +118,17 @@ namespace MazeOut.Editor
             time.color = Ink;
             time.alignment = TextAlignmentOptions.TopLeft;
             time.raycastTarget = false;
+
+            var level = Part("Level", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -Edge), new Vector2(360f, 110f))
+                .gameObject.AddComponent<TextMeshProUGUI>();
+            level.font = font;
+            level.fontSharedMaterial = font.material;
+            level.text = "Level 1";
+            level.fontSize = 64f;
+            level.fontStyle = FontStyles.Bold;
+            level.color = Ink;
+            level.alignment = TextAlignmentOptions.Top;
+            level.raycastTarget = false;
 
             float rowWidth = Round.StartingLives * HeartSize + (Round.StartingLives - 1) * HeartGap;
             var row = Part("Hearts", root, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-Edge, -Edge - 6f), new Vector2(rowWidth, HeartSize));
@@ -139,6 +175,9 @@ namespace MazeOut.Editor
             var fields = new SerializedObject(hud);
             fields.FindProperty("game").objectReferenceValue = game;
             fields.FindProperty("timeLabel").objectReferenceValue = time;
+            fields.FindProperty("levelLabel").objectReferenceValue = level;
+            fields.FindProperty("homeButton").objectReferenceValue = homeButton;
+            fields.FindProperty("startScreen").objectReferenceValue = Object.FindAnyObjectByType<StartScreen>(FindObjectsInactive.Include);
             var list = fields.FindProperty("hearts");
             list.arraySize = hearts.Length;
             for (int i = 0; i < hearts.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = hearts[i];
