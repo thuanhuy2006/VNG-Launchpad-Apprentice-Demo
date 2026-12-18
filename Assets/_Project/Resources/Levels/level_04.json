@@ -1,141 +1,112 @@
 {
-    "width": 11,
-    "height": 15,
+    "width": 7,
+    "height": 8,
     "timeSeconds": 180,
-    "mechanics": [],
+    "mechanics": [
+        "portals"
+    ],
     "shape": [],
     "arrows": [
         {
-            "x": 10,
-            "y": 8,
-            "moves": "ZLZDDLUUULUEURU"
-        },
-        {
-            "x": 8,
-            "y": 9,
-            "moves": "LD"
-        },
-        {
-            "x": 9,
-            "y": 13,
-            "moves": "L"
-        },
-        {
-            "x": 2,
-            "y": 9,
-            "moves": "RR"
-        },
-        {
-            "x": 9,
-            "y": 9,
-            "moves": "URDZLZQ"
-        },
-        {
-            "x": 4,
+            "x": 1,
             "y": 4,
-            "moves": "DDLUL"
+            "moves": "DD"
         },
         {
-            "x": 0,
-            "y": 14,
-            "moves": "RRRCDLLL"
-        },
-        {
-            "x": 9,
-            "y": 3,
-            "moves": "URUUU"
-        },
-        {
-            "x": 8,
-            "y": 10,
-            "moves": "UULULL"
-        },
-        {
-            "x": 2,
-            "y": 2,
-            "moves": "QULDDD"
-        },
-        {
-            "x": 8,
+            "x": 1,
             "y": 6,
-            "moves": "D"
+            "moves": "DCE"
         },
         {
-            "x": 2,
-            "y": 8,
-            "moves": "RREUEULDLL"
-        },
-        {
-            "x": 7,
-            "y": 0,
-            "moves": "LLLL"
-        },
-        {
-            "x": 1,
-            "y": 2,
-            "moves": "DDL"
-        },
-        {
-            "x": 9,
+            "x": 5,
             "y": 6,
-            "moves": "DZDDRRU"
-        },
-        {
-            "x": 4,
-            "y": 10,
-            "moves": "L"
-        },
-        {
-            "x": 8,
-            "y": 0,
-            "moves": "RULLLURUL"
-        },
-        {
-            "x": 10,
-            "y": 11,
-            "moves": "LURUULLLLLL"
-        },
-        {
-            "x": 4,
-            "y": 7,
-            "moves": "LL"
-        },
-        {
-            "x": 1,
-            "y": 11,
-            "moves": "RDLZDDDD"
-        },
-        {
-            "x": 1,
-            "y": 9,
-            "moves": "DDDDCR"
+            "moves": "C"
         },
         {
             "x": 3,
-            "y": 13,
-            "moves": "LLLDDD"
+            "y": 4,
+            "moves": "DL"
         },
         {
-            "x": 10,
-            "y": 1,
-            "moves": "D"
+            "x": 5,
+            "y": 4,
+            "moves": "DD"
         },
         {
             "x": 4,
             "y": 5,
-            "moves": "LLURRRDDDDDLLLD"
+            "moves": "DDDL"
+        },
+        {
+            "x": 6,
+            "y": 1,
+            "moves": "DL"
+        },
+        {
+            "x": 0,
+            "y": 5,
+            "moves": "UUR"
+        },
+        {
+            "x": 4,
+            "y": 1,
+            "moves": "LDRE"
+        },
+        {
+            "x": 2,
+            "y": 2,
+            "moves": "DDL"
+        },
+        {
+            "x": 2,
+            "y": 7,
+            "moves": "DR"
+        },
+        {
+            "x": 6,
+            "y": 2,
+            "moves": "UUQQQ"
+        },
+        {
+            "x": 0,
+            "y": 4,
+            "moves": "DDDD"
+        },
+        {
+            "x": 4,
+            "y": 7,
+            "moves": "RRD"
+        }
+    ],
+    "portals": [
+        {
+            "x": 2,
+            "y": 5,
+            "mouth": "U",
+            "entrances": [
+                {
+                    "x": 1,
+                    "y": 1,
+                    "mouth": "U",
+                    "uses": 1
+                }
+            ]
         }
     ],
     "recipe": {
-        "width": 11,
-        "height": 15,
+        "width": 7,
+        "height": 8,
         "timeSeconds": 180,
-        "arrows": 24,
+        "arrows": 14,
         "difficulty": 60,
         "complexity": 50,
         "diagonals": 30,
-        "mechanics": [],
-        "seed": 1,
+        "mechanics": [
+            "portals"
+        ],
+        "portals": 1,
+        "sharedExits": 30,
+        "seed": 141432,
         "shape": [],
         "drawn": [],
         "growDrawn": false
